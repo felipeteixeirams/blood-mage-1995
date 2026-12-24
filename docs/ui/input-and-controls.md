@@ -2,7 +2,7 @@
 
 **Mestre:** [ui](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/game/systems/InputManager.ts`, `src/utils/haptics.ts`, `src/utils/joystickResponse.ts`, `src/components/GameplayHUD.tsx`
 
@@ -27,19 +27,19 @@ Como a entrada do jogador chega ao jogo: teclado, gamepad, toque (joystick) e ha
 | Botões (índice) | 0 a, 1 b, 2 x, 3 y, 4 lb, 5 rb, 6 lt, 7 rt, 8 select, 9 start, 10/11 clique dos sticks, 12 a 15 D-pad (cima, baixo, esq., dir.) |
 | Eixos | 0/1 analógico esquerdo, 2/3 direito |
 | Deadzone | 0,1 de magnitude em `getMovementInput` e `getAimInput`; acima disso devolve o valor bruto, sem remapeamento |
-| Prioridade de movimento | gamepad conectado e acima da deadzone; senão WASD/setas normalizado na diagonal |
+| Prioridade de movimento | uma fonte por quadro, a de maior magnitude entre teclado, analógico e toque (`PlayerInputSystem.resolveMovement`) |
 | Mira | só o analógico direito (mouse e toque são tratados em `GameScene`) |
 | API de botão | `isButtonPressed`, `wasButtonPressed` (borda; atualiza `prevButtons`), `getGamepadState` (cópia rasa) |
 
 ## Gamepad em jogo
 
-`handleGamepadInput`: analógico esquerdo move; direito mira (só aplica se não zero). A dash; X `nova`; Y `syphon`; B `bone_shield`; LB `crimson_scythe`; RB `blood_ritual_circle`; RT `hemomancy_beam`. Não há curativo, inventário, talentos nem pausa no gamepad em jogo. Ignorado com `scene.isPaused`. `App.tsx` mantém `gamepadConnected` na store (evento `gamepadconnected`; na desconexão, `some(g => g !== null)`); com gamepad conectado o HUD esconde os controles de toque.
+Movimento: `PlayerInputSystem`. `handleGamepadInput`: direito mira (só aplica se não zero). A dash; X `nova`; Y `syphon`; B `bone_shield`; LB `crimson_scythe`; RB `blood_ritual_circle`; RT `hemomancy_beam`. Start alterna a pausa (não pausa com janela aberta). Não há curativo, inventário nem talentos no gamepad em jogo. Ignorado com `scene.isPaused`. `App.tsx` mantém `gamepadConnected` na store (evento `gamepadconnected`; na desconexão, `some(g => g !== null)`); com gamepad conectado o HUD esconde os controles de toque.
 
 ## Menus e título
 
 | Contexto | Teclado | Gamepad |
 |---|---|---|
-| Menus React (`useGamepadUINavigation`) | Esc fecha (`ModalBase`) | D-Pad ou analógico esq. (limiar 0,5, passo 220 ms) move; A ou Start clica; B chama `onClose`; usa o primeiro dos 4 primeiros slots conectado; `playButtonClick` a cada passo |
+| Menus React (`useGamepadUINavigation`) | Esc fecha (`ModalBase`; em jogo, `closeTopWindow`, e sem janela alterna a pausa) | D-Pad ou analógico esq. (limiar 0,5, passo 220 ms) move; A ou Start clica; B chama `onClose`; usa o primeiro dos 4 primeiros slots conectado; `playButtonClick` a cada passo |
 | Título, menu fechado | Espaço, Enter ou P: `onStartGame`; C: `onContinueGame` | A ou Start: `onStartCampaign`; X: `onStartArcade`; Y ou Select: abre menu |
 | Título, menu aberto | setas cima/baixo, Enter ou Espaço, Esc fecha; O alterna | D-Pad cima/baixo, A/Start executa, B/Select fecha |
 

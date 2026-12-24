@@ -10,13 +10,13 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 
 ## Montagem
 
-`App.tsx` renderiza `PhaserGame` e `GameplayHUD` (lazy) quando `gameState` é `playing` ou `paused`. `GameplayHUD` recebe só `getCooldownRemaining(spellId)` (lê `gameSceneRef.current.player`) e lê o resto de `useGameStore`. O overlay "JOGO PAUSADO" (CONTINUAR, CONFIG, SAIR) é de `App.tsx`; `ActionButtons` pausa com `setGameState('paused')`.
+`App.tsx` renderiza `PhaserGame` e `GameplayHUD` (lazy) quando `gameState` é `playing` ou `paused`. `GameplayHUD` recebe só `getCooldownRemaining(spellId)` (lê `gameSceneRef.current.player`) e lê o resto de `useGameStore`. O overlay "JOGO PAUSADO" (CONTINUAR, CONFIG, SAIR) é de `App.tsx`; `ActionButtons`, ESC e Start do gamepad alternam a pausa (`PlayerInputSystem`).
 
 ## Componentes do HUD
 
 | Componente | Papel | Store lida / ações | Onde é montado |
 |---|---|---|---|
-| `GameplayHUD` | contêiner: posiciona tudo, vinhetas de status (veneno, sangramento, infecção), overlay de inconsciente (`stats.isUnconscious`, `knockoutCount`/2), dicas, modo edição de HUD, aviso e modal de NPC (cleric, alchemist, blacksmith, elder), painel de ajustes rápidos | `playerStats`, `settings`, `gamepadConnected`, `isEditingHUD`, `activeTip`, `activeNPC`, `closestNPCType`, `campaignState`, `isRecordsOpen`; ações `setPlayerStats`, `setActiveSkillTrigger`, `setTouchMoveInput`, `setGameState`, `updateSettings`, `setActiveNPC`, `startDialogue`, `buyCurative`, `addBloodCrystals`, `setStatusCondition` | `App.tsx` |
+| `GameplayHUD` | contêiner: posiciona tudo, vinhetas de status (veneno, sangramento, infecção), overlay de inconsciente (`stats.isUnconscious`, `knockoutCount`/2), dicas, modo edição de HUD, aviso e modal de NPC (cleric, alchemist, blacksmith, elder), painel de ajustes rápidos | `playerStats`, `settings`, `gamepadConnected`, `isEditingHUD`, `activeTip`, `activeNPC`, `closestNPCType`, `campaignState`, `isRecordsOpen`; ações `setPlayerStats`, `setActiveSkillTrigger`, `setTouchMoveInput`, `setGameState`, `updateSettings`, `setActiveNPC`, `startDialogue`, `setQuickSettingsOpen`, `buyCurative`, `addBloodCrystals`, `setStatusCondition` | `App.tsx` |
 | `PlayerStatus` | retrato com nível, barras de HP e XP, bandeja de curativos por aflição ativa (ATADURA [Z], ANTÍDOTO [X], ANTIBIÓTICO [V]) e selo "FÚRIA CRÍTICA" | `settings.animatedPortrait`; props `stats`; `setActiveCurativeTrigger`, `useCurative` | `GameplayHUD` (topo esquerdo) |
 | `GameStats` | bioma (3 nomes mapeados, senão "CALABOUÇO"), andar, abates, pontos, cristais e tempo | `currentBiome`, `bloodCrystals`; props `stats` | `GameplayHUD` (topo centro) |
 | `Minimap` | salas exploradas em caixa de proporção fixa; sala boss/segredo/spawn, baú e jogador; esconde salas não exploradas | `minimapRooms`, `settings.minimapVisible`/`minimapAlpha`, `playerStats.floorDepth` | `GameplayHUD` (topo direito) |
@@ -32,7 +32,7 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 | `DialogueModal` | diálogo de campanha: máquina de escrever (22 ms/char), escolhas, retrato por palavra-chave do falante; Espaço/Enter pulam a digitação; botão fechar | `campaignState.activeDialogueTree`/`activeDialogueNodeId`, `selectDialogueChoice`, `closeDialogue`; `useGamepadUINavigation` | `GameplayHUD` |
 | `RecordsDisplay` | "Salão dos Recordes": top 8 de `loadHighScores()` por pontuação (nome `BRUXO #n`) ou lista DEMO fixa se vazio | props `isOpen`, `onClose` | `GameplayHUD` |
 
-Painel de ajustes rápidos (estado local `isQuickSettingsOpen` em `GameplayHUD`): sliders de volume BGM e opacidade dos controles, escala do joystick, toggles (CRT, tremor, flashes, atmosfera, danos de alto contraste, retrato animado, canhoto, joystick flutuante), paleta de sangue (`palettes.json`) e botão EDITAR do layout (`setEditingHUD(true)`).
+Painel de ajustes rápidos (`isQuickSettingsOpen` na store): sliders de volume BGM e opacidade dos controles, escala do joystick, toggles (CRT, tremor, flashes, atmosfera, danos de alto contraste, retrato animado, canhoto, joystick flutuante), paleta de sangue (`palettes.json`) e botão EDITAR do layout (`setEditingHUD(true)`).
 
 ## Controles
 
@@ -52,9 +52,9 @@ Teclado em jogo (`GameScene`, `addKeys` + `JustDown`; skills via `triggerSkill`)
 | Z / X / V | curativos: bandages / antidotes / antibiotics |
 | I / T / P | alterna Inventário / Talentos / Prestígio (`App.tsx`, só com `gameState === 'playing'`) |
 | O / M | alterna Observabilidade / Teste de Som (`App.tsx`, em qualquer estado) |
-| Esc | fecha o modal aberto (`ModalBase`) |
+| Esc | fecha a janela aberta (`closeTopWindow`); sem janela, alterna a pausa |
 
-Gamepad em jogo (`PlayerSkillSystem.handleGamepadInput`, índices padrão da Gamepad API; `InputManager` lê o primeiro gamepad): analógico esquerdo move, direito mira; A dash, X nova, Y syphon, B bone_shield, LB crimson_scythe, RB blood_ritual_circle, RT hemomancy_beam.
+Gamepad em jogo (movimento e Start em `PlayerInputSystem`; skills e mira em `PlayerSkillSystem.handleGamepadInput`; índices padrão da Gamepad API; `InputManager` lê o primeiro gamepad): analógico esquerdo move, direito mira; A dash, X nova, Y syphon, B bone_shield, LB crimson_scythe, RB blood_ritual_circle, RT hemomancy_beam.
 
 Gamepad em menus (`useGamepadUINavigation`, polling por `requestAnimationFrame` no primeiro gamepad conectado): D-Pad ou analógico esquerdo (limiar 0,5, passo de 220 ms) move o foco entre `button`, `input`, `a[href]`, `[role=button]`, `[tabindex=0]` visíveis; A ou Start clica o elemento focado; B chama `onClose`. Foco marcado com `data-gamepad-focused`. Usado por `ModalBase`, `DialogueModal`, `GameOverModal`, `InventoryModal`, `LevelUpModal` (grade de 3 colunas, sem `onClose`) e `TalentsModal`.
 
