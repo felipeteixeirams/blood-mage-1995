@@ -36,7 +36,7 @@ Consumidores do contrato de `takeDamage` e dos flags `isUnconscious`/`isDefiniti
 
 O raycast real está em `DungeonGenerator.hasLineOfSight()` (abaixo); `GameScene.hasLineOfSight()` é um wrapper de uma linha.
 
-### `src/game/scenes/GameScene.ts` (2021 linhas)
+### `src/game/scenes/GameScene.ts` (1947 linhas)
 
 | Fato (código hoje) | Local |
 |---|---|
@@ -65,7 +65,7 @@ O raycast real está em `DungeonGenerator.hasLineOfSight()` (abaixo); `GameScene
 - `localStorage.ts` define schemas Zod e usa `safeParse` nas leituras. Os schemas de talentos, configurações e recordes usam `.strict()` (comentário no código: evita chaves extras). Nem todo schema do arquivo foi conferido individualmente.
 - Alterar o formato de um campo persistido exige tratar dados antigos no `load*` correspondente (valor padrão quando a validação falha).
 
-### `src/game/PhaserGame.tsx` (254 linhas)
+### `src/game/PhaserGame.tsx` (271 linhas) Não pare o loop antes de `destroy(true)`, senão o jogo nunca é destruído.
 
 | Fato (código hoje) | Local |
 |---|---|

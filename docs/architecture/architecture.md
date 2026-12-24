@@ -2,7 +2,7 @@
 
 **Mestre:** [architecture](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `api/log.ts`, `artifacts/`, `lib/`, `node_modules/phaser`
 
@@ -39,7 +39,7 @@ Há quatro pontos que criam `new Phaser.Game(...)`:
 
 - `src/main.tsx`: monta `<App/>` dentro de `Sentry.ErrorBoundary`; `Sentry.init` só roda se `VITE_SENTRY_DSN` estiver definido.
 - `src/App.tsx`: estado de boot/menu, orientação, registro do service worker (`virtual:pwa-register`) e montagem condicional do jogo conforme `gameState` (`'menu' | 'playing' | 'paused'`).
-- Pausa: `PhaserGame` copia `gameState === 'paused'` para `GameScene.isPaused`; o `Phaser.Game` não é destruído ao pausar.
+- Pausa: `PhaserGame` copia `gameState === 'paused'` para `GameScene.isPaused`; o `Phaser.Game` não é destruído ao pausar. Sair da partida (SAIR ou morte) destrói o `Phaser.Game` e a `GameScene` roda `teardown()` (`shutdown` ou `destroy`).
 
 ## `GameScene` e sistemas extraídos
 
