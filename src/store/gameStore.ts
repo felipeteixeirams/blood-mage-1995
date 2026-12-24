@@ -166,6 +166,8 @@ interface GameStore {
   setGameOverStats: (stats: PlayerStats | null) => void;
   /** Fecha a tela de morte e descarta o pedido de renascer, o corpo e as escolhas de nível pendentes. */
   resetDeathState: () => void;
+  /** Partida nova: `playerStats` e equipamento voltam ao início; as relíquias vêm do armazenamento. */
+  startRun: () => void;
 
   // Real-time Stats
   playerStats: PlayerStats;
@@ -346,6 +348,14 @@ function keepLatestRelics<T extends { id: string }>(relics: T[]): T[] {
   return relics
     .filter((relic, index) => !relics.some((other, later) => later > index && other.id === relic.id))
     .slice(-MAX_EQUIPPED_RELICS);
+}
+
+function loadEquippedRelics(): RelicItem[] {
+  return keepLatestRelics(
+    loadEquippedRelicIds()
+      .map((id) => (relicsData as RelicItem[]).find((r) => r.id === id))
+      .filter((r): r is RelicItem => Boolean(r)),
+  );
 }
 
 /** Junta dois conteúdos: no conflito de espaço fica o mais recente; curativos somam. */
@@ -990,11 +1000,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   equipment: {
     weapon: null,
     armor: null,
-    relics: keepLatestRelics(
-      loadEquippedRelicIds()
-        .map((id) => (relicsData as RelicItem[]).find((r) => r.id === id))
-        .filter((r): r is RelicItem => Boolean(r)),
-    ),
+    relics: loadEquippedRelics(),
   },
   equipItem: (item) => {
     const { equipment } = get();
@@ -1088,6 +1094,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
     levelUpQueue: [],
     playerStats: { ...state.playerStats, droppedCorpse: defaultPlayerStats.droppedCorpse },
   })),
+  startRun: () => set({
+    // Cópia profunda: o Player guarda referência a `curatives` e `statusConditions`.
+    playerStats: structuredClone(defaultPlayerStats),
+    equipment: { weapon: null, armor: null, relics: loadEquippedRelics() },
+  }),
 
   playerStats: { ...defaultPlayerStats },
   setPlayerStats: (stats) => set((state) => ({

@@ -198,6 +198,7 @@ export default function App() {
     store.resetCampaignProgress();
     store.setGameMode('campaign');
     store.setCampaignZone('safe_house');
+    store.startRun();
     beginMatch();
     setShowCampaignConfirm(false);
     telemetry.trackEvent('campaign_start');
@@ -217,7 +218,9 @@ export default function App() {
   };
 
   const handleStartArcade = () => {
-    useGameStore.getState().setGameMode('arcade');
+    const store = useGameStore.getState();
+    store.setGameMode('arcade');
+    store.startRun();
     beginMatch();
     telemetry.trackEvent('arcade_start');
   };
