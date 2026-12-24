@@ -13,12 +13,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private aimVector: Phaser.Math.Vector2 = new Phaser.Math.Vector2(1, 0);
   private manualAimTimer: number = 0;
   private lastAutoShootTime: number = 0;
+  // Disparo do ataque básico a materializar: marcado por `castBloodBolt` e
+  // consumido por GameScene.update(), que cria o projétil.
+  public pendingBoltShot: boolean = false;
   // Zero-to-Hero:
   // ataque físico de adaga — curto alcance, sem custo de HP/mana, usado no
   // lugar do blood_bolt enquanto o feitiço ainda não foi descoberto no modo
   // campanha. `pendingMeleeHitTarget` é consumido por GameScene.update() logo
-  // depois de updatePlayer(), no mesmo espírito do delta de mana que já
-  // sinaliza quando um blood_bolt foi disparado.
+  // depois de updatePlayer(), no mesmo espírito de `pendingBoltShot`.
   private lastMeleeAttackTime: number = 0;
   private readonly MELEE_COOLDOWN_MS = 500;
   public readonly MELEE_RANGE = 50;
@@ -924,6 +926,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     this.spendBlood(bloodCost);
     this.lastAutoShootTime = time;
+    this.pendingBoltShot = true;
     // Dispara a pose de conjuração UMA vez, com direção e duração fixas
     // (600ms = 6 frames @ 10fps), em vez de recalcular a cada frame — assim o
     // personagem completa a animação de forma limpa mesmo com auto-fire.
@@ -940,7 +943,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    * gore/blood-splatter/dismemberment); só valida elegibilidade, marca o
    * cooldown/animação e deixa o alvo em `pendingMeleeHitTarget` pra
    * GameScene.update() aplicar o dano via CollisionHandlers, no mesmo
-   * espírito de como o blood_bolt sinaliza disparo via delta de mana.
+   * espírito de como o blood_bolt sinaliza disparo via `pendingBoltShot`.
    */
   public castDaggerStrike(time: number, target: any): boolean {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;

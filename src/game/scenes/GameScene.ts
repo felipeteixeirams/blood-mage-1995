@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { Player } from '../objects/Player';
 import { Enemy } from '../objects/Enemy';
 import { Scavengeable, ScavengeableType } from '../objects/Scavengeable';
-import { Projectile } from '../objects/Projectile';
+import { createProjectilePool, PLAYER_PROJECTILE_POOL_SIZE, Projectile } from '../objects/Projectile';
+import type { ExplosiveBarrel } from '../objects/Traps';
 import { Collectible } from '../objects/Collectible';
 import { LootSprite } from '../objects/Loot';
 import { LootSystem } from '../systems/LootSystem';
@@ -93,7 +94,7 @@ export class GameScene extends Phaser.Scene {
 
   // Fase 5: Pooling, culling e monitor de performance
   public playerProjectilePool!: ObjectPool<Projectile>; // público: usado por PlayerSkillSystem
-  private enemyProjectilePool!: ObjectPool<Projectile>;
+  public enemyProjectilePool!: ObjectPool<Projectile>; // público: usado por DungeonFlowController
   private viewportCuller = new ViewportCuller(150);
   private performanceMonitor: PerformanceMonitor | null = null;
   private lightSprites: Phaser.GameObjects.Image[] = [];
@@ -269,22 +270,18 @@ export class GameScene extends Phaser.Scene {
     this.enemyProjectilesGroup = this.physics.add.group({ runChildUpdate: true });
 
     // Fase 5: ObjectPool para projéteis (reduz GC/alocação por disparo)
-    this.playerProjectilePool = new ObjectPool<Projectile>(() => {
-      const proj = new Projectile(this, 0, 0, 'proj_blood_bolt');
-      proj.setOnExpired((p) => this.playerProjectilePool.release(p));
-      this.playerProjectilesGroup.add(proj);
-      proj.setActive(false);
-      proj.setVisible(false);
-      return proj;
-    }, 12);
-    this.enemyProjectilePool = new ObjectPool<Projectile>(() => {
-      const proj = new Projectile(this, 0, 0, 'proj_energy_bolt');
-      proj.setOnExpired((p) => this.enemyProjectilePool.release(p));
-      this.enemyProjectilesGroup.add(proj);
-      proj.setActive(false);
-      proj.setVisible(false);
-      return proj;
-    }, 8);
+    this.playerProjectilePool = createProjectilePool({
+      scene: this,
+      group: this.playerProjectilesGroup,
+      textureKey: 'proj_blood_bolt',
+      size: PLAYER_PROJECTILE_POOL_SIZE,
+    });
+    this.enemyProjectilePool = createProjectilePool({
+      scene: this,
+      group: this.enemyProjectilesGroup,
+      textureKey: 'proj_energy_bolt',
+      size: 8,
+    });
     this.collectiblesGroup = this.physics.add.group();
     this.lootGroup = this.physics.add.group();
 
@@ -575,12 +572,10 @@ export class GameScene extends Phaser.Scene {
     
     // Projectiles hit barrels
     this.physics.add.overlap(this.playerProjectilesGroup, this.barrelsGroup, (proj, barrel) => {
-      proj.destroy();
-      (barrel as any).explode(this);
+      this.handleProjectileHitBarrel(proj as Projectile, barrel as ExplosiveBarrel);
     });
     this.physics.add.overlap(this.enemyProjectilesGroup, this.barrelsGroup, (proj, barrel) => {
-      proj.destroy();
-      (barrel as any).explode(this);
+      this.handleProjectileHitBarrel(proj as Projectile, barrel as ExplosiveBarrel);
     });
 
     // Spikes overlap
@@ -1498,7 +1493,6 @@ export class GameScene extends Phaser.Scene {
     }
 
     // 2. Update Player
-    const lastMana = this.player.stats.mana;
     this.player.updatePlayer(time, delta);
 
     // Update status condition veil based on player status
@@ -1506,16 +1500,12 @@ export class GameScene extends Phaser.Scene {
       this.statusConditionVeil.update(this.player.stats.statusConditions, this.scale.width, this.scale.height);
     }
 
-    // If Blood Bolt fired in player update, create projectile & emit weapon noise
-    if (this.player.stats.mana < lastMana - 1) {
-      this.firePlayerBloodBolt();
-      this.emitSound(this.player.x, this.player.y, 360); // Firing spell noise!
-    }
+    this.consumePendingBoltShot();
 
     // Zero-to-Hero:
     // updatePlayer() marcou um golpe de adaga elegível — aplica o dano aqui
     // (fora do Player, que não deve conhecer gore/blood-splatter) e limpa o
-    // sinalizador, no mesmo espírito do delta de mana do blood_bolt acima.
+    // sinalizador, no mesmo espírito do `pendingBoltShot` acima.
     if (this.player.pendingMeleeHitTarget) {
       const meleeTarget = this.player.pendingMeleeHitTarget;
       this.player.pendingMeleeHitTarget = null;
@@ -1988,16 +1978,27 @@ export class GameScene extends Phaser.Scene {
     this.combatEffects.spawnBloodBurst(x, y, count);
   }
 
+  /** Se `updatePlayer()` conjurou o ataque básico, cria o projétil e emite o ruído do tiro. */
+  private consumePendingBoltShot() {
+    if (!this.player.pendingBoltShot) return;
+    this.player.pendingBoltShot = false;
+    this.firePlayerBloodBolt();
+    this.emitSound(this.player.x, this.player.y, 360);
+  }
+
+  private handleProjectileHitBarrel(proj: Projectile, barrel: ExplosiveBarrel) {
+    // Já devolvido neste mesmo passo de física (ex.: dois barris sobrepostos)
+    if (!proj.active) return;
+    proj.releaseToPool();
+    barrel.explode(this);
+  }
+
   /** Emit a reflected projectile / counter-spark for Reflective Elite enemies */
   public spawnReflectedSpark(originX: number, originY: number, targetX: number, targetY: number) {
-    const proj = this.enemyProjectilesGroup?.get() as Projectile;
-    if (proj && proj.fire) {
-      const angle = Phaser.Math.Angle.Between(originX, originY, targetX, targetY);
-      proj.fire(originX, originY, angle, 220, 10, true);
-      if (proj.setTint) {
-        proj.setTint(0x38bdf8);
-      }
-    }
+    const proj = this.enemyProjectilePool.get(originX, originY);
+    const angle = Phaser.Math.Angle.Between(originX, originY, targetX, targetY);
+    proj.fire(originX, originY, angle, 220, 10, true);
+    proj.setTint(0x38bdf8);
   }
 
   public spawnFloatingText(x: number, y: number, text: string, color: string = '#f87171', isCrit: boolean = false) {

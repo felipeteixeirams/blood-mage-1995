@@ -1,7 +1,7 @@
 /**
- * Fumaça de uma partida (TEC-17, docs/specs/backlog/bug-docs-smoke-de-partida.md).
+ * Fumaça de uma partida (TEC-17).
  *
- * Quatro roteiros no Chromium: Arcade, troca de andar, morte e inventário.
+ * Roteiros no Chromium: Arcade, ataque básico, troca de andar, morte e inventário.
  * Usa só o que o jogo já expõe: `window.useGameStore` e `window.gameScene`.
  * Todo `pageerror` reprova o teste (fixture automática `pageErrors`).
  *
@@ -10,6 +10,7 @@
 import { existsSync } from 'node:fs';
 import { chromium, test as base, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
+import type { Enemy } from '../../src/game/objects/Enemy';
 import type { GameScene } from '../../src/game/scenes/GameScene';
 
 type GameWindow = Window & {
@@ -176,6 +177,62 @@ test.describe('fumaça de uma partida', () => {
 
     await expect.poll(() => readFloorDepth(page), { timeout: 30_000 }).toBe(2);
     await expectFramesAdvancing(page, 120);
+  });
+
+  test('AB-1 AB-2 ataque básico fere o inimigo sem custar HP nem mana', async ({ page }) => {
+    await startArcade(page);
+
+    // Alvo parado a 120 px, sem parede; jogador invulnerável para isolar o custo do ataque.
+    const before = await page.evaluate(() => {
+      const scene = (window as unknown as GameWindow).gameScene!;
+      const { player } = scene;
+      const enemies = scene.enemiesGroup.getChildren() as Enemy[];
+      const target = enemies.find((enemy) => enemy.active)!;
+      const spot = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8)
+        .map((angle) => ({ x: player.x + Math.cos(angle) * 120, y: player.y + Math.sin(angle) * 120 }))
+        .find(({ x, y }) => scene.dungeonGenerator.hasLineOfSight(player.x, player.y, x, y))!;
+      enemies.filter((enemy) => enemy !== target).forEach((enemy) => enemy.setActive(false).setVisible(false));
+      target.updateEnemy = () => ({ attack: false, damage: 0 });
+      target.tryDodgeProjectile = () => false;
+      target.setVelocity(0, 0).setPosition(spot.x, spot.y);
+      target.maxHp = target.hp = 100_000;
+      player.isInvulnerable = true;
+      (player as unknown as { invulnerableTimer: number }).invulnerableTimer = 600_000;
+      (window as unknown as { __target: Enemy }).__target = target;
+      return { hp: player.stats.hp, mana: player.stats.mana };
+    });
+
+    const readTargetHp = () => page.evaluate(() => (window as unknown as { __target: Enemy }).__target.hp);
+    await expect.poll(readTargetHp, { message: 'o alvo perdeu HP', timeout: 20_000 }).toBeLessThan(99_900);
+
+    const after = await page.evaluate(() => {
+      const { hp, mana } = (window as unknown as GameWindow).gameScene!.player.stats;
+      return { hp, mana };
+    });
+    expect(after).toEqual(before);
+  });
+
+  test('AB-4 inimigo à distância continua disparando no andar seguinte', async ({ page }) => {
+    await startArcade(page);
+
+    // Tudo num só evaluate, com o loop parado: o próximo quadro desenhado depois da
+    // troca esbarra no defeito já especificado em bug-mundo-troca-de-andar.md.
+    const shots = await page.evaluate(() => {
+      const scene = (window as unknown as GameWindow).gameScene!;
+      scene.game.loop.stop();
+      const flow = (scene as unknown as { dungeonFlow: { advanceToNextFloor(): void } }).dungeonFlow;
+      flow.advanceToNextFloor();
+
+      const shooter = (scene.enemiesGroup.getChildren() as Enemy[]).find((enemy) => enemy.active)!;
+      shooter.aiState = 'combat';
+      shooter.updateEnemy = () => ({ attack: true, attackType: 'ranged', damage: 1 });
+      const before = scene.enemyProjectilesGroup.countActive();
+      for (let i = 1; i <= 5; i++) scene.update(scene.time.now + i * 16, 16);
+      return { floor: scene.currentFloorDepth, before, fired: scene.enemyProjectilesGroup.countActive() };
+    });
+
+    expect(shots).toMatchObject({ floor: 2, before: 0 });
+    expect(shots.fired).toBeGreaterThanOrEqual(5);
   });
 
   test('SM-1 morte mostra a tela de fim e volta ao menu', async ({ page }) => {

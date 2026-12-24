@@ -795,7 +795,9 @@ export class DungeonFlowController {
     scene.wallsGroup.clear(true, true);
     scene.chestsGroup.clear(true, true);
     scene.collectiblesGroup.clear(true, true);
-    scene.enemyProjectilesGroup.clear(true, true);
+    // Projéteis são de pool: destruí-los deixaria o pool entregando objetos mortos
+    scene.playerProjectilePool.forEachActive((proj) => proj.releaseToPool());
+    scene.enemyProjectilePool.forEachActive((proj) => proj.releaseToPool());
     scene.scavengeablesGroup.clear(true, true);
     scene.lootGroup.clear(true, true);
     scene.bloodStainsGroup.clear(true, true);
