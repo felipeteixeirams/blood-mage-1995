@@ -22,7 +22,7 @@ Curas: Z (atadura), X (antídoto), V (antibiótico) => `GameScene.useCurativeIte
 
 
 ## Status em inimigos (`StatusEffectSystem`)
-Tipos: burning, frozen, cursed, poison, bleeding. `applyStatus(target, type, durationMs=3000, dps=10)`; reaplicar mantém o maior `remainingMs` e `dps`. Tick a cada 400 ms (burning) ou 800 ms; dano `max(1, round(dps*intervalo/1000))` via `takeDamage`. frozen: tint 0x67e8f9, animação a 0.25x. cursed: tint 0xa855f7 e dano recebido x1.25. Aplicadores: `PlayerSkillSystem` (burning 3500 ms, cursed 4000/3500 ms, bleeding 4000 ms).
+Tipos: burning, frozen, cursed, poison, bleeding. `applyStatus(target, type, durationMs=3000, dps=10)`; reaplicar mantém o maior `remainingMs` e `dps`. Tick a cada 400 ms (burning) ou 800 ms; dano `max(1, round(dps*intervalo/1000))` via `applyEnemyDamage`: mata no mesmo tick (XP uma vez), sem som nem flash de golpe. frozen: tint 0x67e8f9, animação a 0.25x. cursed: tint 0xa855f7 e dano recebido x1.25. Aplicadores: `PlayerSkillSystem` (burning 3500 ms, cursed 4000/3500 ms, bleeding 4000 ms).
 
 ## Feedback de impacto (`CombatFeel.handleHitImpact`)
 | Gatilho | Shake (intensidade / ms) | Hit-stop |

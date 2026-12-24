@@ -44,10 +44,8 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-combate-ataque-basico.md](backlog/bug-combate-ataque-basico.md) | Ataque básico não dispara e drena vida |
 | [backlog/bug-mundo-troca-de-andar.md](backlog/bug-mundo-troca-de-andar.md) | Congelamento e acúmulo na troca de andar |
 | [backlog/bug-progressao-renascer.md](backlog/bug-progressao-renascer.md) | Renascer não faz nada |
-| [backlog/bug-combate-inimigo-zumbi.md](backlog/bug-combate-inimigo-zumbi.md) | Inimigo vivo com HP negativo |
 | [backlog/bug-docs-phaser-nao-destruido.md](backlog/bug-docs-phaser-nao-destruido.md) | Cada partida deixa um jogo Phaser vivo |
 | [backlog/bug-ui-pausa-real.md](backlog/bug-ui-pausa-real.md) | Pausa e janelas não pausam o jogo |
-| [backlog/bug-ui-tela-de-morte-no-celular.md](backlog/bug-ui-tela-de-morte-no-celular.md) | Tela de morte fora da tela no celular |
 | [backlog/feature-controles-esquiva-no-toque.md](backlog/feature-controles-esquiva-no-toque.md) | Botão de esquiva no toque |
 | [backlog/bug-controles-gamepad-e-pausa.md](backlog/bug-controles-gamepad-e-pausa.md) | Gamepad não move e não há pausa por tecla |
 | [backlog/bug-assets-fontes-corrompidas.md](backlog/bug-assets-fontes-corrompidas.md) | Quatro fontes corrompidas |
