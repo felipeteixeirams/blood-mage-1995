@@ -8,14 +8,18 @@ describe('Blood Mage Resource System - Phase 3.4 Validation', () => {
       const typedSpells = spellsData as Record<string, SpellConfig>;
       Object.entries(typedSpells).forEach(([id, spell]) => {
         expect(spell.bloodCost, `${id} should have bloodCost`).toBeDefined();
-        expect(spell.bloodCost, `${id} bloodCost should be > 0`).toBeGreaterThan(0);
+        if (id === 'blood_bolt') {
+          expect(spell.bloodCost, 'blood_bolt (basic attack) should be free').toBe(0);
+        } else {
+          expect(spell.bloodCost, `${id} bloodCost should be > 0`).toBeGreaterThan(0);
+        }
       });
     });
 
     it('bloodCost consolidates manaCost + hpCost correctly', () => {
       const typedSpells = spellsData as Record<string, SpellConfig>;
       const expectations: Record<string, number> = {
-        blood_bolt: 1,
+        blood_bolt: 0,
         hellfire_nova: 12,
         syphon_soul: 20,
         bone_shield: 24,
@@ -36,7 +40,7 @@ describe('Blood Mage Resource System - Phase 3.4 Validation', () => {
       const typedSpells = spellsData as Record<string, SpellConfig>;
       const costs = Object.values(typedSpells)
         .map((s) => s.bloodCost)
-        .filter((c) => c !== undefined) as number[];
+        .filter((c) => c !== undefined && c > 0) as number[]; // basic attack is free
 
       const min = Math.min(...costs);
       const max = Math.max(...costs);
@@ -94,7 +98,7 @@ describe('Blood Mage Resource System - Phase 3.4 Validation', () => {
       const typedSpells = spellsData as Record<string, SpellConfig>;
       const bloodBolt = typedSpells['blood_bolt'];
 
-      expect(bloodBolt.bloodCost).toBe(1);
+      expect(bloodBolt.bloodCost).toBe(0);
       expect(bloodBolt.cooldownMs).toBeLessThan(200);
     });
 
@@ -148,7 +152,11 @@ describe('Blood Mage Resource System - Phase 3.4 Validation', () => {
       Object.entries(typedSpells).forEach(([id, spell]) => {
         // Every spell must have bloodCost (no pure mana)
         expect(spell.bloodCost, `${id} should have bloodCost for blood-primary system`).toBeDefined();
-        expect(spell.bloodCost, `${id} bloodCost should be > 0`).toBeGreaterThan(0);
+        if (id === 'blood_bolt') {
+          expect(spell.bloodCost, 'blood_bolt (basic attack) should be free').toBe(0);
+        } else {
+          expect(spell.bloodCost, `${id} bloodCost should be > 0`).toBeGreaterThan(0);
+        }
       });
     });
 
