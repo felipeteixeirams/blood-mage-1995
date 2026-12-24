@@ -1,0 +1,208 @@
+/**
+ * Fumaça de uma partida (TEC-17, docs/specs/backlog/bug-docs-smoke-de-partida.md).
+ *
+ * Quatro roteiros no Chromium: Arcade, troca de andar, morte e inventário.
+ * Usa só o que o jogo já expõe: `window.useGameStore` e `window.gameScene`.
+ * Todo `pageerror` reprova o teste (fixture automática `pageErrors`).
+ *
+ * Outros cartões estendem este arquivo: reaproveite os helpers abaixo.
+ */
+import { existsSync } from 'node:fs';
+import { chromium, test as base, expect, type Page } from '@playwright/test';
+import type { useGameStore } from '../../src/store/gameStore';
+import type { GameScene } from '../../src/game/scenes/GameScene';
+
+type GameWindow = Window & {
+  useGameStore: typeof useGameStore;
+  gameScene: GameScene | null;
+};
+
+/** Cópia de `BASE_W`/`BASE_H` da TitleScene (importá-la traria o Phaser para o Node). */
+const TITLE_SIZE = { width: 960, height: 540 };
+/** Centro do botão "ARCADE", desenhado no canvas pela TitleScene. */
+const ARCADE_BADGE = { x: TITLE_SIZE.width / 2 + 120, y: TITLE_SIZE.height - 62 };
+
+/** Chromium pré-instalado de ambientes que não baixam o navegador da versão do projeto. */
+const SYSTEM_CHROMIUM = '/opt/pw-browsers/chromium';
+
+const test = base.extend<{ pageErrors: string[] }>({
+  pageErrors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await use(errors);
+      expect(errors, 'pageerror durante o roteiro').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+// Só entra em cena quando o navegador do próprio Playwright não está instalado.
+if (!existsSync(chromium.executablePath()) && existsSync(SYSTEM_CHROMIUM)) {
+  test.use({ launchOptions: { executablePath: SYSTEM_CHROMIUM } });
+}
+
+/** Carrega o jogo e espera a splash sair e o canvas do menu aparecer. */
+async function openMainMenu(page: Page): Promise<void> {
+  await page.goto('/');
+  await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('DOS.V 6.66')).toBeHidden({ timeout: 30_000 });
+  await expect(page.locator('canvas')).toBeVisible();
+}
+
+function readGameState(page: Page): Promise<string> {
+  return page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().gameState);
+}
+
+/** Quadro atual do loop da partida; -1 se não há cena de jogo. */
+function readFrame(page: Page): Promise<number> {
+  return page.evaluate(() => (window as unknown as GameWindow).gameScene?.game.loop.frame ?? -1);
+}
+
+/** Falha se `game.loop.frame` não avançar `frames` quadros (jogo travado). */
+async function expectFramesAdvancing(page: Page, frames = 60): Promise<void> {
+  const start = await readFrame(page);
+  expect(start, 'há uma partida em andamento').toBeGreaterThanOrEqual(0);
+  await expect
+    .poll(() => readFrame(page), { message: 'game.loop.frame parou de avançar', timeout: 30_000 })
+    .toBeGreaterThan(start + frames);
+}
+
+/** Do menu, clica em "ARCADE" e espera o jogador existir e o loop rodar. */
+async function startArcade(page: Page): Promise<void> {
+  await openMainMenu(page);
+  const canvas = page.locator('canvas');
+  // O botão só existe depois do create() da TitleScene: repete o clique até pegar.
+  await expect(async () => {
+    if ((await readGameState(page)) !== 'playing') {
+      const box = await canvas.boundingBox();
+      if (!box) throw new Error('canvas do menu sem caixa');
+      await page.mouse.click(
+        box.x + (ARCADE_BADGE.x / TITLE_SIZE.width) * box.width,
+        box.y + (ARCADE_BADGE.y / TITLE_SIZE.height) * box.height,
+      );
+    }
+    expect(await readGameState(page)).toBe('playing');
+  }).toPass({ timeout: 30_000 });
+  await page.waitForFunction(() => Boolean((window as unknown as GameWindow).gameScene?.player?.body), null, {
+    timeout: 60_000,
+  });
+  await expectFramesAdvancing(page, 30);
+}
+
+function readPlayerPosition(page: Page): Promise<{ x: number; y: number }> {
+  return page.evaluate(() => {
+    const { player } = (window as unknown as GameWindow).gameScene!;
+    return { x: player.x, y: player.y };
+  });
+}
+
+/** Segura uma tecla até o jogador se deslocar mais que `minDistance` px. */
+async function holdUntilMoved(page: Page, key: string, minDistance = 20): Promise<boolean> {
+  const start = await readPlayerPosition(page);
+  await page.keyboard.down(key);
+  try {
+    await expect
+      .poll(
+        async () => {
+          const now = await readPlayerPosition(page);
+          return Math.hypot(now.x - start.x, now.y - start.y);
+        },
+        { timeout: 5_000 },
+      )
+      .toBeGreaterThan(minDistance);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    await page.keyboard.up(key);
+  }
+}
+
+/** Abre o portal de descida sob o jogador: a troca ocorre no próximo `update`. */
+async function descendFloor(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const scene = (window as unknown as GameWindow).gameScene!;
+    const { dungeonFlow } = scene as unknown as {
+      dungeonFlow: { revealDescentPortal(x: number, y: number): void };
+    };
+    dungeonFlow.revealDescentPortal(scene.player.x, scene.player.y);
+  });
+}
+
+function readFloorDepth(page: Page): Promise<number> {
+  return page.evaluate(() => (window as unknown as GameWindow).gameScene?.currentFloorDepth ?? -1);
+}
+
+/** Morte definitiva pelo caminho de dano do jogo, já sem os dois desmaios. */
+async function killPlayer(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const { player } = (window as unknown as GameWindow).gameScene!;
+    player.stats.knockoutCount = 2;
+    player.stats.isUnconscious = false;
+    player.isInvulnerable = false;
+    player.takeDamage(player.stats.maxHp * 10);
+  });
+}
+
+test.describe('fumaça de uma partida', () => {
+  test('SM-1 Arcade abre e o jogador se move', async ({ page }) => {
+    await startArcade(page);
+    expect(await page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().gameMode)).toBe(
+      'arcade',
+    );
+
+    // Uma parede pode bloquear um lado: basta um dos quatro funcionar.
+    let moved = false;
+    for (const key of ['d', 'a', 's', 'w']) {
+      moved = await holdUntilMoved(page, key);
+      if (moved) break;
+    }
+    expect(moved, 'o jogador andou com o teclado').toBe(true);
+    await expectFramesAdvancing(page);
+  });
+
+  test('SM-2 SM-3 troca de andar mantém o loop avançando', async ({ page }) => {
+    await startArcade(page);
+    expect(await readFloorDepth(page)).toBe(1);
+
+    // SM-3: defeito já especificado em docs/specs/backlog/bug-mundo-troca-de-andar.md
+    // (textura em uso removida: "reading 'resolution'" e o loop para).
+    // Marcado só aqui, depois do preparo, para não esconder falha na abertura da partida.
+    // Ao corrigir o defeito, o Playwright acusa "expected to fail": remova esta linha.
+    test.fail(true, 'docs/specs/backlog/bug-mundo-troca-de-andar.md');
+
+    await descendFloor(page);
+
+    await expect.poll(() => readFloorDepth(page), { timeout: 30_000 }).toBe(2);
+    await expectFramesAdvancing(page, 120);
+  });
+
+  test('SM-1 morte mostra a tela de fim e volta ao menu', async ({ page }) => {
+    await startArcade(page);
+
+    await killPlayer(page);
+
+    const respawn = page.getByRole('button', { name: /RENASCER NA VILA/ });
+    const mainMenu = page.getByRole('button', { name: 'MENU PRINCIPAL' });
+    await expect(respawn).toBeVisible({ timeout: 30_000 });
+    await expect(mainMenu).toBeVisible();
+
+    await mainMenu.click();
+
+    await expect(respawn).toBeHidden();
+    await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
+    expect(await readGameState(page)).toBe('menu');
+  });
+
+  test('SM-1 inventário abre durante a partida', async ({ page }) => {
+    await startArcade(page);
+
+    await page.keyboard.press('i');
+
+    await expect(page.getByRole('heading', { name: 'INVENTÁRIO & RELÍQUIAS MÍSTICAS' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await expectFramesAdvancing(page);
+  });
+});
