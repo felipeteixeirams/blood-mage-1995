@@ -224,7 +224,11 @@ export class StatusEffectSystem {
           const tickDamage = Math.max(1, Math.round((effect.dps * effect.tickIntervalMs) / 1000));
           
           if (typeof target.takeDamage === 'function') {
-            applyEnemyDamage({ enemy: target as unknown as Enemy, amount: tickDamage });
+            applyEnemyDamage({
+              enemy: target as unknown as Enemy,
+              amount: tickDamage,
+              source: { isDamageOverTime: true },
+            });
           }
 
           if (this.scene && 'spawnFloatingText' in this.scene) {

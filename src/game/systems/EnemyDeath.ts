@@ -11,6 +11,8 @@ export interface EnemyDamageSource {
   sourceX?: number;
   sourceY?: number;
   isCrit?: boolean;
+  /** Tick de status: não toca som nem flash de golpe. */
+  isDamageOverTime?: boolean;
   /** Feedback do golpe; roda depois do dano e antes da morte, com o inimigo ainda ativo. */
   onHit?: (isDead: boolean) => void;
 }
@@ -30,11 +32,11 @@ export function applyEnemyDamage({
 }): boolean {
   if (!enemy.active) return false;
 
-  const { killerSpellId, sourceX, sourceY, isCrit, onHit } = source;
+  const { killerSpellId, sourceX, sourceY, isCrit, isDamageOverTime, onHit } = source;
   const wasLowHp =
     source.wasLowHp ?? (killerSpellId !== undefined && enemy.hp <= enemy.maxHp * LOW_HP_RATIO);
 
-  const isDead = enemy.takeDamage(amount, sourceX, sourceY, isCrit, false);
+  const isDead = enemy.takeDamage(amount, sourceX, sourceY, isCrit, false, { isDamageOverTime });
   onHit?.(isDead);
 
   if (isDead) {

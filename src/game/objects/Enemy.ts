@@ -1045,7 +1045,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     sourceX?: number,
     sourceY?: number,
     isCrit: boolean = false,
-    isExecution: boolean = false
+    isExecution: boolean = false,
+    { isDamageOverTime = false }: { isDamageOverTime?: boolean } = {}
   ): boolean {
     let dmgToApply = amount;
 
@@ -1097,8 +1098,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     });
 
     // 2.2 Advanced Damage Effects: Hit Flash -> Red Flash -> Base Tint
+    // Dano contínuo não é golpe: sem flash (nem som, abaixo), preservando o tint de status.
     const scene = this.scene;
-    if (scene && scene.time) {
+    if (isDamageOverTime) {
+      // sem flash
+    } else if (scene && scene.time) {
       this.setTint(0xffffff);
       if (typeof (this as any).setTintMode === 'function' && (Phaser as any).TintModes?.FILL !== undefined) {
         (this as any).setTintMode((Phaser as any).TintModes.FILL);
@@ -1166,7 +1170,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.setVelocity(this.moveVx, this.moveVy);
     }
 
-    soundEngine.playBloodSquish();
+    if (!isDamageOverTime) {
+      soundEngine.playBloodSquish();
+    }
 
     // Dismemberment / Gib explosion check on death
     const isOverkill = this.hp <= -this.maxHp * 0.5 || amount >= this.maxHp * 1.5;

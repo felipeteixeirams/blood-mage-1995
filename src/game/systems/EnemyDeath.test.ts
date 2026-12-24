@@ -58,9 +58,11 @@ import type { GameScene } from '../scenes/GameScene';
 import { CombatEffectsSystem } from './CombatEffectsSystem';
 import { CollisionHandlers } from './CollisionHandlers';
 import { DismembermentSystem } from './DismembermentSystem';
+import { applyEnemyDamage } from './EnemyDeath';
 import { LootSystem } from './LootSystem';
 import { PlayerSkillSystem } from './PlayerSkillSystem';
 import { StatusEffectSystem } from './StatusEffectSystem';
+import { soundEngine } from '../../utils/soundEngine';
 
 function makeScene() {
   const enemies: Enemy[] = [];
@@ -180,5 +182,42 @@ describe('Morte de inimigo por dano sem retorno tratado (CMB-02)', () => {
 
     expect(enemy.active).toBe(false);
     expect(addXp).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Dano contínuo sem feedback de golpe (CMB-02)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('IZ-1: o tick de status fere sem tocar som nem piscar o inimigo', () => {
+    const { gameScene, spawn } = makeScene();
+    const enemy = spawn(500);
+    const status = new StatusEffectSystem(gameScene);
+    status.applyStatus(enemy, 'burning', 3000, 20);
+    const squish = vi.spyOn(soundEngine, 'playBloodSquish');
+    const setTint = vi.spyOn(enemy, 'setTint');
+
+    status.update(400, 400);
+
+    expect(enemy.hp).toBe(492);
+    expect(squish).not.toHaveBeenCalled();
+    // O tint do status (queimadura) segue; só as cores do flash de golpe ficam de fora.
+    expect(setTint).not.toHaveBeenCalledWith(0xffffff);
+    expect(setTint).not.toHaveBeenCalledWith(0xff0000);
+    expect(gameScene.time.delayedCall).not.toHaveBeenCalled();
+  });
+
+  it('IZ-1: golpe direto continua tocando som e piscando', () => {
+    const { spawn } = makeScene();
+    const enemy = spawn(500);
+    const squish = vi.spyOn(soundEngine, 'playBloodSquish');
+    const setTint = vi.spyOn(enemy, 'setTint');
+
+    applyEnemyDamage({ enemy, amount: 8 });
+
+    expect(squish).toHaveBeenCalledTimes(1);
+    expect(setTint).toHaveBeenCalledWith(0xffffff);
   });
 });
