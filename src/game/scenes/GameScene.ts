@@ -36,6 +36,7 @@ import ObjectPool from '../systems/ObjectPool';
 import ViewportCuller from '../systems/ViewportCuller';
 import PerformanceMonitor from '../systems/PerformanceMonitor';
 import InputManager from '../systems/InputManager';
+import { PlayerInputSystem } from '../systems/PlayerInputSystem';
 import { VirtualJoystickSystem } from '../systems/VirtualJoystickSystem';
 import { DismembermentSystem } from '../systems/DismembermentSystem';
 import { PlayerSkillSystem } from '../systems/PlayerSkillSystem';
@@ -179,6 +180,7 @@ export class GameScene extends Phaser.Scene {
   // scythe, ritual circle, hemomancy beam, blood bolt, drag-to-aim, input de
   // skills via gamepad) — extraído para systems/PlayerSkillSystem.ts.
   private skillSystem!: PlayerSkillSystem;
+  private playerInput!: PlayerInputSystem;
 
   // Handlers de colisão/hit (projétil x parede/inimigo, baú, dano ao jogador,
   // coleta de orbs/loot) — extraído para systems/CollisionHandlers.ts.
@@ -471,6 +473,7 @@ export class GameScene extends Phaser.Scene {
 
     // Fase 5: InputManager unificado (gamepad/keyboard) + monitor de performance (toggle dev via ?perf=1)
     InputManager.init();
+    this.playerInput = new PlayerInputSystem();
     const perfQuery = new URLSearchParams(window.location.search).get('perf');
     if (perfQuery !== null) {
       this.performanceMonitor = new PerformanceMonitor();
@@ -1042,6 +1045,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
+    // Antes do retorno de pausa: o Start também precisa despausar.
+    this.playerInput.pollPauseButton();
     if (this.isPaused) return;
 
     // Frente 2 da Spec 14 (Look-Ahead Lerp) — fix (28/08, achado nesta
@@ -1365,8 +1370,11 @@ export class GameScene extends Phaser.Scene {
     });
 
     // 1. Process Input Movement
-    let mx = this.touchMoveVector.x;
-    let my = this.touchMoveVector.y;
+    const { touch, keyboard } = this.playerInput;
+    touch.x = this.touchMoveVector.x;
+    touch.y = this.touchMoveVector.y;
+    keyboard.x = 0;
+    keyboard.y = 0;
 
     if (this.virtualJoystick) {
       const currentSettings = store.settings;
@@ -1385,8 +1393,8 @@ export class GameScene extends Phaser.Scene {
       this.virtualJoystick.update(time, delta);
       if (this.virtualJoystick.isActive()) {
         const joyVec = this.virtualJoystick.getMovementVector();
-        mx = joyVec.x;
-        my = joyVec.y;
+        touch.x = joyVec.x;
+        touch.y = joyVec.y;
       }
     }
 
@@ -1408,10 +1416,10 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (this.keys) {
-      if (this.keys.W.isDown || this.keys.UP.isDown) my = -1;
-      if (this.keys.S.isDown || this.keys.DOWN.isDown) my = 1;
-      if (this.keys.A.isDown || this.keys.LEFT.isDown) mx = -1;
-      if (this.keys.D.isDown || this.keys.RIGHT.isDown) mx = 1;
+      if (this.keys.W.isDown || this.keys.UP.isDown) keyboard.y = -1;
+      if (this.keys.S.isDown || this.keys.DOWN.isDown) keyboard.y = 1;
+      if (this.keys.A.isDown || this.keys.LEFT.isDown) keyboard.x = -1;
+      if (this.keys.D.isDown || this.keys.RIGHT.isDown) keyboard.x = 1;
 
       // Keyboard hotkeys for skills
       if (Phaser.Input.Keyboard.JustDown(this.keys.Q) || Phaser.Input.Keyboard.JustDown(this.keys.ONE)) {
@@ -1464,6 +1472,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
+    const { x: mx, y: my } = this.playerInput.resolveMovement();
     this.player.setMoveInput(mx, my);
 
     if (this.touchAimVector.x !== 0 || this.touchAimVector.y !== 0) {

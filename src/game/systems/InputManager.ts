@@ -180,14 +180,10 @@ export class InputManager {
    */
   public static getMovementInput(): { x: number; y: number } {
     // Preferir gamepad
-    if (this.gamepadState.isConnected) {
-      const x = this.gamepadState.leftStick.x;
-      const y = this.gamepadState.leftStick.y;
-      // Deadzone (ignorar movimentos muito pequenos)
-      const magnitude = Math.sqrt(x * x + y * y);
-      if (magnitude > 0.1) {
-        return { x, y };
-      }
+    const stick = { x: 0, y: 0 };
+    this.readMoveStick(stick);
+    if (stick.x !== 0 || stick.y !== 0) {
+      return stick;
     }
 
     // Fallback: Keyboard (WASD ou Arrow Keys)
@@ -205,6 +201,17 @@ export class InputManager {
     }
 
     return { x: 0, y: 0 };
+  }
+
+  /**
+   * Analógico esquerdo, escrito em `out` (sem alocar, para uso por quadro).
+   * Zera sem gamepad ou dentro da deadzone.
+   */
+  public static readMoveStick(out: { x: number; y: number }): void {
+    const { x, y } = this.gamepadState.leftStick;
+    const active = this.gamepadState.isConnected && x * x + y * y > 0.01;
+    out.x = active ? x : 0;
+    out.y = active ? y : 0;
   }
 
   /**

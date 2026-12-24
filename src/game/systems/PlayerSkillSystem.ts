@@ -166,9 +166,8 @@ export class PlayerSkillSystem {
     const scene = this.scene;
     if (scene.isPaused) return;
 
-    // 1. Move Inputs (Left Stick) via InputManager
-    const move = InputManager.getMovementInput();
-    scene.player.setMoveInput(move.x, move.y);
+    // 1. Movimento: o analógico esquerdo entra pelo PlayerInputSystem, junto
+    // com teclado e toque (uma única chamada de setMoveInput por quadro).
 
     // 2. Aim Inputs (Right Stick) via InputManager
     const aim = InputManager.getAimInput();

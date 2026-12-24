@@ -8,6 +8,7 @@ import { ModalBase } from './components/ui/ModalBase';
 import type { GameScene } from './game/scenes/GameScene';
 import { PlayerStats, UpgradeOption } from './types/game';
 import { tryLockLandscape, initOrientationGestureHandler } from './utils/orientation';
+import { bindEscapeKey } from './game/systems/PlayerInputSystem';
 
 // Lazy-loaded: Phaser + all game systems, the gameplay HUD, and every modal
 // only render after the splash/menu, so none of that code (nor its
@@ -172,6 +173,9 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [gameState, setInventoryOpen, setTalentsOpen, setPrestigeOpen, setObservabilityOpen, setSoundTestOpen]);
+
+  // ESC fecha a janela aberta ou alterna a pausa (PlayerInputSystem).
+  useEffect(() => bindEscapeKey(), []);
 
   // Auto-attempt landscape orientation lock on user gesture without blocking
   useEffect(() => {
