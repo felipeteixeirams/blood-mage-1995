@@ -1,9 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-// public/fonts ainda não existe hoje, mas listar aqui é inofensivo — scanDirectory
-// pula diretórios ausentes — e já cobre o dia em que fontes locais forem adicionadas.
-const ASSET_DIRS = ['src/assets', 'public/assets', 'public/fonts'];
+// scanDirectory pula diretórios ausentes.
+const ASSET_DIRS = ['src/assets', 'public'];
 const EXTENSIONS = {
   '.png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], // \x89PNG\r\n\x1a\n
   '.jpg': [0xff, 0xd8, 0xff],
@@ -27,6 +26,13 @@ const WEBP_MAGIC = [0x57, 0x45, 0x42, 0x50]; // 'WEBP'
 // single fixed byte sequence.
 const MP3_EXTENSIONS = new Set(['.mp3']);
 const ID3_MAGIC = [0x49, 0x44, 0x33]; // 'ID3'
+
+// Binário regravado como texto pode manter o cabeçalho ASCII (wOF2, GIF89a) e
+// só revelar o dano no corpo. Poucas sequências EF BF BD podem ocorrer por
+// acaso em dados comprimidos; acima do limite, o arquivo está corrompido.
+const BINARY_EXTENSIONS = new Set([...Object.keys(EXTENSIONS), '.webp', '.mp3', '.ttf', '.wav']);
+const REPLACEMENT_CHAR = Buffer.from([0xef, 0xbf, 0xbd]);
+const MAX_REPLACEMENT_CHARS = 5;
 
 const MANIFEST_PATH = path.resolve(process.cwd(), 'src/game/assets/assetManifest.json');
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
@@ -56,8 +62,25 @@ function scanDirectory(directory) {
     if (stat.isDirectory()) {
       scanDirectory(fullPath);
     } else {
+      checkReplacementChars(fullPath);
       checkFileIntegrity(fullPath);
     }
+  }
+}
+
+function checkReplacementChars(filePath) {
+  if (!BINARY_EXTENSIONS.has(path.extname(filePath).toLowerCase())) return;
+
+  const buffer = fs.readFileSync(filePath);
+  let count = 0;
+  for (let i = buffer.indexOf(REPLACEMENT_CHAR); i >= 0; i = buffer.indexOf(REPLACEMENT_CHAR, i + REPLACEMENT_CHAR.length)) {
+    count++;
+  }
+
+  if (count > MAX_REPLACEMENT_CHARS) {
+    console.error(`🚨 CORRUPÇÃO CRÍTICA (${count} ocorrências de U+FFFD): ${filePath}`);
+    console.error(`   Este arquivo foi salvo indevidamente como texto. Restaure-o de uma fonte íntegra.`);
+    hasError = true;
   }
 }
 
