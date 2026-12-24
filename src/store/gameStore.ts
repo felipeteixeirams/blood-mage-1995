@@ -14,6 +14,12 @@ import talentsData from '../data/talents.json';
 /** `dead`: tela de morte aberta; o Phaser continua montado e congelado. */
 type GameStateStatus = 'menu' | 'playing' | 'paused' | 'dead';
 
+/** Escolha de melhoria de um nível alcançado. */
+interface LevelUpOffer {
+  level: number;
+  choices: UpgradeOption[];
+}
+
 type CorpseLoot = Pick<DroppedCorpse, 'equipment' | 'curatives'>;
 
 const MAX_EQUIPPED_RELICS = 3;
@@ -147,11 +153,16 @@ interface GameStore {
   setCurrentBiome: (biome: BiomeType) => void;
 
   // Gameplay Events
-  levelUpData: { level: number; choices: UpgradeOption[] } | null;
-  setLevelUpData: (data: { level: number; choices: UpgradeOption[] } | null) => void;
+  levelUpData: LevelUpOffer | null;
+  /** Escolhas à espera de `levelUpData` fechar, uma por nível. */
+  levelUpQueue: LevelUpOffer[];
+  /** Abre a escolha do nível ou, com outra aberta, a põe na fila. */
+  queueLevelUp: (offer: LevelUpOffer) => void;
+  /** `null` fecha a escolha aberta e abre a próxima da fila. */
+  setLevelUpData: (data: LevelUpOffer | null) => void;
   gameOverStats: PlayerStats | null;
   setGameOverStats: (stats: PlayerStats | null) => void;
-  /** Fecha a tela de morte e descarta o pedido de renascer e o corpo pendente. */
+  /** Fecha a tela de morte e descarta o pedido de renascer, o corpo e as escolhas de nível pendentes. */
   resetDeathState: () => void;
 
   // Real-time Stats
@@ -1044,13 +1055,23 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setCurrentBiome: (biome) => set({ currentBiome: biome }),
 
   levelUpData: null,
-  setLevelUpData: (data) => set({ levelUpData: data }),
+  levelUpQueue: [],
+  queueLevelUp: (offer) => set((state) => (
+    state.levelUpData ? { levelUpQueue: [...state.levelUpQueue, offer] } : { levelUpData: offer }
+  )),
+  setLevelUpData: (data) => set((state) => (
+    data
+      ? { levelUpData: data }
+      : { levelUpData: state.levelUpQueue[0] ?? null, levelUpQueue: state.levelUpQueue.slice(1) }
+  )),
   
   gameOverStats: null,
   setGameOverStats: (stats) => set({ gameOverStats: stats }),
   resetDeathState: () => set((state) => ({
     gameOverStats: null,
     respawnRequested: false,
+    levelUpData: null,
+    levelUpQueue: [],
     playerStats: { ...state.playerStats, droppedCorpse: defaultPlayerStats.droppedCorpse },
   })),
 
@@ -1343,6 +1364,32 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ runStats: emptyStats });
   }
 }));
+
+/**
+ * A pausa ou alguma janela da partida está aberta: a simulação não pode correr.
+ * A morte (`dead`) fica de fora: lá os efeitos visuais continuam atrás da tela.
+ */
+export function isSimulationBlocked(store: GameStore): boolean {
+  return (
+    store.gameState === 'paused' ||
+    store.levelUpData !== null ||
+    store.isInventoryOpen ||
+    store.isTalentsOpen ||
+    store.isPrestigeOpen ||
+    store.isBestiaryOpen ||
+    store.isCodexOpen ||
+    store.isAchievementsOpen ||
+    store.isHighScoresOpen ||
+    store.isRecordsOpen ||
+    store.isSettingsOpen ||
+    store.isQuickSettingsOpen ||
+    store.isEditingHUD ||
+    store.isObservabilityOpen ||
+    store.isSoundTestOpen ||
+    store.activeNPC !== null ||
+    store.campaignState.activeDialogueTree !== null
+  );
+}
 
 /** Dica do tutorial de esquiva com o comando do dispositivo em uso. Começa com "ESQUIVE": quem apaga a dica procura por isso. */
 export function getDodgeTip(): string {

@@ -219,11 +219,8 @@ export class CombatEffectsSystem {
     // 4. Grant XP directly to player (no gems to collect)
     const hasFuryPit = useGameStore.getState().activeModifiers.includes('fury_pit');
     const xpDrop = hasFuryPit ? Math.round(enemy.config.xpDrop * 1.5) : enemy.config.xpDrop;
-    const leveledUp = scene.player.addXp(xpDrop);
+    scene.player.addXp(xpDrop);
     scene.spawnFloatingText(enemy.x, enemy.y - 30, `+${xpDrop} XP`, '#3b82f6', false);
-    if (leveledUp) {
-      this.triggerLevelUp();
-    }
 
     // 5. Check Loot Drop & Elite Rewards
     if (enemy.eliteAffix && enemy.eliteAffix !== 'none') {
@@ -261,8 +258,12 @@ export class CombatEffectsSystem {
     }
   }
 
+  /** Oferece uma escolha por nível pendente. Sem pendência não faz nada: `addXp` já a chama. */
   triggerLevelUp() {
     const scene = this.scene;
+    const levels = scene.player.pendingLevelUps?.splice(0) ?? [scene.player.stats.level];
+    if (levels.length === 0) return;
+
     // Onboarding trigger
     useGameStore.getState().triggerOnboardingEvent('firstLevelUpDone', 'DICA: Toque na Árvore de Talentos (T) para evoluir permanente!');
 
@@ -270,16 +271,15 @@ export class CombatEffectsSystem {
     CombatFeel.triggerVibration('level_up');
     scene.lightingPolish?.addLevelUpGlow(scene.player.x, scene.player.y);
 
-    // Just store pending data — player distributes later via talent tree (T key)
-    if (scene.callbacks?.onLevelUp) {
-      const currentLvl = scene.player.stats.level;
+    if (!scene.callbacks?.onLevelUp) return;
+    for (const level of levels) {
       let pool = [...upgradesData];
-      if (currentLvl === 5 || currentLvl === 10) {
+      if (level === 5 || level === 10) {
         pool = upgradesData.filter((u: any) => u.isSpellEvolution || u.rarity === 'legendary' || u.category === 'spell');
       }
       const shuffled = [...pool].sort(() => 0.5 - Math.random());
       const selectedOptions = shuffled.slice(0, 3) as UpgradeOption[];
-      scene.callbacks.onLevelUp(currentLvl, selectedOptions);
+      scene.callbacks.onLevelUp(level, selectedOptions);
     }
   }
 

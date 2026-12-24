@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
 import { RecordsScene } from './scenes/RecordsScene';
+import { PauseSystem } from './systems/PauseSystem';
 import { useGameStore } from '../store/gameStore';
 import { PlayerStats, UpgradeOption } from '../types/game';
 
@@ -39,7 +40,7 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
 
   const {
     setPlayerStats: onStatsUpdate,
-    setLevelUpData,
+    queueLevelUp,
     touchMoveInput,
     touchAimInput,
     activeSkillTrigger,
@@ -52,11 +53,10 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
     activeCurativeTrigger,
     setActiveCurativeTrigger: onCurativeProcessed,
     dragAim,
-    gameState,
   } = useGameStore();
 
   const onLevelUp = (level: number, choices: UpgradeOption[]) => {
-    setLevelUpData({ level, choices });
+    queueLevelUp({ level, choices });
   };
 
   useEffect(() => {
@@ -106,20 +106,24 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
       }
     };
 
-    const ensureGameSceneRef = () => {
+    // Roda no início de cada quadro, antes das cenas: a pausa vale no mesmo quadro.
+    const pauseSystem = new PauseSystem();
+    const onStep = () => {
       if (!gameSceneRef.current) {
         updateGameSceneRef();
       }
+      if (gameSceneRef.current) pauseSystem.sync(gameSceneRef.current);
     };
 
     game.events.on('ready', updateGameSceneRef);
-    game.events.on('step', ensureGameSceneRef);
+    game.events.on('step', onStep);
 
     return () => {
       gameSceneRef.current = null;
       phaserGameRef.current = null;
       game.events.off('ready', updateGameSceneRef);
-      game.events.off('step', ensureGameSceneRef);
+      game.events.off('step', onStep);
+      pauseSystem.dispose();
 
       game.events.once('destroy', () => releasePhaserLeftovers(game));
 
@@ -244,22 +248,6 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
       gameSceneRef.current.handleDragAimEnd(payload);
     }
   }, [dragAim]);
-
-  // BUG FIX (2026-08-25): congela/descongela a simulação com base no
-  // gameState, em vez de deixar o pause destruir e recriar o Phaser.Game
-  // (ver comentário em App.tsx). GameScene.update() já checava this.isPaused
-  // em 3 pontos — só nunca era setado por ninguém. Isso fecha o circuito.
-  useEffect(() => {
-    if (!gameSceneRef.current && phaserGameRef.current?.scene) {
-      const scene = phaserGameRef.current.scene.getScene('GameScene') as GameScene;
-      if (scene) {
-        gameSceneRef.current = scene;
-      }
-    }
-    if (gameSceneRef.current) {
-      gameSceneRef.current.isPaused = gameState !== 'playing';
-    }
-  }, [gameState]);
 
   return (
     <div

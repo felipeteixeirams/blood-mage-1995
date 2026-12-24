@@ -53,7 +53,9 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({ level, options, onSe
         e.nativeEvent?.stopImmediatePropagation?.();
       }}
     >
+      {/* Uma escolha por nível: a próxima da fila entra como tela nova. */}
       <div
+        key={level}
         ref={containerRef}
         className="w-full max-w-3xl bg-[#0f0b09]/98 border-2 border-[#b8860b]/70 p-4 sm:p-6 shadow-[0_0_50px_rgba(185,28,28,0.5)] flex flex-col items-center space-y-3 sm:space-y-5 max-h-[94vh] overflow-y-auto relative"
         onPointerDown={(e) => {
@@ -89,6 +91,8 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({ level, options, onSe
               onClick={(e) => {
                 e.stopPropagation();
                 e.nativeEvent?.stopImmediatePropagation?.();
+                // Segundo clique de um duplo clique: não escolhe a dádiva do nível seguinte.
+                if (e.detail > 1) return;
                 soundEngine.playButtonClick();
                 onSelectOption(option);
               }}

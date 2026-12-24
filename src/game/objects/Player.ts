@@ -4,6 +4,7 @@ import spellsData from '../../data/spells.json';
 import talentsData from '../../data/talents.json';
 import { soundEngine } from '../../utils/soundEngine';
 import { useGameStore } from '../../store/gameStore';
+import type { CombatEffectsSystem } from '../systems/CombatEffectsSystem';
 import { safePlayAnimation } from '../animations/animationManager';
 import { getEquipmentRarityTint, shouldEmitLegendarySparks } from '../../utils/equipmentPalette';
 
@@ -56,6 +57,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private readonly DASH_INVULNERABILITY = 200; // ms
   private readonly DASH_COOLDOWN = 3000; // ms
   public isBoneShieldActive: boolean = false;
+
+  /** Níveis alcançados ainda sem escolha oferecida; esvaziado por `CombatEffectsSystem.triggerLevelUp`. */
+  public readonly pendingLevelUps: number[] = [];
 
   // Movement acceleration (Dungeon Siege feel)
   private currentVx: number = 0;
@@ -1256,18 +1260,25 @@ this.stats.hp = Math.max(0, this.stats.hp - amount);
     this.stats.mana = Math.min(this.stats.maxMana, this.stats.mana + amount);
   }
 
+  /**
+   * Sobe todos os níveis que a XP pagar e oferece uma escolha por nível, venha a
+   * XP de onde vier (inimigo, baú, saque, contrato ou missão).
+   */
   public addXp(amount: number): boolean {
     this.stats.currentXp += amount;
     this.stats.souls += Math.floor(amount / 2);
-    if (this.stats.currentXp >= this.stats.nextLevelXp) {
+    if (this.stats.currentXp < this.stats.nextLevelXp) return false;
+
+    while (this.stats.currentXp >= this.stats.nextLevelXp) {
       this.stats.level += 1;
       this.stats.currentXp -= this.stats.nextLevelXp;
       this.stats.nextLevelXp = Math.floor(this.stats.nextLevelXp * 1.4);
       this.stats.pendingStatPoints = (this.stats.pendingStatPoints || 0) + 1;
-      soundEngine.playLevelUp();
-      return true; // Triggered level up!
+      this.pendingLevelUps.push(this.stats.level);
     }
-    return false;
+    soundEngine.playLevelUp();
+    (this.scene as Phaser.Scene & { combatEffects?: CombatEffectsSystem }).combatEffects?.triggerLevelUp();
+    return true;
   }
 
   /** Move a value toward target by at most maxDelta (for acceleration) */

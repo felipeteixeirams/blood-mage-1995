@@ -1,7 +1,7 @@
 /**
  * Fumaça de uma partida (TEC-17).
  *
- * Roteiros no Chromium: Arcade, ataque básico, troca de andar (Arcade e Campanha), morte e inventário.
+ * Roteiros no Chromium: Arcade, ataque básico, troca de andar (Arcade e Campanha), morte, inventário e pausa.
  * Usa só o que o jogo já expõe: `window.useGameStore` e `window.gameScene`.
  * Todo `pageerror` reprova o teste (fixture automática `pageErrors`).
  *
@@ -480,6 +480,103 @@ test.describe('fumaça de uma partida', () => {
       timeout: 30_000,
     });
     await expectFramesAdvancing(page);
+  });
+
+  test('PA-1 PA-2 pausa e janelas congelam a partida; ao fechar, ela continua', async ({ page }) => {
+    test.setTimeout(180_000);
+    await startArcade(page);
+
+    const windows = ['pausa', 'inventário', 'nível', 'ajustes rápidos'] as const;
+    for (const name of windows) {
+      // Abre com um inimigo colado no jogador, no meio do golpe, e um projétil no ar.
+      await page.evaluate((opened) => {
+        const w = window as unknown as GameWindow;
+        const scene = w.gameScene!;
+        const store = w.useGameStore.getState();
+        const { player } = scene;
+        player.stats.hp = player.stats.maxHp;
+        player.isInvulnerable = false;
+        const enemy = (scene.enemiesGroup.getChildren() as Enemy[]).find((e) => e.active)!;
+        enemy.setPosition(player.x + 20, player.y).setVelocity(-40, 0);
+        enemy.startWindup(scene.time.now, 500, 'melee', { x: player.x, y: player.y });
+        player.pendingBoltShot = true;
+        player.triggerDash();
+        if (opened === 'pausa') store.setGameState('paused');
+        else if (opened === 'inventário') store.setInventoryOpen(true);
+        else if (opened === 'nível') store.setLevelUpData({ level: 2, choices: [] });
+        else store.setQuickSettingsOpen(true);
+      }, name);
+      await expectFramesAdvancing(page, 2);
+
+      const readSimulation = () =>
+        page.evaluate(() => {
+          const scene = (window as unknown as GameWindow).gameScene!;
+          const { player } = scene;
+          const place = ({ x, y }: { x: number; y: number }) => [x, y];
+          const enemies = scene.enemiesGroup.getChildren() as Enemy[];
+          return {
+            hp: player.stats.hp,
+            player: place(player),
+            dash: player.getDashCooldownRemaining(),
+            nova: player.getCooldownRemaining('hellfire_nova'),
+            enemies: enemies.map((e) => [...place(e), e.hp, e.attackPhase]),
+            projectiles: [scene['playerProjectilesGroup'], scene.enemyProjectilesGroup].map((group) =>
+              (group.getChildren() as unknown as { x: number; y: number }[]).map(place),
+            ),
+            clock: scene.time.now,
+            tweens: scene.tweens.getTweens().map((t) => (t as Phaser.Tweens.Tween).totalElapsed),
+          };
+        });
+      const before = await readSimulation();
+      expect(before.dash, `esquiva em recarga (${name})`).toBeGreaterThan(0);
+      await page.waitForTimeout(4_000);
+      expect(await readSimulation(), `partida parada com ${name}`).toEqual(before);
+
+      await page.evaluate(() => {
+        const store = (window as unknown as GameWindow).useGameStore.getState();
+        store.setGameState('playing');
+        store.setInventoryOpen(false);
+        store.setLevelUpData(null);
+        store.setQuickSettingsOpen(false);
+      });
+      await expect
+        .poll(async () => (await readSimulation()).dash, { message: `a recarga volta a correr (${name})` })
+        .toBeLessThan(before.dash);
+      const after = await readSimulation();
+      expect(after.clock - before.clock, `o relógio não salta a pausa (${name})`).toBeLessThan(3_000);
+      // A próxima janela precisa da esquiva pronta.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const w = window as unknown as GameWindow;
+              if (w.useGameStore.getState().levelUpData) w.useGameStore.getState().setLevelUpData(null);
+              w.gameScene!.player.stats.hp = w.gameScene!.player.stats.maxHp;
+              return w.gameScene!.player.getDashCooldownRemaining();
+            }),
+          { timeout: 15_000 },
+        )
+        .toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('PA-3 XP de dois níveis abre duas escolhas em sequência', async ({ page }) => {
+    await startArcade(page);
+    const levels = await page.evaluate(() => {
+      const { player } = (window as unknown as GameWindow).gameScene!;
+      const first = player.stats.level + 1;
+      player.stats.currentXp = 0;
+      player.addXp(player.stats.nextLevelXp + Math.floor(player.stats.nextLevelXp * 1.4));
+      return [first, first + 1];
+    });
+
+    for (const level of levels) {
+      await expect(page.getByText(`NÍVEL ${level} ALCANÇADO`)).toBeVisible({ timeout: 30_000 });
+      await page.locator('[data-gamepad-index="0"]').click();
+    }
+    await expect(page.getByRole('heading', { name: 'RITUAL DE EVOLUÇÃO' })).toBeHidden();
+    await expectFramesAdvancing(page);
+    expect(await page.evaluate(() => (window as unknown as GameWindow).gameScene!.isPaused)).toBe(false);
   });
 
   test('PD-1 sair da partida destrói o jogo e limpa a cena', async ({ page }) => {
