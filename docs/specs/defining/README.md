@@ -49,6 +49,25 @@ Campo `Prioridade` no cabeçalho de cada spec: P1 quebra a Campanha, o save ou a
 | [progressão](discovery-docs-auditoria-experiencia/03-progressao.md) | Economia, campanha, loot, save e retenção. |
 | [técnica](discovery-docs-auditoria-experiencia/04-tecnica.md) | Vazamentos, pausa, áudio, carregamento e testes. |
 
+## Onda 0 da auditoria
+
+Aguardam aprovação do texto.
+
+| Spec | Itens |
+|---|---|
+| [Testes de fumaça de uma partida](bug-docs-smoke-de-partida.md) | TEC-17 |
+| [Ataque básico não dispara e drena vida](bug-combate-ataque-basico.md) | CMB-01, CMB-07, PRG-02 |
+| [Congelamento e acúmulo na troca de andar](bug-mundo-troca-de-andar.md) | PRG-01, PRG-05 |
+| [Renascer não faz nada](bug-progressao-renascer.md) | PRG-03, TEC-02 |
+| [Desmaio infectado sem saída](bug-combate-desmaio-infectado.md) | CMB-03, PRG-04 |
+| [Inimigo vivo com HP negativo](bug-combate-inimigo-zumbi.md) | CMB-02 |
+| [Cada partida deixa um jogo Phaser vivo](bug-docs-phaser-nao-destruido.md) | TEC-01 |
+| [Pausa e janelas não pausam o jogo](bug-ui-pausa-real.md) | CMB-06, TEC-04, PRG-12, CMB-25 |
+| [Tela de morte fora da tela no celular](bug-ui-tela-de-morte-no-celular.md) | TEC-03 |
+| [Botão de esquiva no toque](feature-controles-esquiva-no-toque.md) | CMB-05 |
+| [Gamepad não move e não há pausa por tecla](bug-controles-gamepad-e-pausa.md) | CMB-04, TEC-14 |
+| [Quatro fontes corrompidas](bug-assets-fontes-corrompidas.md) | VIS-01 |
+
 ## Gráfico
 
 | Spec | Resumo |
