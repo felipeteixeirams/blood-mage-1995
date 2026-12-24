@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Flame, HeartPulse, Shield, Sword, CircleDot, Zap, Lock, Activity, Skull,
+  Flame, HeartPulse, Shield, Sword, CircleDot, Zap, Lock, Activity, Skull, Wind,
 } from 'lucide-react';
 import { PlayerStats, SpellConfig } from '../../types/game';
 import spellsData from '../../data/spells.json';
@@ -55,7 +55,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
   onSkillClick,
   getCooldownRemaining,
 }) => {
-  const { skillPreset, isEditingHUD, settings, updateSettings } = useGameStore();
+  const { skillPreset, isEditingHUD, settings, updateSettings, dashCooldownMs, dashCooldownMaxMs } = useGameStore();
   const typedSpells = spellsData as Record<string, SpellConfig>;
 
   const dragStateRef = React.useRef({
@@ -359,6 +359,54 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
     );
   };
 
+  const renderDash = () => {
+    const isCooling = dashCooldownMs > 0;
+    const progress = isCooling ? Math.min(1, dashCooldownMs / dashCooldownMaxMs) : 0;
+    const isReady = !isCooling && !stats.isUnconscious;
+
+    return (
+      <button
+        type="button"
+        // pointerdown, não click: o segundo dedo (joystick pressionado) não gera click.
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          e.nativeEvent.stopImmediatePropagation();
+          if (!isReady) {
+            if (isCooling) CombatFeel.triggerVibration('cooldown_warning');
+            return;
+          }
+          soundEngine.playButtonClick();
+          useGameStore.getState().setActiveSkillTrigger('dash');
+        }}
+        // Na base, ao lado do arco: acima dele ficam os ícones do HUD. No modo canhoto, do lado de dentro da tela.
+        className={`absolute bottom-0 ${settings.leftHandedMode ? 'left-full ml-2' : 'right-[148px]'} w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center gap-0.5
+          active:scale-95 cursor-pointer touch-none select-none
+          ${isReady ? 'bg-sky-950/80 border-sky-600 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.35)]' : 'bg-black/80 border-gray-900 text-gray-600'}`}
+        style={{ zIndex: 100 }}
+        title="Esquiva"
+        aria-label={isCooling ? 'Esquiva (recarregando)' : 'Esquiva'}
+      >
+        <Wind className="w-7 h-7 drop-shadow-[1px_1px_2px_rgba(0,0,0,0.9)]" />
+        <span className="text-[7px] font-pixel font-bold leading-none">ESQUIVA</span>
+        {isCooling && (
+          <>
+            <div
+              data-testid="dash-cooldown-ring"
+              data-progress={progress.toFixed(2)}
+              className="absolute inset-0 rounded-full"
+              style={{
+                background: `conic-gradient(rgba(0,0,0,0.78) ${progress * 360}deg, transparent ${progress * 360}deg)`,
+              }}
+            />
+            <span className="absolute inset-0 flex items-center justify-center font-pixel text-[9px] text-[#e8c76a] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">
+              {(dashCooldownMs / 1000).toFixed(1)}s
+            </span>
+          </>
+        )}
+      </button>
+    );
+  };
+
   const slots = [...skillPreset, ...Array(Math.max(0, 4 - skillPreset.length)).fill(null)];
 
   return (
@@ -368,6 +416,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
 
       {/* Arc layout container */}
       <div className="relative w-40 h-40 sm:w-44 sm:h-44 md:w-48 md:h-48">
+        {!isEditingHUD && renderDash()}
         {slots.map((spellId, idx) => {
           if (spellId) {
             return renderSkill(spellId);

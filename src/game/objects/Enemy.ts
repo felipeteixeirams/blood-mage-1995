@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { MonsterConfig, AIState, EliteAffix, DismembermentResult } from '../../types/game';
 import monstersData from '../../data/monsters.json';
 import { soundEngine } from '../../utils/soundEngine';
-import { useGameStore } from '../../store/gameStore';
+import { useGameStore, getDodgeTip } from '../../store/gameStore';
 import { safePlayAnimation } from '../animations/animationManager';
 import { DismembermentSystem } from '../systems/DismembermentSystem';
 import { CombatFeel } from '../systems/CombatFeel';
@@ -317,7 +317,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     soundEngine.playTelegraph();
 
     if (!useGameStore.getState().onboarding.firstDashDone && (this.config.id === 'skeleton_warrior' || this.floorDepth === 1)) {
-      useGameStore.getState().setActiveTip('ESQUIVE! Toque em [DASH] ou duplo-toque para esquivar com invulnerabilidade.');
+      useGameStore.getState().setActiveTip(getDodgeTip());
     }
   }
 

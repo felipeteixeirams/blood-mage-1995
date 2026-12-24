@@ -158,8 +158,13 @@ interface GameStore {
   setTouchMoveInput: (x: number, y: number) => void;
   touchAimInput: { x: number; y: number };
   setTouchAimInput: (x: number, y: number) => void;
-  activeSkillTrigger: 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam' | null;
-  setActiveSkillTrigger: (skill: 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam' | null) => void;
+  activeSkillTrigger: 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam' | 'dash' | null;
+  setActiveSkillTrigger: (skill: 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam' | 'dash' | null) => void;
+  /** Recarga restante da esquiva em passos de 100 ms (0 = pronta); publicada pela GameScene para o botão do HUD. */
+  dashCooldownMs: number;
+  /** Duração da recarga em curso (já com a redução de recarga), base do anel do botão. */
+  dashCooldownMaxMs: number;
+  setDashCooldown: (remainingMs: number) => void;
 
   // Bridge tipada Phaser<->React (substitui window.dispatchEvent/CustomEvent) — ver docs/architecture/state-management.md
   /** Comando "usar curativo" disparado pela UI; PhaserGame processa e reseta para null (mesmo padrão de activeSkillTrigger). */
@@ -1069,6 +1074,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
   activeSkillTrigger: null,
   setActiveSkillTrigger: (skill) => set({ activeSkillTrigger: skill }),
 
+  dashCooldownMs: 0,
+  dashCooldownMaxMs: 0,
+  setDashCooldown: (remainingMs) => {
+    const step = Math.ceil(Math.max(0, remainingMs) / 100) * 100;
+    const { dashCooldownMs, dashCooldownMaxMs } = get();
+    // Chamada a cada frame: só escreve quando o passo muda.
+    if (step === dashCooldownMs) return;
+    set({ dashCooldownMs: step, dashCooldownMaxMs: step > dashCooldownMs ? step : dashCooldownMaxMs });
+  },
+
   activeCurativeTrigger: null,
   setActiveCurativeTrigger: (type) => set({ activeCurativeTrigger: type }),
 
@@ -1269,3 +1284,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ runStats: emptyStats });
   }
 }));
+
+/** Dica do tutorial de esquiva com o comando do dispositivo em uso. Começa com "ESQUIVE": quem apaga a dica procura por isso. */
+export function getDodgeTip(): string {
+  const { gamepadConnected, settings } = useGameStore.getState();
+  const isTouch =
+    settings.controlsMode === 'touch' ||
+    (settings.controlsMode !== 'keyboard' &&
+      typeof window !== 'undefined' &&
+      ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches === true));
+  let command = 'Pressione [SHIFT]';
+  if (gamepadConnected) command = 'Pressione o botão A';
+  else if (isTouch) command = 'Toque no botão ESQUIVA';
+  return `ESQUIVE! ${command} para esquivar com invulnerabilidade.`;
+}

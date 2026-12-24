@@ -4,7 +4,7 @@ import { Enemy } from '../objects/Enemy';
 import { Scavengeable } from '../objects/Scavengeable';
 import { BiomeType, EliteAffix } from '../../types/game';
 import { soundEngine } from '../../utils/soundEngine';
-import { useGameStore } from '../../store/gameStore';
+import { useGameStore, getDodgeTip } from '../../store/gameStore';
 import { telemetry } from '../../utils/telemetry';
 import { worldManager } from '../systems/WorldManager';
 import { ContractSystem } from './ContractSystem';
@@ -654,7 +654,7 @@ export class DungeonFlowController {
 
     // Prompt dodge hint banner if firstDashDone is false
     if (!useGameStore.getState().onboarding.firstDashDone) {
-      useGameStore.getState().setActiveTip('ESQUIVE! Toque em [DASH] ou duplo-toque para esquivar com invulnerabilidade.');
+      useGameStore.getState().setActiveTip(getDodgeTip());
     }
   }
 

@@ -1002,7 +1002,11 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBounds(x, y, width, height);
   }
 
-  public triggerSkill(skillKey: 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam') {
+  public triggerSkill(skillKey: 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam' | 'dash') {
+    if (skillKey === 'dash') {
+      if (!this.isPaused) this.player.triggerDash();
+      return;
+    }
     // Execução movida para PlayerSkillSystem (item 4 do roadmap de
     // refatoração) — mesmo comportamento, agora em systems/PlayerSkillSystem.ts.
     this.skillSystem.triggerSkill(skillKey);
@@ -1494,6 +1498,7 @@ export class GameScene extends Phaser.Scene {
 
     // 2. Update Player
     this.player.updatePlayer(time, delta);
+    store.setDashCooldown(this.player.getDashCooldownRemaining());
 
     // Update status condition veil based on player status
     if (this.player && this.statusConditionVeil) {
