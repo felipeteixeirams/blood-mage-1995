@@ -1,15 +1,15 @@
 # Congelamento e acúmulo na troca de andar
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** A
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-Ao trocar de andar as factories removem texturas em uso (`reading 'resolution'`) e o cenário anterior não é destruído. Evidência completa: [PRG-01, PRG-05](discovery-docs-auditoria-experiencia/03-progressao.md).
+Ao trocar de andar as factories removem texturas em uso (`reading 'resolution'`) e o cenário anterior não é destruído. Evidência completa: [PRG-01, PRG-05](../defining/discovery-docs-auditoria-experiencia/03-progressao.md).
 
 ## Objetivo
 A partida atravessa andares sem travar nem acumular objetos.
@@ -45,8 +45,5 @@ As quatro factories, `src/game/systems/FloorScope.ts` (novo), `DungeonFlowContro
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

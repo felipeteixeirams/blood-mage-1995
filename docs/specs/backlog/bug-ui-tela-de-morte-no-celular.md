@@ -1,15 +1,15 @@
 # Tela de morte fora da tela no celular
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** A
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-Em 844x390 os botões ficam fora da área visível, sem rolagem. Evidência completa: [TEC-03](discovery-docs-auditoria-experiencia/04-tecnica.md).
+Em 844x390 os botões ficam fora da área visível, sem rolagem. Evidência completa: [TEC-03](../defining/discovery-docs-auditoria-experiencia/04-tecnica.md).
 
 ## Objetivo
 A tela de morte cabe no celular deitado.
@@ -41,8 +41,5 @@ Conteúdo e textos da tela.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

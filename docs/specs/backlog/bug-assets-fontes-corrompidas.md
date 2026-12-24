@@ -1,15 +1,15 @@
 # Quatro fontes corrompidas
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** A
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-Os `.woff2` de `public/fonts/` têm bytes substituídos por `U+FFFD`. Evidência completa: [VIS-01](discovery-docs-auditoria-experiencia/01-visual-e-ux.md).
+Os `.woff2` de `public/fonts/` têm bytes substituídos por `U+FFFD`. Evidência completa: [VIS-01](../defining/discovery-docs-auditoria-experiencia/01-visual-e-ux.md).
 
 ## Objetivo
 O jogo exibe a tipografia projetada.
@@ -41,8 +41,5 @@ Trocar famílias ou redesenhar telas.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

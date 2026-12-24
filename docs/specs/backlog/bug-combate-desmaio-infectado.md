@@ -1,15 +1,15 @@
 # Desmaio infectado sem saída
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** B
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-Infecção bloqueia a regeneração que acorda o jogador; `useCurativeItem` regrava um snapshot antigo. Evidência completa: [CMB-03, PRG-04](discovery-docs-auditoria-experiencia/02-combate.md).
+Infecção bloqueia a regeneração que acorda o jogador; `useCurativeItem` regrava um snapshot antigo. Evidência completa: [CMB-03, PRG-04](../defining/discovery-docs-auditoria-experiencia/02-combate.md).
 
 ## Objetivo
 Nenhum estado deixa o jogador preso.
@@ -43,8 +43,5 @@ Chance de infecção e de outros status.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

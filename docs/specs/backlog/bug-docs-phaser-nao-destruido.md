@@ -1,15 +1,15 @@
 # Cada partida deixa um jogo Phaser vivo
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** A
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-`PhaserGame.tsx` para o loop antes de `destroy(true)`, que então nunca executa. Evidência completa: [TEC-01](discovery-docs-auditoria-experiencia/04-tecnica.md).
+`PhaserGame.tsx` para o loop antes de `destroy(true)`, que então nunca executa. Evidência completa: [TEC-01](../defining/discovery-docs-auditoria-experiencia/04-tecnica.md).
 
 ## Objetivo
 Sair da partida libera a memória.
@@ -41,8 +41,5 @@ Menu, ajustes e recordes que criam seus próprios `Phaser.Game`.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

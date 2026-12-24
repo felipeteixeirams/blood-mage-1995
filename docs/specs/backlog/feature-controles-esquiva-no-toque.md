@@ -1,15 +1,15 @@
 # Botão de esquiva no toque
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** B
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-A esquiva só existe em SHIFT e no gamepad, mas o tutorial manda usar "[DASH]" ou duplo-toque. Evidência completa: [CMB-05](discovery-docs-auditoria-experiencia/02-combate.md).
+A esquiva só existe em SHIFT e no gamepad, mas o tutorial manda usar "[DASH]" ou duplo-toque. Evidência completa: [CMB-05](../defining/discovery-docs-auditoria-experiencia/02-combate.md).
 
 ## Objetivo
 Há como esquivar no celular.
@@ -43,8 +43,5 @@ Duração, distância e recarga da esquiva; rearranjo do HUD (VIS-05).
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

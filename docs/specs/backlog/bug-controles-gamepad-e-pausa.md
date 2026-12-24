@@ -1,15 +1,15 @@
 # Gamepad não move e não há pausa por tecla
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** A
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-O `update` sobrescreve o analógico com a entrada de toque e teclado; ESC e Start não pausam. Evidência completa: [CMB-04, TEC-14](discovery-docs-auditoria-experiencia/02-combate.md).
+O `update` sobrescreve o analógico com a entrada de toque e teclado; ESC e Start não pausam. Evidência completa: [CMB-04, TEC-14](../defining/discovery-docs-auditoria-experiencia/02-combate.md).
 
 ## Objetivo
 Gamepad anda e a pausa tem atalho.
@@ -43,8 +43,5 @@ Outros botões do gamepad, remapeamento e `bug-controles-joysticks-e-gamepad`.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

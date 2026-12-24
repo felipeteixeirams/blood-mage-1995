@@ -1,15 +1,15 @@
 # Renascer não faz nada
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** B
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-A morte muda `gameState` para `menu`, desmonta o Phaser e o pedido de renascer nunca é consumido. Evidência completa: [PRG-03, TEC-02](discovery-docs-auditoria-experiencia/04-tecnica.md).
+A morte muda `gameState` para `menu`, desmonta o Phaser e o pedido de renascer nunca é consumido. Evidência completa: [PRG-03, TEC-02](../defining/discovery-docs-auditoria-experiencia/04-tecnica.md).
 
 ## Objetivo
 Morrer leva a uma continuação que funciona.
@@ -43,8 +43,5 @@ Salvar a partida, animação de morte e mudar a penalidade atual.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

@@ -1,15 +1,15 @@
 # Inimigo vivo com HP negativo
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** A
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-Dano contínuo e armadilhas ignoram o retorno de `takeDamage`. Evidência completa: [CMB-02](discovery-docs-auditoria-experiencia/02-combate.md).
+Dano contínuo e armadilhas ignoram o retorno de `takeDamage`. Evidência completa: [CMB-02](../defining/discovery-docs-auditoria-experiencia/02-combate.md).
 
 ## Objetivo
 Todo inimigo sem vida morre e conta.
@@ -43,8 +43,5 @@ Balance de dano e de status.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).

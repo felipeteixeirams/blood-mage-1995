@@ -1,15 +1,15 @@
 # Ataque básico não dispara e drena vida
 
 **Mestre:** [specs](README.md)
-**Estágio:** defining
-**Aprovação do responsável:** pendente
+**Estágio:** backlog
+**Aprovação do responsável:** aprovada por responsável em 2026-12-24
 **Classe:** B
 **Depende de:** nenhum
 **Prioridade:** P1 (sugerida)
 **Esforço:** —
 
 ## Contexto
-`castBloodBolt` cobra HP e `GameScene.update` só cria o projétil se a mana cair; o pool de projéteis não recicla. Evidência completa: [CMB-01, CMB-07, PRG-02](discovery-docs-auditoria-experiencia/02-combate.md).
+`castBloodBolt` cobra HP e `GameScene.update` só cria o projétil se a mana cair; o pool de projéteis não recicla. Evidência completa: [CMB-01, CMB-07, PRG-02](../defining/discovery-docs-auditoria-experiencia/02-combate.md).
 
 ## Objetivo
 O jogador ataca sem perder vida.
@@ -45,8 +45,5 @@ Dano, cadência, custo das outras magias e destino da mana.
 
 Sempre: `pnpm run typecheck && pnpm run test && pnpm run build`.
 
-## Questões em aberto
-Só a aprovação do texto pelo responsável.
-
 ## Referências
-[auditoria](discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
+[auditoria](../defining/discovery-docs-auditoria-experiencia/README.md), [arquivos de risco](../../engineering/risky-files.md).
