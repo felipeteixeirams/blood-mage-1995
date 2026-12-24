@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PlayerStats, SpellConfig, LootItem } from '../../types/game';
+import { EquipmentSlots, PlayerStats, SpellConfig, LootItem } from '../../types/game';
 import spellsData from '../../data/spells.json';
 import talentsData from '../../data/talents.json';
 import { soundEngine } from '../../utils/soundEngine';
@@ -42,6 +42,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private legendarySparkEmitter?: Phaser.GameObjects.Particles.ParticleEmitter;
   private invulnerableTimer: number = 0;
   public equippedLoot: LootItem[] = [];
+  // Equipamento e paleta da última `applyCosmeticTint()`: o update só repinta
+  // quando um deles muda, em vez de a cada quadro.
+  private tintedEquipment?: EquipmentSlots;
+  private tintedPaletteId?: string;
 
   // Status condition DoT timers
   private bleedTimer: number = 0;
@@ -179,13 +183,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // equipamento (arma/armadura) tem precedência sobre a paleta cosmética
     // escolhida manualmente em Configurações quando rare+, sinalizando de
     // longe "esse jogador está bem equipado". Ver `utils/equipmentPalette.ts`.
-    const equipmentTint = getEquipmentRarityTint(useGameStore.getState().equipment);
+    const { equipment, settings } = useGameStore.getState();
+    this.tintedEquipment = equipment;
+    this.tintedPaletteId = settings.activePaletteId;
+
+    const equipmentTint = getEquipmentRarityTint(equipment);
     if (equipmentTint !== null) {
       this.setTint(equipmentTint);
       return;
     }
 
-    const activeId = useGameStore.getState().settings.activePaletteId || 'crimson';
+    const activeId = settings.activePaletteId || 'crimson';
     const palettes = [
       { id: "crimson", color: "#ffffff" },
       { id: "corrupted", color: "#d8b4fe" },
@@ -346,7 +354,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.invulnerableTimer = 1500; // 1.5s wake-up invulnerability
         this.setAlpha(1.0);
         this.setAngle(0); // Stand back up
-        this.clearTint();
+        this.applyCosmeticTint();
 
         useGameStore.getState().setUnconscious(false);
         useGameStore.getState().setPlayerStats({ ...this.stats });
@@ -532,10 +540,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       // Visual Status Tints — now handled by subtle screen veil in GameScene instead of opaque sprite tint
       // The StatusConditionVeil system renders a 12% opacity overlay for status conditions,
       // which is much less intrusive than the previous full-saturation tint approach.
-      if (!this.isInvulnerable && !this.stats.statusConditions?.bleeding && !this.stats.statusConditions?.poison && !this.stats.statusConditions?.infection) {
+      const { equipment, settings } = useGameStore.getState();
+      if (equipment !== this.tintedEquipment || settings.activePaletteId !== this.tintedPaletteId) {
         this.applyCosmeticTint();
-      } else if (!this.isInvulnerable) {
-        this.clearTint();
       }
 
       this.updateLegendarySparks();
