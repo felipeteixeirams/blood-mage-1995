@@ -2,7 +2,7 @@
 
 **Mestre:** [architecture](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/utils/SaveMigration.ts`, `src/utils/localStorage.ts`, `src/`, `src/hooks/usePWA.ts`
 
@@ -26,7 +26,7 @@ Como o jogo guarda dados no navegador hoje. Tudo é `localStorage`, sem conta e 
 | `bloodmage_1995_blood_crystals` | moeda de talentos | `loadBloodCrystals`/`saveBloodCrystals` | `0` |
 | `bloodmage_1995_talents` | níveis de talento | `loadTalentLevels`/`saveTalentLevels` | 9 talentos em 0 |
 | `bloodmage_1995_prestige` | prestígio (selos, dificuldade) | `loadPrestigeData`/`savePrestigeData` | `defaultPrestigeData` |
-| `bloodmage_1995_campaign_state` | campanha (zona, capítulo, flags, quests, magias) | `loadCampaignState`/`saveCampaignState` | `defaultCampaignState` |
+| `bloodmage_1995_campaign_state` | campanha (zona, capítulo, flags, quests, magias, baú inicial aberto; o schema é estrito: versão antiga do jogo rejeita campo novo) | `loadCampaignState`/`saveCampaignState` | `defaultCampaignState` |
 | `bloodmage_1995_achievements` | conquistas da store `{id, unlocked, redeemed}` | `loadAchievements`/`saveAchievements` | `{}` |
 | `bloodmage_1995_achievements_progress` | progresso do `AchievementSystem` `{id, unlockedAt, progress, complete}` | `loadAchievementProgress`/`saveAchievementProgress` | `{}` |
 | `bloodmage_1995_run_stats` | 13 contadores de estatística | `loadRunStats`/`saveRunStats` | todos 0 |

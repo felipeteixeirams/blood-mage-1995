@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/utils/localStorage.ts`, `src/components/`, `src/game/scenes/GameScene.ts`, `src/game/systems/DungeonFlowController.ts`
 
@@ -58,8 +58,9 @@ Chave `localStorage` `bloodmage_1995_campaign_state`, via `loadCampaignState`/`s
 | `quests` | `{}` (`questId`, `status`, `currentObjectiveIndex`, `objectivesProgress`) |
 | `discoveredZones` | `['safe_house']` |
 | `unlockedSpellIds` | `[]` |
+| `starterChestOpened` | `false` |
 
-Não persistidos: diálogo aberto (`activeDialogueTree`, `activeDialogueNodeId`) e a fila `pendingCampaignEffects` (reload perde efeitos pendentes). `persistCampaignSnapshot` roda após `setGameMode`, `advanceQuestObjective`, `setCampaignZone`, `unlockCampaignSpell` e `resetCampaignProgress`. O andar (`currentFloorDepth`) não é salvo.
+Não persistidos: diálogo aberto (`activeDialogueTree`, `activeDialogueNodeId`) e a fila `pendingCampaignEffects` (reload perde efeitos pendentes). `persistCampaignSnapshot` roda após `setGameMode`, `advanceQuestObjective`, `setCampaignZone`, `unlockCampaignSpell`, `markStarterChestOpened` e `resetCampaignProgress`. O andar (`currentFloorDepth`) não é salvo.
 
 ## Onde fica no código
 

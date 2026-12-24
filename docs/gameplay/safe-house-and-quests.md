@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/components/`, `src/data/`, `src/data/campaignItems.json`, `src/data/campaignQuests.json`
 
@@ -15,7 +15,7 @@ Montada em `DungeonFlowController.buildDungeonMap` quando `biome === 'safe_house
 | Elemento | Detalhe |
 |---|---|
 | Lareira, cama | sprites `spr_hearth_fireplace`, `spr_straw_bed` em `wallsGroup` |
-| Baú de suprimentos | `chestsGroup`, `setData('questChest','starter_dagger')`; abrir dá a Adaga de Aço fixa e avança `collect_item`/`starter_dagger` (`CollisionHandlers.ts`) |
+| Baú de suprimentos | criado uma vez por campanha (`starterChestOpened`); volta só se o jogador não tem arma, corpo pendente com arma nem `blood_bolt`;  `chestsGroup`, `setData('questChest','starter_dagger')`; abrir dá a Adaga de Aço fixa e avança `collect_item`/`starter_dagger` (`CollisionHandlers.ts`) |
 | Maelen | sprite `spr_npc_maelen`, `npcType = 'maelen'`, marcador âmbar; interação a 50 px (tecla E ou botão "FALAR COM NPC") |
 | Porta de saída | `revealDescentDoor` ativa o portal (`isPortalActive`) ao fundo da sala; encostar a menos de 35 px chama `advanceToNextFloor` |
 | Animações e props | `SafeHouseAnimationController` (destruído ao trocar de andar); `SafeHouseDetailFactory.scatterDetails` |
