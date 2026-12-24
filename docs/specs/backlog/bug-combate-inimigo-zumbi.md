@@ -27,7 +27,7 @@ Criar `applyEnemyDamage({enemy, amount, source})`, que chama `handleEnemyDeath` 
 Balance de dano e de status.
 
 ## Arquivos e contratos
-`src/game/systems/EnemyDeath.ts` (novo), `StatusEffectSystem.ts`, `CollisionHandlers.ts`, `PlayerSkillSystem.ts`.
+`src/game/systems/EnemyDeath.ts` (novo), `StatusEffectSystem.ts`, `CollisionHandlers.ts`, `PlayerSkillSystem.ts`. `src/game/objects/Enemy.ts` (arquivo de risco; liberado pelo responsável em 2026-12-24): apenas a opção `isDamageOverTime` em `takeDamage`, que suprime som e flash do golpe.
 
 ## Critérios de aceite
 - **IZ-1** Quando dano contínuo leva o HP de um inimigo a 0 ou menos, o jogo deve matá-lo no mesmo tick.
