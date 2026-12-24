@@ -341,6 +341,13 @@ function persistCampaignSnapshot(gameMode: GameMode, campaignState: StoredCampai
   });
 }
 
+/** Da mais antiga para a mais recente: uma ocorrência por `id` (a última), até o limite de espaços. */
+function keepLatestRelics<T extends { id: string }>(relics: T[]): T[] {
+  return relics
+    .filter((relic, index) => !relics.some((other, later) => later > index && other.id === relic.id))
+    .slice(-MAX_EQUIPPED_RELICS);
+}
+
 /** Junta dois conteúdos: no conflito de espaço fica o mais recente; curativos somam. */
 function mergeCorpseLoot(newer: CorpseLoot, older: CorpseLoot): CorpseLoot {
   return {
@@ -348,7 +355,7 @@ function mergeCorpseLoot(newer: CorpseLoot, older: CorpseLoot): CorpseLoot {
       weapon: newer.equipment.weapon ?? older.equipment.weapon,
       armor: newer.equipment.armor ?? older.equipment.armor,
       // Mesma ordem de `equipItem`: a mais antiga primeiro.
-      relics: [...older.equipment.relics, ...newer.equipment.relics].slice(-MAX_EQUIPPED_RELICS),
+      relics: keepLatestRelics([...older.equipment.relics, ...newer.equipment.relics]),
     },
     curatives: {
       bandages: newer.curatives.bandages + older.curatives.bandages,
@@ -983,9 +990,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
   equipment: {
     weapon: null,
     armor: null,
-    relics: loadEquippedRelicIds()
-      .map((id) => (relicsData as RelicItem[]).find((r) => r.id === id))
-      .filter((r): r is RelicItem => Boolean(r)),
+    relics: keepLatestRelics(
+      loadEquippedRelicIds()
+        .map((id) => (relicsData as RelicItem[]).find((r) => r.id === id))
+        .filter((r): r is RelicItem => Boolean(r)),
+    ),
   },
   equipItem: (item) => {
     const { equipment } = get();
@@ -995,12 +1004,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     } else if (item.type === 'armor') {
       updated.armor = item as LootItem;
     } else if (item.type === 'relic') {
-      // Up to 3 relics, replaces oldest if full
-      if (updated.relics.length < 3) {
-        updated.relics = [...updated.relics, item];
-      } else {
-        updated.relics = [updated.relics[1], updated.relics[2], item];
-      }
+      // Up to 3 relics, replaces oldest if full; the same relic never takes two slots
+      updated.relics = keepLatestRelics([...updated.relics, item]);
       saveEquippedRelicIds(updated.relics.map((r) => r.id));
     }
     set({ equipment: updated });
