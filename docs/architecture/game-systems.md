@@ -2,7 +2,7 @@
 
 **Mestre:** [architecture](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/`, `src/game/scenes/GameScene.ts`, `src/game/systems/`
 
@@ -32,6 +32,7 @@ Consequência da ordem: o primeiro `buildDungeonMap()` roda quando `atmosphereSy
 | Módulo | Papel | Entradas/saídas | Dependências | Chamado por |
 |---|---|---|---|---|
 | `PlayerSkillSystem` | Executa habilidades do jogador (blood bolt, nova, syphon, bone shield, crimson scythe, ritual circle, hemomancy beam, blood tendrils, corpse burst), drag-aim e entrada de gamepad | `handleDragAim*`, `handleGamepadInput`, `execute*Effect`; cria projéteis do pool e dispara efeitos | `ObjectPool`, `InputManager`, `CombatFeel`, `ContractSystem`, `StatusEffectSystem` | `GameScene` |
+| `EnemyDeath` | `applyEnemyDamage`: caminho único de dano em inimigo e morte (dano contínuo, armadilhas, barris, magias, projétil, adaga) | `applyEnemyDamage({enemy, amount, source})` | `CombatEffectsSystem` | `StatusEffectSystem`, `PlayerSkillSystem`, `CollisionHandlers` |
 | `CollisionHandlers` | Callbacks de overlap/collider: projétil x parede/inimigo, golpe corpo a corpo, báu, coleta de item/loot, armadilhas | `handle*(a, b)`; aplica dano, loot, shake, glow | `LootSystem`, `ContractSystem`, `CombatFeel`, `ScreenShake`, `PostFXSystem`, `AdvancedParticles`, `LightingPolish` | `GameScene` (wrappers dos `physics.add.*`) |
 | `CombatEffectsSystem` | Morte de inimigo (gore, XP, loot, combo, conquistas via store), level up, game over, textos flutuantes, slash | `handleEnemyDeath`, `triggerLevelUpFX`, `triggerGameOver`, `spawnFloatingText`, `registerKillCombo` | `DismembermentSystem`, `LootSystem`, `ContractSystem`, `FloatingTextDispatcher`, `CombatFeel`, `PostFXSystem`, `ScreenEffects` | `GameScene` |
 | `StatusEffectSystem` | DoT e estados elementais em alvos (burning, frozen, cursed, poison, bleeding) com emissores próprios | `applyStatus`, `hasStatus`, `removeStatus`, `update(time, delta)` | Phaser particles | `Enemy`, `PlayerSkillSystem`; `update` em `GameScene` |
