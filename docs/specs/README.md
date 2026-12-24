@@ -41,5 +41,7 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [backlog/bug-ui-settingsscene-restaurar-e-opcoes.md](backlog/bug-ui-settingsscene-restaurar-e-opcoes.md) | Reset de opções pela SettingsScene e lacunas de opções |
+| [backlog/feature-controles-paisagem-forcada.md](backlog/feature-controles-paisagem-forcada.md) | Jogo sempre em paisagem |
+| [backlog/feature-assets-icone-do-mago.md](backlog/feature-assets-icone-do-mago.md) | Novo ícone: busto do mago |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).

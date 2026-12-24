@@ -53,6 +53,7 @@ Quando um fato técnico verificado **contradiz** uma decisão já tomada, ele vi
 | [0013](0013-metas-de-performance.md) | Metas de performance (FPS, memória, draw calls) | **Proposta** |
 | [0014](0014-arquivos-intocaveis-e-niveis-de-risco.md) | Arquivos críticos: classificação e força da regra | **Proposta** |
 | [0015](0015-estrutura-do-repositorio-e-dependencias.md) | Estrutura do repositório e dependências sem uso | **Proposta** |
+| [0016](0016-paisagem-forcada-por-quadro-girado.md) | Paisagem forçada por quadro girado | **Aprovada** |
 
 O que o código faz hoje está em [architecture](../architecture/README.md) como fato do código, não como decisão.
 
