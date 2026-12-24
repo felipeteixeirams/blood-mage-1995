@@ -104,4 +104,19 @@ describe('Projectile (pooling)', () => {
     expect(proj.isEnemyProjectile).toBe(false);
     expect(proj.statusEffectOnHit).toBeUndefined();
   });
+
+  it('R-2: releaseToPool() e deactivate() liberam o glow do projétil', () => {
+    const scene = makeScene();
+    scene.lightingPolish = { releaseGlow: vi.fn() };
+    const proj = new Projectile(scene, 0, 0, 'proj_blood_bolt');
+
+    proj.fire(0, 0, 0, 100, 10);
+    proj.releaseToPool();
+    expect(scene.lightingPolish.releaseGlow).toHaveBeenCalledTimes(1);
+    expect(scene.lightingPolish.releaseGlow).toHaveBeenCalledWith(proj);
+
+    proj.fire(0, 0, 0, 100, 10);
+    proj.deactivate();
+    expect(scene.lightingPolish.releaseGlow).toHaveBeenCalledTimes(2);
+  });
 });

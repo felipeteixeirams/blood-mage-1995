@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LightingPolish } from './LightingPolish';
 import { useGameStore } from '../../store/gameStore';
+import { EventEmitter } from 'node:events';
 
 function makeMockScene() {
   const lights = {
@@ -333,6 +334,84 @@ describe('LightingPolish', () => {
       inactiveSprite.active = false;
       polish.updateAltarProximity(inactiveSprite, 0);
       expect(inactiveSprite.__setTint).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reuso de projétil do pool (R-1, R-2 — emissor real)', () => {
+    function makeEmitterScene() {
+      const events = new EventEmitter().setMaxListeners(0);
+      const { scene, lights } = makeMockScene();
+      lights.addLight.mockImplementation(() => ({ setPosition: vi.fn(), setVisible: vi.fn() }) as any);
+      return { scene: { ...scene, events }, lights, events };
+    }
+    function makeEmitterSprite(): any {
+      const { once: _once, ...bloomSprite } = makeBloomSprite();
+      return Object.assign(new EventEmitter(), bloomSprite, { visible: true });
+    }
+
+    it('R-1: N disparos do mesmo sprite, com release, não acumulam listeners nem luzes', () => {
+      const { scene, lights, events } = makeEmitterScene();
+      const polish = new LightingPolish(scene as any);
+      const sprite = makeEmitterSprite();
+
+      for (let i = 0; i < 100; i++) {
+        polish.addSpellGlow(sprite, 'blood_bolt');
+        expect(sprite.listenerCount('destroy')).toBe(2); // luz + bloom
+        expect(events.listenerCount('update')).toBe(1);
+        polish.releaseGlow(sprite);
+        expect(sprite.listenerCount('destroy')).toBe(0);
+        expect(events.listenerCount('update')).toBe(0);
+      }
+      expect(lights.removeLight).toHaveBeenCalledTimes(100);
+    });
+
+    it('R-1: reaplicar sem release, ou só desativar o sprite, mantém os listeners constantes', () => {
+      const { scene, events } = makeEmitterScene();
+      const polish = new LightingPolish(scene as any);
+      const sprite = makeEmitterSprite();
+
+      for (let i = 0; i < 100; i++) {
+        sprite.active = true;
+        polish.addSpellGlow(sprite, 'blood_bolt');
+        if (i % 2 === 0) {
+          sprite.active = false;
+          events.emit('update');
+          expect(sprite.listenerCount('destroy')).toBe(1); // só o bloom
+        } else {
+          expect(sprite.listenerCount('destroy')).toBe(2);
+        }
+      }
+      expect(events.listenerCount('update')).toBe(1);
+    });
+
+    it('R-2: projéteis devolvidos liberam as 16 vagas para itens, chefes e portal', () => {
+      const { scene } = makeEmitterScene();
+      const polish = new LightingPolish(scene as any);
+      const shots = Array.from({ length: 16 }, () => makeEmitterSprite());
+      shots.forEach((shot) => polish.addSpellGlow(shot, 'blood_bolt'));
+
+      const blocked = makeEmitterSprite();
+      polish.addItemGlow(blocked, 'legendary');
+      expect(blocked.__addGlow).not.toHaveBeenCalled();
+
+      shots.forEach((shot) => polish.releaseGlow(shot));
+      const [item, boss, portal] = [makeEmitterSprite(), makeEmitterSprite(), makeEmitterSprite()];
+      polish.addItemGlow(item, 'legendary');
+      polish.addMonsterGlow(boss, 'blood_overlord');
+      polish.addPortalGlow(portal);
+      [item, boss, portal].forEach((s) => expect(s.__addGlow).toHaveBeenCalledTimes(1));
+    });
+
+    it('R-2: destruir o sprite também libera a vaga de bloom', () => {
+      const { scene } = makeEmitterScene();
+      const polish = new LightingPolish(scene as any);
+      const shots = Array.from({ length: 16 }, () => makeEmitterSprite());
+      shots.forEach((shot) => polish.addSpellGlow(shot, 'blood_bolt'));
+      shots[0].emit('destroy', shots[0], false); // mesma assinatura do Phaser
+
+      const item = makeEmitterSprite();
+      polish.addItemGlow(item, 'epic');
+      expect(item.__addGlow).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -32,6 +32,7 @@ const MAX_ACTIVE_BLOOM_TARGETS = 16;
 export class LightingPolish {
   private scene: Phaser.Scene;
   private glowLights: Map<Phaser.GameObjects.GameObject, Phaser.GameObjects.Light> = new Map();
+  private lightDetachers: Map<Phaser.GameObjects.GameObject, () => void> = new Map();
   private bloomTargets: Set<Phaser.GameObjects.Image> = new Set();
 
   constructor(scene: Phaser.Scene) {
@@ -91,24 +92,34 @@ export class LightingPolish {
         filters.internal.clear();
       }
       filters.internal.addGlow(color, strength, 0, 1, false, 8, 12);
+      // Já é alvo: o listener de 'destroy' registrado na primeira vez continua valendo.
+      if (this.bloomTargets.has(sprite)) return;
       this.bloomTargets.add(sprite);
-
-      const removeBloom = () => {
-        try {
-          if (filters.internal && typeof filters.internal.clear === 'function') {
-            filters.internal.clear();
-          }
-        } catch {
-          // ignore
-        }
-        this.bloomTargets.delete(sprite);
-      };
-      sprite.off('destroy', removeBloom);
-      sprite.once('destroy', removeBloom);
+      sprite.once('destroy', this.releaseBloom);
     } catch {
       // Filtro indisponível (renderer sem suporte, ex: Canvas) — a luz Light2D
       // já cobre parte do efeito, segue sem o Glow do sprite.
     }
+  }
+
+  /** Limpa o filtro, libera a vaga de bloom e remove o listener de 'destroy'. */
+  private readonly releaseBloom = (sprite: Phaser.GameObjects.Image): void => {
+    if (!this.bloomTargets.delete(sprite)) return;
+    try {
+      sprite.off('destroy', this.releaseBloom);
+      (sprite as any).filters?.internal?.clear?.();
+    } catch {
+      // ignore
+    }
+  };
+
+  /**
+   * Libera a luz e a vaga de bloom de um sprite que saiu de cena sem ser
+   * destruído (ex: projétil devolvido ao ObjectPool). Sem efeito se não houver glow.
+   */
+  public releaseGlow(sprite: Phaser.GameObjects.Image): void {
+    this.lightDetachers.get(sprite)?.();
+    this.releaseBloom(sprite);
   }
 
   /**
@@ -499,39 +510,45 @@ export class LightingPolish {
   ): void {
     if (!this.isLight2DActive() || !sprite) return;
 
+    // Um sprite tem no máximo uma luz: reaplicar substitui a anterior.
+    this.lightDetachers.get(sprite)?.();
+
     try {
       const light = this.scene.lights.addLight(sprite.x, sprite.y, radius, color, intensity);
       this.glowLights.set(sprite, light);
 
       // Sincroniza a posição e visibilidade da luz quando o sprite for atualizado
       const updatePosition = () => {
-        if (sprite.active && light) {
+        if (sprite.active) {
           light.setPosition(sprite.x, sprite.y);
           light.setVisible(sprite.visible);
-        } else if (!sprite.active && light) {
+        } else {
           // Se o sprite foi desativado (ex: devolvido ao ObjectPool), remove a luz
-          this.scene.events.off('update', updatePosition);
-          try {
-            this.scene.lights?.removeLight(light);
-          } catch {
-            // ignore
-          }
-          this.glowLights.delete(sprite);
+          detachLight();
         }
       };
 
-      this.scene.events.on('update', updatePosition);
-
-      // Desvincula e remove a luz automaticamente quando o sprite for destruído
-      sprite.once('destroy', () => {
+      const detachLight = () => {
         this.scene.events.off('update', updatePosition);
+        this.lightDetachers.delete(sprite);
+        this.glowLights.delete(sprite);
+        try {
+          sprite.off('destroy', detachLight);
+        } catch {
+          // ignore
+        }
         try {
           this.scene.lights?.removeLight(light);
         } catch {
           // ignore
         }
-        this.glowLights.delete(sprite);
-      });
+      };
+
+      this.lightDetachers.set(sprite, detachLight);
+      this.scene.events.on('update', updatePosition);
+
+      // Desvincula e remove a luz automaticamente quando o sprite for destruído
+      sprite.once('destroy', detachLight);
     } catch {
       // Ignora falha de luzes secundárias
     }
@@ -541,18 +558,10 @@ export class LightingPolish {
    * Limpar todos os glows ativos
    */
   public cleanup(): void {
-    this.bloomTargets.forEach((sprite) => {
-      try {
-        const filters = (sprite as any).filters;
-        if (filters && filters.internal && typeof filters.internal.clear === 'function') {
-          filters.internal.clear();
-        }
-      } catch {
-        // ignore
-      }
-    });
-    this.bloomTargets.clear();
+    this.bloomTargets.forEach((sprite) => this.releaseBloom(sprite));
+    this.lightDetachers.forEach((detachLight) => detachLight());
 
+    // Restam as luzes sem detacher (cajado do jogador)
     this.glowLights.forEach((light) => {
       try {
         this.scene.lights?.removeLight(light);

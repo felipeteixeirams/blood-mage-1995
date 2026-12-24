@@ -53,10 +53,16 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
    */
   public deactivate(): void {
     this.released = true;
+    this.releaseGlow();
     this.setActive(false);
     this.setVisible(false);
     this.setVelocity(0, 0);
     this.body?.reset(0, 0);
+  }
+
+  /** Libera a luz e a vaga de bloom, que são limitadas e disputadas com itens e chefes. */
+  private releaseGlow(): void {
+    (this.scene as any)?.lightingPolish?.releaseGlow(this);
   }
 
   /**
@@ -98,6 +104,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
   public releaseToPool(): void {
     if (this.released) return;
     this.released = true;
+    this.releaseGlow();
     this.setActive(false);
     this.setVisible(false);
     this.setVelocity(0, 0);
