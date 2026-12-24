@@ -368,7 +368,7 @@ export class DungeonFlowController {
 
     const rooms = this.floorScope.capture(() => {
       const floorRooms = scene.dungeonGenerator.generate(mapW, mapH, biome);
-      this.createTorches(floorRooms);
+      this.createTorches(floorRooms, biome);
       return floorRooms;
     });
     scene.rooms = rooms;
@@ -401,9 +401,10 @@ export class DungeonFlowController {
   }
 
   /** Tochas e braseiros do andar: sprite aditivo + luz real (WebGL) em cada posição. */
-  private createTorches(rooms: RoomData[]): void {
+  private createTorches(rooms: RoomData[], biome: BiomeType): void {
     const scene = this.scene;
     scene.lightSprites = [];
+    if (biome === 'gloomy_woods') return; // floresta não tem tochas
     rooms.forEach((room, roomIndex) => {
       const placements = getTorchPlacements(room, roomIndex);
 
