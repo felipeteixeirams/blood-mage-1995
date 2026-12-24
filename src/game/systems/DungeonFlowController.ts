@@ -206,14 +206,9 @@ export class DungeonFlowController {
    * campanha. O piso da campanha É espacialmente o chunk correspondente
    * (mesma sequência que o `zoneStreamer` percorre) — sem essa marcação,
    * `updateChunkStream()` -> `loadChunkBiome()` roda de novo pro mesmo
-   * índice/bioma logo no primeiro `update()` do frame seguinte, rebakeando
-   * `SafeHouseDetailFactory` (que remove e recria as texturas por key, de
-   * propósito, pra ser idempotente sozinha) por cima do que
-   * `buildDungeonMap()` acabou de montar. Sprites já colocados nesta
-   * chamada ficam com o frame apontando pra uma textura destruída, e o
-   * Phaser quebra com "Cannot read properties of null (reading
-   * 'resolution')" no primeiro render seguinte — reproduzido de forma
-   * consistente ao entrar em modo Campanha (nunca em Arcade, cujo bioma de
+   * índice/bioma logo no primeiro `update()` do frame seguinte, gerando um
+   * segundo piso inteiro por cima do que `buildDungeonMap()` acabou de
+   * montar (nunca em Arcade, cujo bioma de
    * piso nunca coincide com o bioma do chunk 0). Público só pra ser
    * testável diretamente, mesmo padrão de `getNextCampaignZone` abaixo. Ver
    * docs/troubleshooting/campanha-safe-house-rebake-crash-renderer.md.
