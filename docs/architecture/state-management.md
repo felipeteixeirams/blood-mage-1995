@@ -2,7 +2,7 @@
 
 **Mestre:** [architecture](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/`, `src/data/achievements.json`, `src/game/PhaserGame.tsx`, `src/store/gameStore.ts`
 
@@ -24,7 +24,7 @@ Aplicados por `useEffect` em `src/game/PhaserGame.tsx`, que chama métodos de `G
 
 | Campo do store | Padrão | Efeito em `GameScene` |
 |---|---|---|
-| `activeSkillTrigger` | comando + reset (volta a `null`) | `triggerSkill()` |
+| `activeSkillTrigger` | comando + reset (volta a `null`); aceita `'dash'` | `triggerSkill()` |
 | `activeCurativeTrigger` | comando + reset (`null`) | `useCurativeItem()` |
 | `respawnRequested` | comando + reset (`false`) | `respawnPlayer()` (setado por `GameOverModal`) |
 | `prestigeResetRequested` | comando + reset (`false`) | `applyPrestigeReset()` (setado dentro de `performPrestige()`) |

@@ -24,7 +24,7 @@ Campo `Enemy.attackPhase`: `none | windup | strike | recovery`. Iniciada por `st
 | charger | 420 ms melee | 900 ms | `dist <= attackRange` (carga começa a `dist < 240`) |
 | ranged / boss | 400 ms ranged | 2100 ms (1400 ms em `frenzy`) | `dist <= attackRange` e sem parede no caminho |
 
-- O primeiro windup (se `onboarding.firstDashDone` é falso e o inimigo é `skeleton_warrior` ou está no andar 1) mostra a dica "ESQUIVE!".
+- O primeiro windup (se `onboarding.firstDashDone` é falso e o inimigo é `skeleton_warrior` ou está no andar 1) mostra a dica "ESQUIVE!", com o texto do dispositivo (`getDodgeTip`: botão ESQUIVA, SHIFT ou botão A).
 - Frozen zera a velocidade-base, mas não interrompe uma FSM já iniciada.
 
 ## Resolução do golpe (`GameScene.update`)
@@ -57,7 +57,7 @@ Hit flash: tint branco 33 ms, vermelho 90 ms, depois tint base (`frenzy` volta a
 ## Esquiva e invulnerabilidade do jogador
 | Item | Valor | Origem |
 |---|---|---|
-| Dash | 150 ms a 800 px/s; i-frames 200 ms; cooldown 3000 ms x `(1 - CDR)` (CDR efetivo máx 0.75) | `Player.triggerDash`, `DASH_*` |
+| Dash | 150 ms a 800 px/s; i-frames 200 ms; cooldown 3000 ms x `(1 - CDR)` (CDR efetivo máx 0.75); no toque, botão ESQUIVA | `Player.triggerDash`, `DASH_*` |
 | Direção do dash | movimento; parado, mira | `triggerDash` |
 | I-frames pós-dano | 800 ms | `Player.takeDamage` |
 | I-frames ao despertar de nocaute | 1500 ms | `updatePlayer` |

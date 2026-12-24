@@ -36,7 +36,7 @@ Outros campos: `projectileSpeed` (650 no blood_bolt, 0 nas demais), `gibPower`, 
 
 ## Como o cast acontece
 
-1. Teclado em `GameScene` chama `GameScene.triggerSkill(skillKey)`, que delega a `PlayerSkillSystem.triggerSkill`. Teclas: Q/1 nova, E/2 syphon (E vira interação se houver NPC/scavenge perto), Espaço/3 bone_shield, R/4 crimson_scythe, C/5 blood_ritual_circle, F/6 hemomancy_beam. Shift dispara dash (`player.triggerDash`), não o ritual.
+1. Teclado em `GameScene` chama `GameScene.triggerSkill(skillKey)`, que delega a `PlayerSkillSystem.triggerSkill`. Teclas: Q/1 nova, E/2 syphon (E vira interação se houver NPC/scavenge perto), Espaço/3 bone_shield, R/4 crimson_scythe, C/5 blood_ritual_circle, F/6 hemomancy_beam. Shift ou o botão ESQUIVA do toque disparam dash (`player.triggerDash`), não o ritual.
 2. Botões do HUD (`SkillsOverlay`) chamam `onSkillClick(skillKey)`; há também mira por arrastar (`handleDragAimStart/Move/End`) e gamepad (`handleGamepadInput`).
 3. `triggerSkill` ignora se `scene.isPaused`; consulta `isCampaignSpellUnlocked` (se bloqueada: texto flutuante "FEITIÇO NÃO DESCOBERTO"); chama `player.castX()` (valida custo/cooldown); em sucesso roda `executeXEffect()`, `scene.emitSound(...)` (alerta inimigos) e `ContractSystem.onSpellCasted(spellId)`.
 4. `SKILL_KEY_TO_SPELL_ID` mapeia skillKey para spellId (`nova` -> hellfire_nova, `syphon` -> syphon_soul, demais iguais ao id).

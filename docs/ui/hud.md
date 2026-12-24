@@ -2,7 +2,7 @@
 
 **Mestre:** [ui](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/App.tsx`, `src/components/GameplayHUD.tsx`, `src/components/hud/`, `src/game/scenes/GameScene.ts`
 
@@ -23,7 +23,7 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 | `ActionButtons` | 6 botões: Recordes (abre `RecordsDisplay` e pausa), Inventário [I], Talentos [T], Prestígio [P], Ajustes Rápidos, Pausar | `setInventoryOpen`, `setTalentsOpen`, `setPrestigeOpen`, `setRecordsOpen`, `setGameState` | `GameplayHUD` |
 | `QuestTracker` | quests `active` de `campaignState.quests` com objetivos (definições de `campaignQuests.json`); colapsável, some sem quest ativa | `campaignState.quests` | `GameplayHUD` |
 | `ContractHUD` | painel retrátil "CONTRATOS (feitos/total)" com progresso de cada contrato da run; some sem contratos | `activeContracts` | `GameplayHUD` |
-| `SkillsOverlay` | botões das magias do `skillPreset` (mín. 4 slots), custo, recarga (`getCooldownRemaining`), cadeado em magia não desbloqueada na campanha (`isCampaignSpellUnlocked`), arrastar para mirar (`setDragAim` start/move/end), modo edição (arrastar, S/M/L em `settings.hudLayout`) | `skillPreset`, `isEditingHUD`, `settings`, `updateSettings`; props `stats`, `onSkillClick`, `getCooldownRemaining` | `GameplayHUD` (canto inferior; lado oposto com `leftHandedMode`) |
+| `SkillsOverlay` | botões das magias do `skillPreset` (mín. 4 slots), custo, recarga (`getCooldownRemaining`), cadeado em magia não desbloqueada na campanha (`isCampaignSpellUnlocked`), arrastar para mirar (`setDragAim` start/move/end), botão ESQUIVA de 64 px na base do cluster com anel de recarga (`dashCooldownMs`/`dashCooldownMaxMs`), modo edição (arrastar, S/M/L em `settings.hudLayout`) | `skillPreset`, `isEditingHUD`, `settings`, `updateSettings`; props `stats`, `onSkillClick`, `getCooldownRemaining` | `GameplayHUD` (canto inferior; lado oposto com `leftHandedMode`) |
 | `SkillPresetEditor` | engrenagem que abre seletor de magias do preset (máx. 4; exclui `blood_bolt`) | `skillPreset`, `setSkillPreset` | `SkillsOverlay` (fora do modo edição) |
 | `JoystickVisual` | desenha base e knob do joystick ativo (`variant` move ou aim) | props `state` (`FloatingJoystickState`), `opacity` | `GameplayHUD` (só variante move) |
 | `TargetFrame` | barra de HP do alvo atual (destaque para boss); limpa alvo parado há mais de 5 s | `currentTarget`, `clearStaleTarget` (a cada 1 s) | `GameplayHUD` |
@@ -58,7 +58,7 @@ Gamepad em jogo (`PlayerSkillSystem.handleGamepadInput`, índices padrão da Gam
 
 Gamepad em menus (`useGamepadUINavigation`, polling por `requestAnimationFrame` no primeiro gamepad conectado): D-Pad ou analógico esquerdo (limiar 0,5, passo de 220 ms) move o foco entre `button`, `input`, `a[href]`, `[role=button]`, `[tabindex=0]` visíveis; A ou Start clica o elemento focado; B chama `onClose`. Foco marcado com `data-gamepad-focused`. Usado por `ModalBase`, `DialogueModal`, `GameOverModal`, `InventoryModal`, `LevelUpModal` (grade de 3 colunas, sem `onClose`) e `TalentsModal`.
 
-Toque: `showTouchControls = !gamepadConnected && (controlsMode === 'touch' || (controlsMode !== 'keyboard' && ...))` (na prática, `auto` ou capaz de toque mostra). Metade da tela do lado de movimento (invertida com `leftHandedMode`, `top-1/3` até a base) captura o ponteiro e alimenta `useFloatingJoystick` -> `setTouchMoveInput`; mostra anel "MOVER" quando ocioso. Parâmetros vêm de `settings.joystickDeadzone`, `joystickCurve`, `touchSensitivity`. A mira é por arrastar nos botões de skill (`setDragAim`). `aimJoystick` é criado em `GameplayHUD` mas nunca ligado a uma zona nem renderizado.
+Toque: `showTouchControls = !gamepadConnected && (controlsMode === 'touch' || (controlsMode !== 'keyboard' && ...))` (na prática, `auto` ou capaz de toque mostra). Metade da tela do lado de movimento (invertida com `leftHandedMode`, `top-1/3` até a base) captura o ponteiro e alimenta `useFloatingJoystick` -> `setTouchMoveInput`; mostra anel "MOVER" quando ocioso. Parâmetros vêm de `settings.joystickDeadzone`, `joystickCurve`, `touchSensitivity`. A esquiva é o botão ESQUIVA do `SkillsOverlay` (funciona com o joystick pressionado). A mira é por arrastar nos botões de skill (`setDragAim`). `aimJoystick` é criado em `GameplayHUD` mas nunca ligado a uma zona nem renderizado.
 
 ## Hooks (`src/hooks/`)
 
