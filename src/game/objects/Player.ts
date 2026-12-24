@@ -322,12 +322,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.setTint(0x550000);
       this.setAngle(90); // Lying down fallen sprite posture
 
-      // Regenerate passive HP while unconscious (2% of Max HP per second)
-      // Infection blocks natural regeneration (Discovery Seção 2.4)
-      if (!this.stats.statusConditions.infection) {
-        const regenAmount = (0.02 * this.getEffectiveMaxHp() * delta) / 1000;
-        this.stats.hp = Math.min(this.getEffectiveMaxHp(), this.stats.hp + regenAmount);
-      }
+      // Antes do setPlayerStats abaixo: senão o frame regrava a infecção e o
+      // curativo que a store acabou de consumir.
+      this.syncSurvivalStateFromStore();
+
+      // Regenerate passive HP while unconscious (2% of Max HP per second).
+      // Infection halves it; it must never block it, or the player never wakes up.
+      const regenRate = this.stats.statusConditions.infection ? 0.01 : 0.02;
+      const regenAmount = (regenRate * this.getEffectiveMaxHp() * delta) / 1000;
+      this.stats.hp = Math.min(this.getEffectiveMaxHp(), this.stats.hp + regenAmount);
 
       const threshold = 0.05 * this.getEffectiveMaxHp();
       if (this.stats.hp >= threshold) {
@@ -463,12 +466,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       safePlayAnimation(this, isMoving ? 'bloodmage_walk_south' : 'bloodmage_idle_south');
     }
 
-    // Sync status conditions & curatives from Zustand store
-    const storeStats = useGameStore.getState().playerStats;
-    if (storeStats) {
-      this.stats.statusConditions = storeStats.statusConditions || this.stats.statusConditions;
-      this.stats.curatives = storeStats.curatives || this.stats.curatives;
-    }
+    this.syncSurvivalStateFromStore();
 
     // Process Status Conditions DoT (Bleeding, Poison, Infection)
     if (!this.stats.isUnconscious && !this.stats.isDefinitivelyDead) {
@@ -924,7 +922,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.lastAutoShootTime = time;
     // Dispara a pose de conjuração UMA vez, com direção e duração fixas
     // (600ms = 6 frames @ 10fps), em vez de recalcular a cada frame — assim o
@@ -970,7 +968,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     // Fase de merge com origin/main (24/08): outras skills também disparam a
     // pose de conjuração, não só o blood bolt — mesma trava fixa de 600ms.
     this.castAnimTimer = 600;
@@ -991,7 +989,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.castAnimTimer = 600;
     this.castAnimDir = this.get8Direction(this.aimVector.x, this.aimVector.y);
     const cd = spell.cooldownMs * (1 - this.getEffectiveCooldownReduction());
@@ -1010,7 +1008,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.castAnimTimer = 600;
     this.castAnimDir = this.get8Direction(this.aimVector.x, this.aimVector.y);
     const cd = spell.cooldownMs * (1 - this.getEffectiveCooldownReduction());
@@ -1029,7 +1027,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.castAnimTimer = 600;
     this.castAnimDir = this.get8Direction(this.aimVector.x, this.aimVector.y);
     const cd = spell.cooldownMs * (1 - this.getEffectiveCooldownReduction());
@@ -1048,7 +1046,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.castAnimTimer = 600;
     this.castAnimDir = this.get8Direction(this.aimVector.x, this.aimVector.y);
     const cd = spell.cooldownMs * (1 - this.getEffectiveCooldownReduction());
@@ -1067,7 +1065,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.castAnimTimer = 600;
     this.castAnimDir = this.get8Direction(this.aimVector.x, this.aimVector.y);
     const cd = spell.cooldownMs * (1 - this.getEffectiveCooldownReduction());
@@ -1086,7 +1084,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.castAnimTimer = 600;
     this.castAnimDir = this.get8Direction(this.aimVector.x, this.aimVector.y);
     const cd = spell.cooldownMs * (1 - this.getEffectiveCooldownReduction());
@@ -1105,7 +1103,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
     if (this.stats.hp < bloodCost) return false;
 
-    this.stats.hp -= bloodCost;
+    this.spendBlood(bloodCost);
     this.castAnimTimer = 600;
     this.castAnimDir = this.get8Direction(this.aimVector.x, this.aimVector.y);
     const cd = spell.cooldownMs * (1 - this.getEffectiveCooldownReduction());
@@ -1154,26 +1152,49 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.stats.hp = Math.max(0, this.stats.hp - amount);
     useGameStore.getState().setPlayerStats({ ...this.stats });
 
-    if (this.stats.hp <= 0) {
-      if (this.stats.knockoutCount < 2) {
-        this.stats.isUnconscious = true;
-        this.stats.knockoutCount += 1;
-        this.setVelocity(0, 0);
-        this.currentVx = 0;
-        this.currentVy = 0;
+    if (this.stats.hp <= 0) this.enterKnockoutOrDeath();
+  }
 
-        useGameStore.getState().incrementRunStat('knockouts_total', 1);
-        useGameStore.getState().setUnconscious(true);
-        useGameStore.getState().setPlayerStats({ ...this.stats });
-        soundEngine.playPlayerHurt();
-      } else {
-        this.stats.isDefinitivelyDead = true;
-        useGameStore.getState().incrementRunStat('deaths_total', 1);
-        useGameStore.getState().setDefinitivelyDead(true);
-        useGameStore.getState().setPlayerStats({ ...this.stats });
-        soundEngine.playPlayerHurt();
-      }
+  /** Sync status conditions & curatives from Zustand store. */
+  private syncSurvivalStateFromStore() {
+    const storeStats = useGameStore.getState().playerStats;
+    if (storeStats) {
+      this.stats.statusConditions = storeStats.statusConditions || this.stats.statusConditions;
+      this.stats.curatives = storeStats.curatives || this.stats.curatives;
     }
+  }
+
+  /** Paga o custo em HP de um feitiço; zerar o HP segue o fluxo de nocaute/morte. */
+  private spendBlood(cost: number) {
+    this.stats.hp = Math.max(0, this.stats.hp - cost);
+    if (this.stats.hp <= 0) this.enterKnockoutOrDeath();
+  }
+
+  /**
+   * Único destino de HP 0 (golpe, status ou custo de feitiço): desmaio nas duas
+   * primeiras vezes, morte definitiva na terceira. Retorna true se morreu.
+   */
+  private enterKnockoutOrDeath(): boolean {
+    const store = useGameStore.getState();
+    const isDefinitiveDeath = this.stats.knockoutCount >= 2;
+
+    if (isDefinitiveDeath) {
+      this.stats.isDefinitivelyDead = true;
+      store.incrementRunStat('deaths_total', 1);
+      store.setDefinitivelyDead(true);
+    } else {
+      this.stats.isUnconscious = true;
+      this.stats.knockoutCount += 1;
+      this.setVelocity(0, 0);
+      this.currentVx = 0;
+      this.currentVy = 0;
+      store.incrementRunStat('knockouts_total', 1);
+      store.setUnconscious(true);
+    }
+
+    store.setPlayerStats({ ...this.stats });
+    soundEngine.playPlayerHurt();
+    return isDefinitiveDeath;
   }
 
   public takeDamage(amount: number): boolean {
@@ -1210,31 +1231,7 @@ this.stats.hp = Math.max(0, this.stats.hp - amount);
     }
     import('../systems/CombatFeel').then(m => m.CombatFeel.triggerVibration('damage_taken'));
 
-    if (this.stats.hp <= 0) {
-      if (this.stats.knockoutCount < 2) {
-        // Enter Unconscious state!
-        this.stats.isUnconscious = true;
-        this.stats.knockoutCount += 1;
-        this.setVelocity(0, 0);
-        this.currentVx = 0;
-        this.currentVy = 0;
-
-        useGameStore.getState().incrementRunStat('knockouts_total', 1);
-        useGameStore.getState().setUnconscious(true);
-        useGameStore.getState().setPlayerStats({ ...this.stats });
-
-        soundEngine.playPlayerHurt();
-        return false; // Not definitively dead yet
-      } else {
-        // 3rd knock down -> Definitive Death!
-        this.stats.isDefinitivelyDead = true;
-        useGameStore.getState().incrementRunStat('deaths_total', 1);
-        useGameStore.getState().setDefinitivelyDead(true);
-        useGameStore.getState().setPlayerStats({ ...this.stats });
-        soundEngine.playPlayerHurt();
-        return true; // Definitive Death triggered!
-      }
-    }
+    if (this.stats.hp <= 0) return this.enterKnockoutOrDeath();
 
     this.isInvulnerable = true;
     this.invulnerableTimer = 800; // 0.8s invulnerability frame

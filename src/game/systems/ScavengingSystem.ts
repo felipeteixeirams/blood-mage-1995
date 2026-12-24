@@ -100,8 +100,10 @@ export class ScavengingSystem {
     const store = useGameStore.getState();
     const success = store.useCurative(type);
     if (success) {
-      scene.player.stats.statusConditions = store.playerStats.statusConditions;
-      scene.player.stats.curatives = store.playerStats.curatives;
+      // `store` é o snapshot anterior ao uso; o consumo só aparece no estado atual.
+      const { statusConditions, curatives } = useGameStore.getState().playerStats;
+      scene.player.stats.statusConditions = statusConditions;
+      scene.player.stats.curatives = curatives;
       const msgs = {
         bandages: 'FERIDA ESTANCADA!',
         antidotes: 'VENENO PURIFICADO!',
