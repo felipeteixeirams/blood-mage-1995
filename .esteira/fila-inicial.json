@@ -4,17 +4,30 @@
   {
    "id": "TEC-17",
    "titulo": "Testes de fumaça de uma partida",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:11",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T01:34",
    "risco": "normal",
    "arquivos": [
     "tests/e2e/smoke.spec.ts"
    ],
    "spec": "docs/specs/backlog/bug-docs-smoke-de-partida.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Desfazer: desfazer: git revert --no-edit efe8fa0 5ce515b   (2 commit(s): docs: registra o teste de fumaça e encerra a spec TEC-17; test(e2e): smoke de uma partida no Chromium (TEC-17)) | Sugestao R-1 da revisao: test.fail de SM-2 aceita qualquer falha; quem corrigir PRG-01b remove o test.fail.",
+   "resultado": {
+    "passou": true,
+    "o_que": "tests/e2e/smoke.spec.ts com 4 roteiros de partida; troca de andar marcada test.fail pelo defeito PRG-01",
+    "evidencia": "12/12 (3 repeticoes) no implementador, 8/8 no revisor; 582 testes, typecheck, build",
+    "naoExercitado": [
+     "Renascer e nova partida",
+     "Campanha e multiplas trocas de andar",
+     "Morte por combate real",
+     "Fechar/equipar no inventario",
+     "Touch e gamepad",
+     "Navegador padrao do Playwright e CI"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "CMB-01",
@@ -82,8 +95,8 @@
   {
    "id": "CMB-03",
    "titulo": "Desmaio infectado sem saída",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:11",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T01:26",
    "risco": "alto",
    "arquivos": [
     "src/game/objects/Player.ts",
@@ -91,27 +104,54 @@
    ],
    "spec": "docs/specs/backlog/bug-combate-desmaio-infectado.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Desfazer: desfazer: git revert --no-edit 2d23a8d 2c5f967   (2 commit(s): docs: registra o desmaio infectado e encerra a spec CMB-03; fix(combate): desmaio infectado não prende mais o jogador) | Seguranca aprovada, 0 achados. Revisao: R-1/P-2 (decidir): Syphon cura jogador ja caido/morto quando o custo zera o HP (alcance estreito); R-2 sem teste via PlayerSkillSystem. P-1: CMB-01b em seguida (ataque basico custa 1 HP).",
+   "resultado": {
+    "passou": true,
+    "o_que": "Desmaio infectado regenera e acorda; antibiotico consumido no desmaio; golpe, status e custo de feitico usam o mesmo caminho de desmaio/morte",
+    "evidencia": "main 2d23a8d; 582 testes, typecheck, build",
+    "naoExercitado": [
+     "Jogo real no navegador: desmaio, despertar, tecla V e game over (playtest humano)",
+     "Clique no botao de curativo do HUD",
+     "Game over por custo de feitico na GameScene",
+     "syphon_soul zerando HP e curando com jogador caido",
+     "Reliquias/prestigio/rune_famine no desmaio",
+     "e2e"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "CMB-02",
    "titulo": "Inimigo vivo com HP negativo",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:11",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T02:19",
    "risco": "normal",
    "arquivos": [
     "src/game/systems/EnemyDeath.ts",
     "src/game/systems/StatusEffectSystem.ts",
     "src/game/systems/CollisionHandlers.ts",
-    "src/game/systems/PlayerSkillSystem.ts"
+    "src/game/systems/PlayerSkillSystem.ts",
+    "src/game/objects/Enemy.ts"
    ],
    "spec": "docs/specs/backlog/bug-combate-inimigo-zumbi.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Liberar src/game/objects/Enemy.ts no cartao? A spec pede dano continuo sem som nem flash e isso fica em Enemy.takeDamage. Recomendacao: liberar (opcao isDamageOverTime). Trabalho pronto no commit 4a92ae9, branch feat/CMB-02 (worktree .claude/worktrees/CMB-02), 587 testes ok, IZ-1..3 atendidos; nao integrado, nao revisado. | Responsavel liberou src/game/objects/Enemy.ts em 2026-12-24. | Desfazer: desfazer: git revert --no-edit 721580d dea6b65 4a92ae9   (3 commit(s): docs: registra o caminho único de dano e encerra a spec CMB-02; fix(combat): dano contínuo sem som nem flash de golpe (CMB-02); fix(combate): inimigo morto por dano contínuo não fica vivo) | R-1 (ja existia na main): tint de status pode ficar apos expirar; vale cartao proprio. Afixos reflective/teleporter ainda reagem a cada tick.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Inimigo morre no mesmo tick por dano continuo, armadilha, barril e magia; XP uma vez; portal abre; tick sem som nem flash",
+    "evidencia": "591 testes, typecheck, build",
+    "naoExercitado": [
+     "Jogo real: morte por status, espinho, barril, portal",
+     "e2e",
+     "Testes das demais magias e de projetil",
+     "Barril sem teste proprio",
+     "Afixos reflective/teleporter/cursed em dano continuo",
+     "Desempenho e mobile"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "TEC-01",
@@ -154,23 +194,36 @@
   {
    "id": "TEC-03",
    "titulo": "Tela de morte fora da tela no celular",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:11",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T02:13",
    "risco": "normal",
    "arquivos": [
     "src/components/GameOverModal.tsx"
    ],
    "spec": "docs/specs/backlog/bug-ui-tela-de-morte-no-celular.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Spec contraditoria: pede max-h-[94dvh], que em 1280x720 cria ~23px de rolagem e quebra TM-2. Codigo usa 94dvh e, a partir de 720px de altura, 100dvh. Recomendacao: aceitar a excecao. Pronto para integrar: branch feat/TEC-03 (commit 266ed8d + merge da main), verificado e revisado sem achados. | Responsavel aceitou a excecao de altura em 2026-12-24. | Desfazer: desfazer: git revert --no-edit 0145160 266ed8d   (2 commit(s): docs: registra a tela de morte no celular e encerra a spec TEC-03; fix(ui): tela de morte cabe no celular deitado (TEC-03))",
+   "resultado": {
+    "passou": true,
+    "o_que": "Tela de morte cabe no celular deitado; desktop igual",
+    "evidencia": "e2e 3/3, 584 testes, typecheck, build",
+    "naoExercitado": [
+     "Aparelho real Android/iOS",
+     "Toque para rolar",
+     "Alturas 480-719",
+     "Ingles e valores longos no compacto",
+     "Gamepad",
+     "Morte por combate"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "CMB-05",
    "titulo": "Botão de esquiva no toque",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:11",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T07:58",
    "risco": "normal",
    "arquivos": [
     "src/components/hud/SkillsOverlay.tsx",
@@ -181,51 +234,89 @@
    ],
    "spec": "docs/specs/backlog/feature-controles-esquiva-no-toque.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Desfazer: desfazer: git revert --no-edit 6bc8824 dce7b91   (2 commit(s): docs: registra o botão de esquiva e encerra a spec CMB-05; feat(controles): botão de esquiva no toque (CMB-05)) | R-1: ligacao update->setDashCooldown so coberta por e2e. Em 568x320 a skill do topo do arco fica sob a barra de icones (layout anterior).",
+   "resultado": {
+    "passou": true,
+    "o_que": "Botao ESQUIVA de 64 px no toque com anel de recarga; dica por dispositivo",
+    "evidencia": "628 testes, typecheck, build, e2e dash-touch 4/4",
+    "naoExercitado": [
+     "Dois dedos reais",
+     "Game feel e posicao em aparelho real",
+     "Gamepad fisico",
+     "iOS Safari",
+     "Demais e2e"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "CMB-04",
    "titulo": "Gamepad não move; pausa por tecla",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:11",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T08:23",
    "risco": "normal",
    "arquivos": [
     "src/game/systems/PlayerInputSystem.ts",
     "src/game/scenes/GameScene.ts",
     "src/game/systems/PlayerSkillSystem.ts",
     "src/game/systems/InputManager.ts",
-    "src/App.tsx"
+    "src/App.tsx",
+    "src/components/GameplayHUD.tsx",
+    "src/store/gameStore.ts"
    ],
    "spec": "docs/specs/backlog/bug-controles-gamepad-e-pausa.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Responsavel liberou GameplayHUD.tsx e gameStore.ts em 2026-12-24. | Desfazer: desfazer: git revert --no-edit 483886f e5e58bd 43f9b6e   (3 commit(s): docs: registra gamepad e pausa por tecla e encerra a spec CMB-04; fix(controles): ESC fecha os ajustes rápidos sem pausar (CMB-04); fix(controles): gamepad move e ESC/Start pausam (CMB-04)) | Para decidir: painel SKILLS NO HUD conta como janela para ESC? (recomendacao: sim, cartao proprio). R-2: analogico move com janela aberta; PA-1 (CMB-06b) deve cobrir.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Analogico move; ESC e Start alternam a pausa; ESC fecha a janela antes",
+    "evidencia": "653 testes, typecheck, build, e2e 2/2",
+    "naoExercitado": [
+     "Gamepad fisico e game feel",
+     "Navegacao por gamepad nos Ajustes Rapidos",
+     "ESC em varias janelas no navegador",
+     "Toque em aparelho real"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "VIS-01",
    "titulo": "Quatro fontes corrompidas",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:11",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T07:40",
    "risco": "normal",
    "arquivos": [
-    "public/fonts",
+    "public/fonts/",
     "scripts/verify-assets.cjs",
-    "package.json"
+    "package.json",
+    "public/assets/sprites/player/animated/",
+    "scripts/generate_animated_gifs.cjs"
    ],
    "spec": "docs/specs/backlog/bug-assets-fontes-corrompidas.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "FT-1 pronto (commit 86ad0a0, fontes repostas). FT-2 (verify reprova binario corrompido) esbarra em 18 GIFs corrompidos em public/assets/sprites/player/animated/; so bloodmage_showcase.gif e usado (PlayerStatus.tsx, InventoryModal.tsx). Checagem pronta e nao commitada na worktree VIS-01. | Responsavel em 2026-12-24: regenerar o showcase a partir de bloodmage.png e apagar os outros 17. | public/fonts anotado como pasta (public/fonts/) para a conferencia de escopo. | Desfazer: desfazer: git revert --no-edit 68dfde7 48c9a10 86ad0a0   (3 commit(s): docs: registra a checagem de binários e encerra a spec VIS-01; fix(assets): regenera o retrato e reprova binário corrompido; fix(assets): repõe as quatro fontes woff2 corrompidas) | Quadros de cast do spritesheet destoam de idle/walk (retrato muda de desenho no fim do ciclo): conferir a olho.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Quatro fontes repostas; verify reprova binario corrompido; retrato regenerado e 17 GIFs apagados",
+    "evidencia": "604 testes, typecheck, build, fontes loaded no Chromium",
+    "naoExercitado": [
+     "Retrato na HUD e inventario reais",
+     "Layout das fontes em telas e mobile",
+     "PWA ja instalado",
+     "e2e e golden do menu principal"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "CMB-01b",
    "titulo": "Ataque básico não dispara e drena vida",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:12",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T07:45",
    "risco": "alto",
    "arquivos": [
     "src/game/objects/Player.ts",
@@ -233,19 +324,37 @@
     "src/game/objects/Projectile.ts",
     "src/data/spells.json",
     "src/game/systems/DungeonFlowController.ts",
-    "tests/e2e/smoke.spec.ts"
+    "tests/e2e/smoke.spec.ts",
+    "src/tests/resourceSystem.test.ts",
+    "src/game/systems/LightingPolish.ts",
+    "src/game/objects/Projectile.test.ts",
+    "src/game/systems/LightingPolish.test.ts"
    ],
    "spec": "docs/specs/backlog/bug-combate-ataque-basico.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Liberar src/tests/resourceSystem.test.ts no cartao? 5 testes exigem custo 1 do blood_bolt; a spec aprovada manda 0. Recomendacao: liberar e ajustar so essas asercoes. Codigo pronto: branch feat/CMB-01b, commit 65bebba, 588/593 (os 5 sao esses), typecheck/build/smoke ok; nao integrado, nao revisado. | Responsavel liberou src/tests/resourceSystem.test.ts em 2026-12-24. | R-1 mantido pelo contestador: cada tiro reaproveitado acumula listener 'destroy' (LightingPolish.ts), sem teto. Correcao exige liberar src/game/systems/LightingPolish.ts (inclui a vaga de bloom que os projeteis devolvidos ocupam, R-2). Recomendacao: liberar. Branch feat/CMB-01b commit 56e8d3c, 595 testes ok, nao integrado; seguranca ainda por fazer. | Responsavel liberou LightingPolish.ts em 2026-12-24. | Testes da correcao (so casos acrescentados) somados a lista: a opcao aprovada pelo responsavel dizia \"com teste\". | Desfazer: desfazer: git revert --no-edit b2cc722 844aee9 56e8d3c 65bebba   (4 commit(s): docs: registra o ataque básico sem custo e encerra a spec CMB-01; fix(combate): projétil devolvido libera glow e listeners (CMB-01b); test(combate): custo 0 do ataque básico nos testes de recurso; fix(combate): ataque básico dispara e não custa vida) | Seguranca aprovada, 0 achados; revisao sem achados apos correcao.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Ataque basico dispara, nao custa vida; projeteis reciclados; luz e bloom liberados na devolucao",
+    "evidencia": "620 testes, typecheck, build, e2e AB 2/2",
+    "naoExercitado": [
+     "Game feel, balance (CMB-19: ataque pode trivializar) e touch",
+     "Campanha",
+     "AB-4 com loop rodando",
+     "Barris so com Phaser falso",
+     "Pool com projectileBonus",
+     "FPS/memoria",
+     "Bloom de item raro, chefe e portal em jogo real"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "PRG-01b",
    "titulo": "Congelamento na troca de andar",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:12",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T08:47",
    "risco": "alto",
    "arquivos": [
     "src/game/systems/DungeonDetailFactory.ts",
@@ -260,15 +369,28 @@
    ],
    "spec": "docs/specs/backlog/bug-mundo-troca-de-andar.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Desfazer: desfazer: git revert --no-edit 9702bb8 b6427c5 6d03b1e   (3 commit(s): docs: registra a troca de andar e encerra a spec PRG-01; docs(mundo): atualiza comentário do chunk do piso (PRG-01b); fix(mundo): troca de andar não trava nem acumula (PRG-01b)) | Seguranca aprovada; revisao sem achados. Decidir: tochas soltas na floresta. Achados: Light2D nunca liga (isWebGL inexistente); polen da floresta persiste; chunks sobre o andar 1 (spec propria).",
+   "resultado": {
+    "passou": true,
+    "o_que": "Troca de andar nao trava nem acumula objetos no Arcade e Campanha",
+    "evidencia": "664 testes, typecheck, build, smoke 16/16",
+    "naoExercitado": [
+     "GPU real, celular, FPS na troca",
+     "Luz Light2D real",
+     "Portal apos matar todos e porta da Safe House andando",
+     "Campanha alem de santuario_sangue sem teste permanente",
+     "Renascer e trocar de andar",
+     "Chunks 2 a 4"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "PRG-03b",
    "titulo": "Renascer não faz nada",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:12",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T16:19",
    "risco": "alto",
    "arquivos": [
     "src/App.tsx",
@@ -276,19 +398,34 @@
     "src/game/PhaserGame.tsx",
     "src/components/GameOverModal.tsx",
     "src/game/scenes/GameScene.ts",
-    "tests/e2e/smoke.spec.ts"
+    "tests/e2e/smoke.spec.ts",
+    "src/game/systems/DungeonFlowController.ts",
+    "tests/e2e/game-over-mobile.spec.ts",
+    "src/store/gameStore.test.ts"
    ],
    "spec": "docs/specs/backlog/bug-progressao-renascer.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Nada implementado. Decidir: (1) onde a Campanha renasce (rec: A, sala inicial da zona atual, cadaver no local); (2) HP cheio = getEffectiveMaxHp (rec: sim); (3) liberar tests/e2e/game-over-mobile.spec.ts (rec: sim). Achado: respawnPlayer apaga o cadaver e o equipamento se perde; corrigir no mesmo cartao. | Responsavel decidiu em 2026-12-24 (spec atualizada, RN-1..RN-8). | Implementado no commit 27c3615 (feat/PRG-03b), nao integrado. Decidir: morrer na Safe House (rec: nao derruba, mantem corpo pendente); status ao renascer (rec: curar); ajustar gameStore.test.ts:304 (3->4) e game-over-mobile.spec.ts:56 (700->684). | Responsavel 2026-12-24: Safe House nao derruba; renascer cura status; ajustar os dois testes. | Desfazer: desfazer: git revert --no-edit 2a4a156 b6efb44 27c3615   (3 commit(s): docs: registra o renascimento e encerra a spec PRG-03; test(progressao): ajusta duas medidas antigas ao renascer; fix(progressao): renascer leva à Safe House com o corpo guardado) | Seguranca aprovada. Pendencias menores p/ cartao: reliquia pode duplicar ao recuperar corpo; respawn perde a paleta cosmetica; partida nova herda status e curativos (ja era assim); bau da adaga reaparece na Safe House (decidir); Player.heal limita ao maxHp base; aviso da porta diz MATA SOMBRIA.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Renascer na Safe House com corpo guardado e recuperavel; Arcade oferece Nova partida",
+    "evidencia": "701 testes, typecheck, build, smoke 14/14, game-over 3/3",
+    "naoExercitado": [
+     "Game feel, audio, toque e gamepad",
+     "Segunda morte com corpo pendente no navegador",
+     "Morte na floresta e santuario",
+     "Continuar apos morte",
+     "Tela de morte da Campanha em celular"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "TEC-01b",
    "titulo": "Cada partida deixa um jogo Phaser vivo",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:12",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T15:48",
    "risco": "alto",
    "arquivos": [
     "src/game/PhaserGame.tsx",
@@ -297,15 +434,26 @@
    ],
    "spec": "docs/specs/backlog/bug-docs-phaser-nao-destruido.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Desfazer: desfazer: git revert --no-edit 8490bf7 418e76f   (2 commit(s): docs: registra a destruição do Phaser e encerra a spec TEC-01; fix(engine): destrói o jogo Phaser ao sair da partida (TEC-01b)) | Seguranca e revisao sem achados. Achados fora do escopo: BootScene console.error so restaura no complete; MainMenu/modais nao liberam WebGL; GP-1 gamepad-pause intermitente.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Sair ou morrer destroi o Phaser.Game e limpa a GameScene",
+    "evidencia": "673 testes, smoke 12/12, e2e PD 4/4",
+    "naoExercitado": [
+     "Celular real e iOS Safari",
+     "Sair com aba oculta ou durante o carregamento",
+     "Heap sem teste automatizado",
+     "Renderizador Canvas"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   },
   {
    "id": "CMB-06b",
    "titulo": "Pausa e janelas não pausam",
-   "fase": "pronto",
-   "faseDesde": "2026-12-24T01:12",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T16:48",
    "risco": "alto",
    "arquivos": [
     "src/store/gameStore.ts",
@@ -318,9 +466,246 @@
    ],
    "spec": "docs/specs/backlog/bug-ui-pausa-real.md",
    "dep": null,
-   "obs": "",
-   "resultado": null,
-   "frente": "Onda 0"
+   "obs": "Desfazer: desfazer: git revert --no-edit b43cfff b5e53db cf6bae7   (3 commit(s): docs: registra a pausa real e encerra a spec CMB-06; fix(combate): botão que fecha a janela não vira feitiço no gamepad; fix(combate): pausa e janelas congelam a partida de verdade) | Seguranca aprovada; R-1 (gamepad) corrigido. Menores: foco do gamepad some na 2a escolha de nivel; marcador de NPC visivel na conversa; GP-1 gamepad-pause intermitente.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Pausa e janelas congelam o jogo; uma escolha por nivel; botao da janela nao vira habilidade",
+    "evidencia": "736 testes, typecheck, build, smoke (GP-1 intermitente ja na main)",
+    "naoExercitado": [
+     "Toque real",
+     "Gamepad fisico",
+     "Demais janelas no navegador",
+     "XP de bau/missao em jogo",
+     "Morrer e subir de nivel no mesmo quadro",
+     "FPS em celular"
+    ]
+   },
+   "frente": "Onda 0",
+   "rodadasCorrecao": 1,
+   "validacao": "pendente"
+  },
+  {
+   "id": "MUN-01",
+   "titulo": "Tochas soltas na floresta",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T10:09",
+   "risco": "normal",
+   "arquivos": [
+    "src/game/systems/DungeonFlowController.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-mundo-tochas-na-floresta.md",
+   "dep": null,
+   "obs": "Desfazer: desfazer: git revert --no-edit c68d9a7 f0b480d   (2 commit(s): docs: registra a floresta sem tochas e encerra a spec; fix(mundo): floresta sem tochas no andar gloomy_woods)",
+   "resultado": {
+    "passou": true,
+    "o_que": "Floresta gloomy_woods sem tochas; demais biomas iguais",
+    "evidencia": "668 testes, typecheck, build",
+    "naoExercitado": [
+     "Visual da floresta no jogo real",
+     "e2e",
+     "Andar safe_house no teste",
+     "Atalho ?biome=gloomy_woods"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
+  },
+  {
+   "id": "CMP-01",
+   "titulo": "Bau da adaga reaparece na Vila",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T16:54",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/systems/DungeonFlowController.ts",
+    "src/game/systems/CollisionHandlers.ts",
+    "src/store/gameStore.ts",
+    "src/utils/localStorage.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-campanha-bau-da-adaga-reaparece.md",
+   "dep": null,
+   "obs": "Desfazer: desfazer: git revert --no-edit 4ec7b98 24c6992   (2 commit(s): docs: registra o baú inicial único e encerra a spec CMP-01; fix(campanha): baú da adaga não reaparece depois de aberto) | Seguranca aprovada. Riscos: rollback de deploy/PWA antiga rejeita o save com campo novo; R-1 sem teste da hidratacao; bau segue ativo ~2s apos abrir (PRG-08).",
+   "resultado": {
+    "passou": true,
+    "o_que": "Bau da adaga aberto uma vez por campanha; volta so sem nenhum ataque",
+    "evidencia": "748 testes, typecheck, build",
+    "naoExercitado": [
+     "Jogo real no navegador",
+     "Recarregar e Continuar de ponta a ponta",
+     "e2e"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
+  },
+  {
+   "id": "PRG-20",
+   "titulo": "Reliquia duplicada ao recuperar o corpo",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T18:55",
+   "risco": "alto",
+   "arquivos": [
+    "src/store/gameStore.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-progressao-reliquia-duplicada.md",
+   "dep": "CMP-01",
+   "obs": "Desfazer: desfazer: git revert --no-edit cf550b6 a74cf69   (2 commit(s): docs: registra a relíquia única e encerra a spec PRG-20; fix(progressao): mesma relíquia não ocupa dois espaços) | Seguranca e revisao sem achados.",
+   "resultado": {
+    "passou": true,
+    "o_que": "A mesma reliquia ocupa um so espaco",
+    "evidencia": "755 testes, typecheck, build",
+    "naoExercitado": [
+     "Jogo real no navegador",
+     "e2e"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
+  },
+  {
+   "id": "VIS-20",
+   "titulo": "Paleta do manto perdida no renascer",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T18:57",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/objects/Player.ts",
+    "src/game/scenes/GameScene.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-grafico-paleta-do-manto-perdida.md",
+   "dep": "CMP-01",
+   "obs": "Desfazer: desfazer: git revert --no-edit 5ff4067 9fbdd8e   (2 commit(s): docs: encerra a spec da paleta do manto (VIS-20); fix(player): cor do manto volta depois de efeitos temporários) | Sem achados. A paleta agora fica visivel tambem durante sangramento, veneno e infeccao.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Cor do manto volta apos desmaio e renascimento",
+    "evidencia": "758+ testes, typecheck, build",
+    "naoExercitado": [
+     "Aparencia real no canvas",
+     "Morte ate renascer de ponta a ponta",
+     "e2e"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
+  },
+  {
+   "id": "PRG-21",
+   "titulo": "Partida nova herda estado da anterior",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T19:01",
+   "risco": "alto",
+   "arquivos": [
+    "src/store/gameStore.ts",
+    "src/App.tsx"
+   ],
+   "spec": "docs/specs/backlog/bug-progressao-partida-nova-herda-estado.md",
+   "dep": "CMP-01",
+   "obs": "Desfazer: desfazer: git revert --no-edit b81cc93 7901e28   (2 commit(s): docs: registra a partida nova limpa e encerra a spec PRG-21; fix(progressao): partida nova começa com a store limpa) | Sem achados. Ligacao no App sem teste (vitest nao resolve virtual:pwa-register). Decidir: reliquia achada no chao valer so na partida (rec: sim).",
+   "resultado": {
+    "passou": true,
+    "o_que": "Partida nova comeca limpa; Continuar preserva",
+    "evidencia": "773 testes, typecheck, build",
+    "naoExercitado": [
+     "Cliques no App (Arcade, Nova Campanha, Nova partida)",
+     "Jogo real no navegador",
+     "e2e"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
+  },
+  {
+   "id": "PRG-22",
+   "titulo": "Reliquia de loot vale so na partida",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T20:07",
+   "risco": "alto",
+   "arquivos": [
+    "src/store/gameStore.ts",
+    "src/types/game.ts",
+    "src/components/InventoryModal.tsx",
+    "src/game/objects/Player.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-progressao-reliquia-de-loot-na-partida.md",
+   "dep": null,
+   "obs": "Commit f9dc017 (feat/PRG-22), RL-1..6 ok, nao integrado. Falta: efeito de HP maximo/vampirismo exige Player.ts (rec: liberar); pegar reliquia cura o bonus e remover limita o HP ao novo maximo? (rec: sim). | Responsavel 2026-12-24: liberar Player.ts; curar ao pegar e limitar HP ao remover. | Desfazer: desfazer: git revert --no-edit f8452b0 418dc8b eed5483 f9dc017   (4 commit(s): docs: registra a relíquia temporária e encerra a spec PRG-22; fix(player): HP da relíquia de loot volta a valer em stats.maxHp; fix(player): bônus da relíquia de loot some ao trocar ou remover; fix(progressao): relíquia de loot vai para espaço temporário) | R-1 (HP maximo) corrigido. Ja existia: upgrade de armadura do ferreiro e restaurar HP do clerigo gravam so na store e o Player regrava por cima.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Reliquia de loot em espaco temporario, nao gravada; bonus de HP e vampirismo somem ao remover",
+    "evidencia": "803+ testes, typecheck, build",
+    "naoExercitado": [
+     "Partida real no navegador",
+     "Aparencia do espaco no inventario em desktop, touch e gamepad",
+     "Trocar/remover desmaiado ou infectado",
+     "e2e"
+    ]
+   },
+   "frente": "Onda 0",
+   "rodadasCorrecao": 1,
+   "validacao": "pendente"
+  },
+  {
+   "id": "TEC-30",
+   "titulo": "Jogo sempre em paisagem",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T20:33",
+   "risco": "alto",
+   "arquivos": [
+    "src/main.tsx",
+    "src/components/LandscapeHost.tsx",
+    "src/App.tsx",
+    "src/components/RotateDeviceOverlay.tsx",
+    "src/components/SplashScreen.tsx",
+    "src/index.css",
+    "vercel.json",
+    "docs/engineering/security.md",
+    "docs/ui/",
+    "tests/e2e/"
+   ],
+   "spec": "docs/specs/backlog/feature-controles-paisagem-forcada.md",
+   "dep": null,
+   "obs": "Desfazer: desfazer: git revert --no-edit 32f8c82 26171bd   (2 commit(s): docs: registra a paisagem forçada e encerra a spec TEC-30; feat(controles): jogo sempre em paisagem por quadro girado) | Seguranca aprovada. Conferir cabecalhos no preview da Vercel. dash-touch intermitente e do teste (nivel sobe e pausa). Logger/telemetria iniciam duas vezes no celular.",
+   "resultado": {
+    "passou": true,
+    "o_que": "Em toque, jogo sempre em paisagem por quadro girado; sem tela de virar",
+    "evidencia": "824 testes, typecheck, build, landscape-host 6/6",
+    "naoExercitado": [
+     "iPhone e Android reais",
+     "Safari/WebKit",
+     "Cabecalhos no preview da Vercel",
+     "Som, gamepad, tela cheia e PWA dentro do quadro",
+     "Multitoque no quadro girado"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
+  },
+  {
+   "id": "VIS-21",
+   "titulo": "Novo icone: busto do mago",
+   "fase": "entregue",
+   "faseDesde": "2026-12-24T20:13",
+   "risco": "normal",
+   "arquivos": [
+    "scripts/generate-icons.cjs",
+    "public/",
+    "index.html",
+    "vite.config.ts"
+   ],
+   "spec": "docs/specs/backlog/feature-assets-icone-do-mago.md",
+   "dep": null,
+   "obs": "Desfazer: desfazer: git revert --no-edit 5a76bb3 d3d9af0   (2 commit(s): docs: registra o ícone novo e encerra a spec VIS-21; feat(assets): ícone do app com o busto do mago) | R-1: scripts/generate_pwa_icons.cjs antigo sobrescreve os icones novos se rodado (rec: remover).",
+   "resultado": {
+    "passou": true,
+    "o_que": "Icone do app com o busto do mago",
+    "evidencia": "820 testes, typecheck, build, verify",
+    "naoExercitado": [
+     "Instalacao no celular e mascara real",
+     "Icone na aba do navegador"
+    ]
+   },
+   "frente": "Onda 0",
+   "validacao": "pendente"
   }
  ]
 }
