@@ -87,6 +87,15 @@ test('GP-2 GP-3 ESC e Start alternam a pausa; ESC fecha a janela antes', async (
   await tapStart(page);
   await expect(paused).toBeHidden();
 
+  await page.getByTitle('Ajustes Rápidos').click();
+  const quickSettings = page.getByRole('heading', { name: 'AJUSTES RÁPIDOS' });
+  await expect(quickSettings).toBeVisible();
+  await tapStart(page);
+  await expect(paused).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(quickSettings).toBeHidden();
+  expect(await gameState(page)).toBe('playing');
+
   await page.keyboard.press('i');
   const inventory = page.getByRole('heading', { name: 'INVENTÁRIO & RELÍQUIAS MÍSTICAS' });
   await expect(inventory).toBeVisible({ timeout: 30_000 });

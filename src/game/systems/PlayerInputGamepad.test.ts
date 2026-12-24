@@ -161,7 +161,7 @@ describe('GP-2: Start alterna a pausa', () => {
 
   beforeEach(() => {
     setStart(false);
-    useGameStore.setState({ gameState: 'playing', isInventoryOpen: false, levelUpData: null });
+    useGameStore.setState({ gameState: 'playing', isInventoryOpen: false, isQuickSettingsOpen: false, levelUpData: null });
   });
 
   it('GP-2: pausa e despausa a cada toque no Start, mesmo com a cena pausada', () => {
@@ -202,6 +202,15 @@ describe('GP-2: Start alterna a pausa', () => {
     scene.update(0, 16);
     setStart(true);
     useGameStore.setState({ isInventoryOpen: false }); // o menu consumiu o Start e fechou
+    scene.update(16, 16);
+    expect(state()).toBe('playing');
+  });
+
+  it('GP-3: com o painel de ajustes rápidos aberto o Start não pausa', () => {
+    const { scene } = makeScene();
+    useGameStore.setState({ isQuickSettingsOpen: true });
+    scene.update(0, 16);
+    setStart(true);
     scene.update(16, 16);
     expect(state()).toBe('playing');
   });

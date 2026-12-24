@@ -42,7 +42,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await open({ gameState: 'playing', isInventoryOpen: false, isAchievementsOpen: false, levelUpData: null });
+  await open({ gameState: 'playing', isInventoryOpen: false, isAchievementsOpen: false, isQuickSettingsOpen: false, levelUpData: null });
 });
 
 afterAll(async () => {
@@ -108,6 +108,7 @@ describe('GP-3: ESC fecha só a janela aberta', () => {
 
   it.each([
     ['loja de NPC', { activeNPC: 'cleric' as const }, () => state().activeNPC === null],
+    ['ajustes rápidos', { isQuickSettingsOpen: true }, () => !state().isQuickSettingsOpen],
     ['records', { isRecordsOpen: true }, () => !state().isRecordsOpen],
     ['edição de HUD', { isEditingHUD: true }, () => !state().isEditingHUD],
   ])('GP-3: %s fecha sem pausar', async (_name, patch, isClosed) => {
@@ -115,5 +116,21 @@ describe('GP-3: ESC fecha só a janela aberta', () => {
     await pressEscape();
     expect(isClosed()).toBe(true);
     expect(state().gameState).toBe('playing');
+  });
+});
+
+describe('GP-3: ajustes rápidos', () => {
+  it('GP-3: sob o diálogo de records, o painel fecha por último', async () => {
+    await open({ isQuickSettingsOpen: true, isRecordsOpen: true });
+    await pressEscape();
+    expect(state()).toMatchObject({ isRecordsOpen: false, isQuickSettingsOpen: true, gameState: 'playing' });
+  });
+
+  it('GP-3: pausar mantém o painel; sair da partida o fecha', async () => {
+    await open({ isQuickSettingsOpen: true });
+    await act(async () => state().setGameState('paused'));
+    expect(state().isQuickSettingsOpen).toBe(true);
+    await act(async () => state().setGameState('menu'));
+    expect(state().isQuickSettingsOpen).toBe(false);
   });
 });

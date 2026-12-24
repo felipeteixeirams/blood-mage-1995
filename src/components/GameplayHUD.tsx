@@ -54,6 +54,8 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
     setInventoryOpen,
     isEditingHUD,
     setEditingHUD,
+    isQuickSettingsOpen,
+    setQuickSettingsOpen,
     gamepadConnected,
     activeTip,
     setActiveTip,
@@ -73,7 +75,6 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
 
   const [splatters, setSplatters] = useState<BloodSplatter[]>([]);
   const [exploredRatio, setExploredPercentage] = useState<number>(18); // Reveal map progress
-  const [isQuickSettingsOpen, setQuickSettingsOpen] = useState(false);
 
   // Cooldown timers
   const [activeCooldowns, setCooldowns] = useState<Record<string, number>>({});

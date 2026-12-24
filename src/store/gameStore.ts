@@ -79,6 +79,8 @@ interface GameStore {
   setSoundTestOpen: (isOpen: boolean) => void;
   isEditingHUD: boolean;
   setEditingHUD: (isEditing: boolean) => void;
+  isQuickSettingsOpen: boolean;
+  setQuickSettingsOpen: (isOpen: boolean) => void;
   gamepadConnected: boolean;
   setGamepadConnected: (connected: boolean) => void;
   activeContracts: { id: string; label: string; description: string; progress: number; target: number; completed: boolean }[];
@@ -319,7 +321,9 @@ const loadedCampaignState = loadCampaignState();
 
 export const useGameStore = create<GameStore>((set, get) => ({
   gameState: 'menu',
-  setGameState: (state) => set({ gameState: state }),
+  // Voltar ao menu encerra a partida: o painel de ajustes rápidos não sobrevive a ela.
+  setGameState: (state) =>
+    set(state === 'menu' ? { gameState: state, isQuickSettingsOpen: false } : { gameState: state }),
 
   // Campaign State Initializer — carrega o progresso salvo (zona, quests,
   // magias desbloqueadas, gameMode) do localStorage; `activeDialogueTree`/
@@ -613,6 +617,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setSoundTestOpen: (isOpen) => set({ isSoundTestOpen: isOpen }),
   isEditingHUD: false,
   setEditingHUD: (isEditing) => set({ isEditingHUD: isEditing }),
+  isQuickSettingsOpen: false,
+  setQuickSettingsOpen: (isOpen) => set({ isQuickSettingsOpen: isOpen }),
   gamepadConnected: false,
   setGamepadConnected: (connected) => set({ gamepadConnected: connected }),
   activeModifiers: [],
