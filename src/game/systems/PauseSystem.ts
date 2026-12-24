@@ -89,5 +89,7 @@ export class PauseSystem {
     scene.anims.resumeAll();
     // Teclas apertadas na janela não viram feitiço ao voltar.
     scene.input.keyboard?.keys.forEach((key) => Phaser.Input.Keyboard.JustDown(key));
+    // Idem para o gamepad: botão ainda segurado só vale depois de solto.
+    if (scene['skillSystem']) scene['skillSystem']['lastGamepadButtonStates'] = new Array<boolean>(12).fill(true);
   }
 }
