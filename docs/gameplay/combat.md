@@ -35,7 +35,7 @@ Com `updateEnemy(...).attack`:
 ## Dano do jogador ao inimigo
 | Fonte | Dano | Origem |
 |---|---|---|
-| Blood Bolt (projétil) | `baseDamage 15 * multiplicador`; velocidade 650; custo 1 HP; cooldown 150 ms | `spells.json`, `PlayerSkillSystem.firePlayerBloodBolt` |
+| Blood Bolt (projétil) | `baseDamage 15 * multiplicador`; velocidade 650; sem custo de HP nem mana; cooldown 150 ms; projéteis reciclados em pool | `spells.json`, `PlayerSkillSystem.firePlayerBloodBolt` |
 | Adaga (melee) | `DAGGER_BASE_DAMAGE 10 * multiplicador`; `MELEE_COOLDOWN_MS 500`; `MELEE_RANGE 50`; exige arma equipada | `CollisionHandlers.handleMeleeHitEnemy`, `Player.castDaggerStrike` |
 | Skills (nova, syphon, scythe...) | em `PlayerSkillSystem` (ver doc de magias) | fora deste doc |
 

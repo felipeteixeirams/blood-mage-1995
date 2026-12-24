@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/data/spells.json`, `src/types/game.ts`, `src/components/hud/`, `src/components/hud/SkillsOverlay.tsx`
 
@@ -14,7 +14,7 @@ Todas têm `level: 1`. Custo real: ver "Custo" abaixo.
 
 | id | tipo | manaCost | hpCost | bloodCost | cooldownMs | baseDamage | hotkey (campo) |
 |---|---|---|---|---|---|---|---|
-| blood_bolt | projectile | 1 | 0 | 1 | 150 | 15 | LMB / Auto |
+| blood_bolt | projectile | 0 | 0 | 0 | 150 | 15 | LMB / Auto |
 | hellfire_nova | nova | 15 | 0 | 12 | 3500 | 65 | Skill 1 (Q) |
 | syphon_soul | drain | 25 | 0 | 20 | 6000 | 50 | Skill 2 (E) |
 | bone_shield | shield | 30 | 0 | 24 | 10000 | 18 | Skill 3 (Espaço) |
@@ -40,7 +40,7 @@ Outros campos: `projectileSpeed` (650 no blood_bolt, 0 nas demais), `gibPower`, 
 2. Botões do HUD (`SkillsOverlay`) chamam `onSkillClick(skillKey)`; há também mira por arrastar (`handleDragAimStart/Move/End`) e gamepad (`handleGamepadInput`).
 3. `triggerSkill` ignora se `scene.isPaused`; consulta `isCampaignSpellUnlocked` (se bloqueada: texto flutuante "FEITIÇO NÃO DESCOBERTO"); chama `player.castX()` (valida custo/cooldown); em sucesso roda `executeXEffect()`, `scene.emitSound(...)` (alerta inimigos) e `ContractSystem.onSpellCasted(spellId)`.
 4. `SKILL_KEY_TO_SPELL_ID` mapeia skillKey para spellId (`nova` -> hellfire_nova, `syphon` -> syphon_soul, demais iguais ao id).
-5. `blood_bolt` é o ataque automático: `Player.castBloodBolt(time)` cobra o custo (HP) e `PlayerSkillSystem.firePlayerBloodBolt` cria `1 + stats.projectileBonus` projéteis em leque (0.18 rad) com `baseDamage * getEffectiveDamageMultiplier()`.
+5. `blood_bolt` é o ataque automático: `Player.castBloodBolt(time)` não cobra custo, sinaliza `pendingBoltShot` e `PlayerSkillSystem.firePlayerBloodBolt` cria `1 + stats.projectileBonus` projéteis em leque (0.18 rad) com `baseDamage * getEffectiveDamageMultiplier()`.
 
 ## Desbloqueio
 

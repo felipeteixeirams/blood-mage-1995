@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/data/palettes.json`, `src/game/objects/Traps.ts`, `src/game/systems/ChunkStreamer.ts`, `src/game/systems/DungeonFlowController.ts`
 
@@ -63,7 +63,7 @@ Inimigos (`buildDungeonMap`, bioma != safe_house e != gloomy_woods): onda `waves
 
 - Safe House: `revealDescentDoor` (porta `tile_door`, tocha) ativa no início; Arcade/demais andares: `CombatEffectsSystem.handleEnemyDeath` chama `revealDescentPortal` (sprite `spr_portal` girando, brilho) quando `enemiesGroup.countActive() === 0` e `pendingEnemySpawns` vazio.
 - `GameScene.update`: portal ativo e distância ao jogador < 35 px chama `advanceToNextFloor`.
-- `advanceToNextFloor`: som, `ContractSystem.onFloorCompleted`, Campanha avança a zona, `currentFloorDepth++`, cura 35 HP e 50 de mana, limpa grupos (paredes, baús, coletáveis, projéteis, `Scavengeable`, loot, manchas), perde o cadáver do jogador se não coletado, `buildDungeonMap(1920, 1440, depth)`.
+- `advanceToNextFloor`: som, `ContractSystem.onFloorCompleted`, Campanha avança a zona, `currentFloorDepth++`, cura 35 HP e 50 de mana, limpa grupos (paredes, baús, coletáveis, `Scavengeable`, loot, manchas), devolve os projéteis do jogador e dos inimigos ao pool, perde o cadáver do jogador se não coletado, `buildDungeonMap(1920, 1440, depth)`.
 - Banner `showFloorBanner` mostra título por `(depth-1) % 4` (4 títulos).
 
 ## Ambiente por bioma

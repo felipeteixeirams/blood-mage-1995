@@ -2,7 +2,7 @@
 
 **Mestre:** [architecture](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/game/systems/`
 
@@ -39,7 +39,7 @@ Continuação de [game-systems.md](game-systems.md) (que traz a ordem de `create
 | Módulo | Papel | Entradas/saídas | Dependências | Instanciado/chamado por |
 |---|---|---|---|---|
 | `LightingSystem` | Light2D do Phaser 4: cor ambiente por bioma e profundidade, luz do jogador por HP, tochas; no-op fora de WebGL ou com `postProcessingEnabled` desligado | `enable(biome, depth)`, `applyLightPipeline(obj)`, `createPlayerLight`, `updatePlayerLight`, `addTorchLights`, `update` | `scene.lights` | `GameScene.create` (item 3); `applyLightPipeline` chamado por geradores e objetos. Não existe `addLightSource` |
-| `LightingPolish` | Filtro Glow por objeto (itens, monstros, spells, portal, altar, staff) e flashes de impacto, cura, morte e level up | `add*Glow`, `updateAltarProximity`, `cleanup` | `scene.lights`, filtros do Phaser 4 | `GameScene.create` (item 6) |
+| `LightingPolish` | Filtro Glow por objeto (itens, monstros, spells, portal, altar, staff) e flashes de impacto, cura, morte e level up | `add*Glow`, `releaseGlow`, `updateAltarProximity`, `cleanup` | `scene.lights`, filtros do Phaser 4 | `GameScene.create` (item 6) |
 | `PostFXSystem` | Filtros de câmera (Vignette, ColorMatrix, Displacement) por bioma, tensão de HP/perigo, shockwave, medo, morte | `setBiome`, `blendBiomes`, `setDangerTension`, `triggerShockwave`, `triggerFearDistortion`, `effectDeath`, `setEnabled`, `reset`, `update` | `camera.filters` | `GameScene.create` (item 3); sem filtro fora de WebGL |
 | `ScreenEffects` | Overlay Canvas 2D (vinheta, distorção, escuridão) | `update`, `effectDeath`, `setChromaticAberration`, `triggerFearDistortion`; `render(canvas)` | DOM canvas | `GameScene.create` (item 3); dormente, ver abaixo |
 | `AtmosphereSystem` | Névoa de solo (depth 750), bruma (1995) e partículas de clima (1996) por bioma | `initialize`, `setBiome`, `blendBiomes`, `update`, `cleanup` | `WorldManager` | `GameScene.create` (item 5) |
