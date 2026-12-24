@@ -6,6 +6,7 @@ import { soundEngine } from '../../utils/soundEngine';
 import { useGameStore } from '../../store/gameStore';
 import { CombatFeel } from './CombatFeel';
 import { ContractSystem } from './ContractSystem';
+import { applyEnemyDamage } from './EnemyDeath';
 import InputManager from './InputManager';
 import type { GameScene } from '../scenes/GameScene';
 
@@ -282,23 +283,26 @@ export class PlayerSkillSystem {
           const novaDmgCfg = (spellsData as Record<string, SpellConfig>)['hellfire_nova'].baseDamage;
           const novaDamage = Math.round(novaDmgCfg * scene.player.getEffectiveDamageMultiplier());
 
-          const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-          const isDead = enemy.takeDamage(novaDamage);
-          CombatFeel.handleHitImpact(scene, novaDamage, false, true, enemy.hp / enemy.maxHp);
-          this.applyRelicOnHitEffects(enemy);
+          applyEnemyDamage({
+            enemy,
+            amount: novaDamage,
+            source: {
+              killerSpellId: 'hellfire_nova',
+              onHit: (isDead) => {
+                CombatFeel.handleHitImpact(scene, novaDamage, false, true, enemy.hp / enemy.maxHp);
+                this.applyRelicOnHitEffects(enemy);
 
-          scene.spawnFloatingText(enemy.x, enemy.y, `${novaDamage}!`, '#f97316', true);
-          const angle = Phaser.Math.Angle.Between(scene.player.x, scene.player.y, enemy.x, enemy.y);
-          enemy.x += Math.cos(angle) * 40;
-          enemy.y += Math.sin(angle) * 40;
+                scene.spawnFloatingText(enemy.x, enemy.y, `${novaDamage}!`, '#f97316', true);
+                const angle = Phaser.Math.Angle.Between(scene.player.x, scene.player.y, enemy.x, enemy.y);
+                enemy.x += Math.cos(angle) * 40;
+                enemy.y += Math.sin(angle) * 40;
 
-          if (!isDead) {
-            scene.statusEffectSystem?.applyStatus(enemy, 'burning', 3500, Math.max(6, Math.round(novaDamage * 0.3)));
-          }
-
-          if (isDead) {
-            scene.handleEnemyDeath(enemy, 'hellfire_nova', wasLowHp);
-          }
+                if (!isDead) {
+                  scene.statusEffectSystem?.applyStatus(enemy, 'burning', 3500, Math.max(6, Math.round(novaDamage * 0.3)));
+                }
+              },
+            },
+          });
         }
       }
     });
@@ -325,21 +329,24 @@ export class PlayerSkillSystem {
           const syphonDmgCfg = (spellsData as Record<string, SpellConfig>)['syphon_soul'].baseDamage;
           const syphonDmg = Math.round(syphonDmgCfg * scene.player.getEffectiveDamageMultiplier());
 
-          const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-          const isDead = enemy.takeDamage(syphonDmg);
-          CombatFeel.handleHitImpact(scene, syphonDmg, false, true, enemy.hp / enemy.maxHp);
-          this.applyRelicOnHitEffects(enemy);
+          applyEnemyDamage({
+            enemy,
+            amount: syphonDmg,
+            source: {
+              killerSpellId: 'syphon_soul',
+              onHit: (isDead) => {
+                CombatFeel.handleHitImpact(scene, syphonDmg, false, true, enemy.hp / enemy.maxHp);
+                this.applyRelicOnHitEffects(enemy);
 
-          scene.spawnFloatingText(enemy.x, enemy.y, syphonDmg.toString(), '#a855f7', false);
-          totalStolenHp += 8;
+                scene.spawnFloatingText(enemy.x, enemy.y, syphonDmg.toString(), '#a855f7', false);
+                totalStolenHp += 8;
 
-          if (!isDead) {
-            scene.statusEffectSystem?.applyStatus(enemy, 'cursed', 4000, 15);
-          }
-
-          if (isDead) {
-            scene.handleEnemyDeath(enemy, 'syphon_soul', wasLowHp);
-          }
+                if (!isDead) {
+                  scene.statusEffectSystem?.applyStatus(enemy, 'cursed', 4000, 15);
+                }
+              },
+            },
+          });
         }
       }
     });
@@ -394,11 +401,17 @@ export class PlayerSkillSystem {
               const dist = Phaser.Math.Distance.Between(bone.x, bone.y, enemy.x, enemy.y);
               if (dist < 25) {
                 const boneDmg = Math.round(12 * scene.player.getEffectiveDamageMultiplier());
-                const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-                const isDead = enemy.takeDamage(boneDmg);
-                CombatFeel.handleHitImpact(scene, boneDmg, false, false, enemy.hp / enemy.maxHp);
-                this.applyRelicOnHitEffects(enemy);
-                if (isDead) scene.handleEnemyDeath(enemy, 'bone_shield', wasLowHp);
+                applyEnemyDamage({
+                  enemy,
+                  amount: boneDmg,
+                  source: {
+                    killerSpellId: 'bone_shield',
+                    onHit: () => {
+                      CombatFeel.handleHitImpact(scene, boneDmg, false, false, enemy.hp / enemy.maxHp);
+                      this.applyRelicOnHitEffects(enemy);
+                    },
+                  },
+                });
               }
             }
           });
@@ -471,15 +484,21 @@ export class PlayerSkillSystem {
           const enemyAngle = Phaser.Math.Angle.Between(scene.player.x, scene.player.y, enemy.x, enemy.y);
           const angleDiff = Phaser.Math.Angle.Wrap(enemyAngle - baseAngle);
           if (Math.abs(angleDiff) <= Math.PI / 2.5) {
-            const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-            const isDead = enemy.takeDamage(scytheDmg);
-            CombatFeel.handleHitImpact(scene, scytheDmg, false, true, enemy.hp / enemy.maxHp);
-            this.applyRelicOnHitEffects(enemy);
-            scene.spawnFloatingText(enemy.x, enemy.y, `${scytheDmg}!`, '#dc2626', true);
-            // Knockback
-            enemy.x += Math.cos(enemyAngle) * 35;
-            enemy.y += Math.sin(enemyAngle) * 35;
-            if (isDead) scene.handleEnemyDeath(enemy, 'crimson_scythe', wasLowHp);
+            applyEnemyDamage({
+              enemy,
+              amount: scytheDmg,
+              source: {
+                killerSpellId: 'crimson_scythe',
+                onHit: () => {
+                  CombatFeel.handleHitImpact(scene, scytheDmg, false, true, enemy.hp / enemy.maxHp);
+                  this.applyRelicOnHitEffects(enemy);
+                  scene.spawnFloatingText(enemy.x, enemy.y, `${scytheDmg}!`, '#dc2626', true);
+                  // Knockback
+                  enemy.x += Math.cos(enemyAngle) * 35;
+                  enemy.y += Math.sin(enemyAngle) * 35;
+                },
+              },
+            });
           }
         }
       }
@@ -523,14 +542,20 @@ export class PlayerSkillSystem {
 
               // Tick damage
               const tickDmg = Math.round(10 * scene.player.getEffectiveDamageMultiplier());
-              const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-              const isDead = enemy.takeDamage(tickDmg);
-              CombatFeel.handleHitImpact(scene, tickDmg, false, true, enemy.hp / enemy.maxHp);
-              this.applyRelicOnHitEffects(enemy);
-              if (ticks % 2 === 0) {
-                scene.spawnFloatingText(enemy.x, enemy.y, `${tickDmg}`, '#e11d48', false);
-              }
-              if (isDead) scene.handleEnemyDeath(enemy, 'blood_ritual_circle', wasLowHp);
+              applyEnemyDamage({
+                enemy,
+                amount: tickDmg,
+                source: {
+                  killerSpellId: 'blood_ritual_circle',
+                  onHit: () => {
+                    CombatFeel.handleHitImpact(scene, tickDmg, false, true, enemy.hp / enemy.maxHp);
+                    this.applyRelicOnHitEffects(enemy);
+                    if (ticks % 2 === 0) {
+                      scene.spawnFloatingText(enemy.x, enemy.y, `${tickDmg}`, '#e11d48', false);
+                    }
+                  },
+                },
+              });
             }
           }
         });
@@ -602,17 +627,22 @@ export class PlayerSkillSystem {
         const enemyCircle = new Phaser.Geom.Circle(enemy.x, enemy.y, 22);
         if (Phaser.Geom.Intersects.LineToCircle(beamLine, enemyCircle)) {
           if (scene.bloodEmitter) scene.bloodEmitter.emitParticleAt(enemy.x, enemy.y, 10);
-          const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-          const isDead = enemy.takeDamage(beamDmg);
-          CombatFeel.handleHitImpact(scene, beamDmg, false, true, enemy.hp / enemy.maxHp);
-          this.applyRelicOnHitEffects(enemy);
-          scene.spawnFloatingText(enemy.x, enemy.y, `${beamDmg}!`, '#f43f5e', true);
+          applyEnemyDamage({
+            enemy,
+            amount: beamDmg,
+            source: {
+              killerSpellId: 'hemomancy_beam',
+              onHit: (isDead) => {
+                CombatFeel.handleHitImpact(scene, beamDmg, false, true, enemy.hp / enemy.maxHp);
+                this.applyRelicOnHitEffects(enemy);
+                scene.spawnFloatingText(enemy.x, enemy.y, `${beamDmg}!`, '#f43f5e', true);
 
-          if (!isDead) {
-            scene.statusEffectSystem?.applyStatus(enemy, 'cursed', 3500, 20);
-          }
-
-          if (isDead) scene.handleEnemyDeath(enemy, 'hemomancy_beam', wasLowHp);
+                if (!isDead) {
+                  scene.statusEffectSystem?.applyStatus(enemy, 'cursed', 3500, 20);
+                }
+              },
+            },
+          });
         }
       }
     });
@@ -643,16 +673,22 @@ export class PlayerSkillSystem {
         const dist = Phaser.Math.Distance.Between(px, py, enemy.x, enemy.y);
         if (dist <= radius) {
           if (scene.bloodEmitter) scene.bloodEmitter.emitParticleAt(enemy.x, enemy.y, 8);
-          const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-          const isDead = enemy.takeDamage(tendrilDmg);
-          CombatFeel.handleHitImpact(scene, tendrilDmg, false, false, enemy.hp / enemy.maxHp);
-          this.applyRelicOnHitEffects(enemy);
-          scene.spawnFloatingText(enemy.x, enemy.y, `${tendrilDmg}`, '#dc2626', false);
+          applyEnemyDamage({
+            enemy,
+            amount: tendrilDmg,
+            source: {
+              killerSpellId: 'blood_tendrils',
+              onHit: (isDead) => {
+                CombatFeel.handleHitImpact(scene, tendrilDmg, false, false, enemy.hp / enemy.maxHp);
+                this.applyRelicOnHitEffects(enemy);
+                scene.spawnFloatingText(enemy.x, enemy.y, `${tendrilDmg}`, '#dc2626', false);
 
-          if (!isDead && scene.statusEffectSystem) {
-            scene.statusEffectSystem.applyStatus(enemy, 'bleeding', 4000, 15);
-          }
-          if (isDead) scene.handleEnemyDeath(enemy, 'blood_tendrils', wasLowHp);
+                if (!isDead && scene.statusEffectSystem) {
+                  scene.statusEffectSystem.applyStatus(enemy, 'bleeding', 4000, 15);
+                }
+              },
+            },
+          });
         }
       }
     });
@@ -685,13 +721,19 @@ export class PlayerSkillSystem {
         const dist = Phaser.Math.Distance.Between(px, py, enemy.x, enemy.y);
         if (dist <= radius) {
           if (scene.bloodEmitter) scene.bloodEmitter.emitParticleAt(enemy.x, enemy.y, 18);
-          const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-          const isDead = enemy.takeDamage(burstDmg);
-          CombatFeel.handleHitImpact(scene, burstDmg, true, true, enemy.hp / enemy.maxHp);
-          this.applyRelicOnHitEffects(enemy);
-          scene.spawnFloatingText(enemy.x, enemy.y, `${burstDmg}!`, '#991b1b', true);
-
-          if (isDead) scene.handleEnemyDeath(enemy, 'corpse_burst', true);
+          applyEnemyDamage({
+            enemy,
+            amount: burstDmg,
+            source: {
+              killerSpellId: 'corpse_burst',
+              wasLowHp: true,
+              onHit: () => {
+                CombatFeel.handleHitImpact(scene, burstDmg, true, true, enemy.hp / enemy.maxHp);
+                this.applyRelicOnHitEffects(enemy);
+                scene.spawnFloatingText(enemy.x, enemy.y, `${burstDmg}!`, '#991b1b', true);
+              },
+            },
+          });
         }
       }
     });

@@ -7,6 +7,7 @@ import { LootSprite } from '../objects/Loot';
 import { LootSystem } from './LootSystem';
 import { soundEngine } from '../../utils/soundEngine';
 import HapticFeedback from '../../utils/haptics';
+import { applyEnemyDamage } from './EnemyDeath';
 import { useGameStore } from '../../store/gameStore';
 import { ContractSystem } from './ContractSystem';
 import { CombatFeel } from './CombatFeel';
@@ -189,44 +190,52 @@ export class CollisionHandlers {
     const isCrit = Math.random() < 0.15;
     const finalDamage = isCrit ? projectileDamage * 1.75 : projectileDamage;
 
-    const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-    const isDead = enemy.takeDamage(finalDamage, scene.player.x, scene.player.y, isCrit, false);
-    CombatFeel.handleHitImpact(scene, finalDamage, isCrit, false, enemy.hp / enemy.maxHp);
-    scene.applyRelicOnHitEffects(enemy);
+    const isDead = applyEnemyDamage({
+      enemy,
+      amount: finalDamage,
+      source: {
+        killerSpellId: 'blood_bolt',
+        sourceX: scene.player.x,
+        sourceY: scene.player.y,
+        isCrit,
+        onHit: () => {
+          CombatFeel.handleHitImpact(scene, finalDamage, isCrit, false, enemy.hp / enemy.maxHp);
+          scene.applyRelicOnHitEffects(enemy);
 
-    if (isCrit) {
-      if (scene.lightingPolish) {
-        scene.lightingPolish.addCriticalImpactGlow(enemy.x, enemy.y);
-      }
-      if (scene.advancedParticles) {
-        scene.advancedParticles.emit({
-          type: 'critical_hit',
-          x: enemy.x,
-          y: enemy.y,
-          intensity: 0.9,
-        });
-      }
-      if (scene.postFX) {
-        scene.postFX.triggerShockwave(200, 0.25);
-      }
-    }
+          if (isCrit) {
+            if (scene.lightingPolish) {
+              scene.lightingPolish.addCriticalImpactGlow(enemy.x, enemy.y);
+            }
+            if (scene.advancedParticles) {
+              scene.advancedParticles.emit({
+                type: 'critical_hit',
+                x: enemy.x,
+                y: enemy.y,
+                intensity: 0.9,
+              });
+            }
+            if (scene.postFX) {
+              scene.postFX.triggerShockwave(200, 0.25);
+            }
+          }
 
-    // Floating damage numbers
-    const dmgText = Math.round(finalDamage).toString();
-    scene.spawnFloatingText(enemy.x, enemy.y, isCrit ? `${dmgText}!` : dmgText, isCrit ? '#facc15' : '#ffffff', isCrit);
+          // Floating damage numbers
+          const dmgText = Math.round(finalDamage).toString();
+          scene.spawnFloatingText(enemy.x, enemy.y, isCrit ? `${dmgText}!` : dmgText, isCrit ? '#facc15' : '#ffffff', isCrit);
 
-    // Vampirism life steal
-    const effVamp = scene.player.getEffectiveVampirism();
-    if (effVamp > 0) {
-      const stolen = finalDamage * effVamp;
-      scene.player.heal(stolen);
-      scene.spawnFloatingText(scene.player.x, scene.player.y - 12, `+${Math.round(stolen)}`, '#22c55e', false);
-      scene.lightingPolish?.addHealGlow(scene.player.x, scene.player.y);
-    }
+          // Vampirism life steal
+          const effVamp = scene.player.getEffectiveVampirism();
+          if (effVamp > 0) {
+            const stolen = finalDamage * effVamp;
+            scene.player.heal(stolen);
+            scene.spawnFloatingText(scene.player.x, scene.player.y - 12, `+${Math.round(stolen)}`, '#22c55e', false);
+            scene.lightingPolish?.addHealGlow(scene.player.x, scene.player.y);
+          }
+        },
+      },
+    });
 
-    if (isDead) {
-      scene.handleEnemyDeath(enemy, 'blood_bolt', wasLowHp);
-    } else if (isCrit || finalDamage > enemy.maxHp * 0.25) {
+    if (!isDead && (isCrit || finalDamage > enemy.maxHp * 0.25)) {
       // Non-lethal heavy hit / crit drops tactical blood splatters on floor
       scene.bloodSplatterSystem?.addHitSplatter(enemy.x, enemy.y, proj.rotation, isCrit);
     }
@@ -253,42 +262,50 @@ export class CollisionHandlers {
     const rawDamage = this.DAGGER_BASE_DAMAGE * scene.player.getEffectiveDamageMultiplier();
     const finalDamage = isCrit ? rawDamage * 1.75 : rawDamage;
 
-    const wasLowHp = (enemy.hp <= enemy.maxHp * 0.15);
-    const isDead = enemy.takeDamage(finalDamage, scene.player.x, scene.player.y, isCrit, false);
-    CombatFeel.handleHitImpact(scene, finalDamage, isCrit, false, enemy.hp / enemy.maxHp);
-    scene.applyRelicOnHitEffects(enemy);
+    const isDead = applyEnemyDamage({
+      enemy,
+      amount: finalDamage,
+      source: {
+        killerSpellId: 'dagger_strike',
+        sourceX: scene.player.x,
+        sourceY: scene.player.y,
+        isCrit,
+        onHit: () => {
+          CombatFeel.handleHitImpact(scene, finalDamage, isCrit, false, enemy.hp / enemy.maxHp);
+          scene.applyRelicOnHitEffects(enemy);
 
-    if (isCrit) {
-      if (scene.lightingPolish) {
-        scene.lightingPolish.addCriticalImpactGlow(enemy.x, enemy.y);
-      }
-      if (scene.advancedParticles) {
-        scene.advancedParticles.emit({
-          type: 'critical_hit',
-          x: enemy.x,
-          y: enemy.y,
-          intensity: 0.9,
-        });
-      }
-      if (scene.postFX) {
-        scene.postFX.triggerShockwave(200, 0.25);
-      }
-    }
+          if (isCrit) {
+            if (scene.lightingPolish) {
+              scene.lightingPolish.addCriticalImpactGlow(enemy.x, enemy.y);
+            }
+            if (scene.advancedParticles) {
+              scene.advancedParticles.emit({
+                type: 'critical_hit',
+                x: enemy.x,
+                y: enemy.y,
+                intensity: 0.9,
+              });
+            }
+            if (scene.postFX) {
+              scene.postFX.triggerShockwave(200, 0.25);
+            }
+          }
 
-    const dmgText = Math.round(finalDamage).toString();
-    scene.spawnFloatingText(enemy.x, enemy.y, isCrit ? `${dmgText}!` : dmgText, isCrit ? '#facc15' : '#ffffff', isCrit);
+          const dmgText = Math.round(finalDamage).toString();
+          scene.spawnFloatingText(enemy.x, enemy.y, isCrit ? `${dmgText}!` : dmgText, isCrit ? '#facc15' : '#ffffff', isCrit);
 
-    const effVamp = scene.player.getEffectiveVampirism();
-    if (effVamp > 0) {
-      const stolen = finalDamage * effVamp;
-      scene.player.heal(stolen);
-      scene.spawnFloatingText(scene.player.x, scene.player.y - 12, `+${Math.round(stolen)}`, '#22c55e', false);
-      scene.lightingPolish?.addHealGlow(scene.player.x, scene.player.y);
-    }
+          const effVamp = scene.player.getEffectiveVampirism();
+          if (effVamp > 0) {
+            const stolen = finalDamage * effVamp;
+            scene.player.heal(stolen);
+            scene.spawnFloatingText(scene.player.x, scene.player.y - 12, `+${Math.round(stolen)}`, '#22c55e', false);
+            scene.lightingPolish?.addHealGlow(scene.player.x, scene.player.y);
+          }
+        },
+      },
+    });
 
-    if (isDead) {
-      scene.handleEnemyDeath(enemy, 'dagger_strike', wasLowHp);
-    } else if (isCrit || finalDamage > enemy.maxHp * 0.25) {
+    if (!isDead && (isCrit || finalDamage > enemy.maxHp * 0.25)) {
       const hitAngle = Phaser.Math.Angle.Between(scene.player.x, scene.player.y, enemy.x, enemy.y);
       scene.bloodSplatterSystem?.addHitSplatter(enemy.x, enemy.y, hitAngle, isCrit);
     }
@@ -503,8 +520,6 @@ export class CollisionHandlers {
   }
 
   public handleEnemyTrapDamage(enemy: Enemy, damage: number) {
-    if (!enemy.active) return;
-    // enemy.takeDamage(amount, sourceX, sourceY, isCrit, isExecution)
-    enemy.takeDamage(damage, enemy.x, enemy.y, false, false);
+    applyEnemyDamage({ enemy, amount: damage, source: { sourceX: enemy.x, sourceY: enemy.y } });
   }
 }

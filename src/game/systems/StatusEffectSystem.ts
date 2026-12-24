@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import type { Enemy } from '../objects/Enemy';
+import { applyEnemyDamage } from './EnemyDeath';
 
 export type CombatStatusType = 'burning' | 'frozen' | 'cursed' | 'poison' | 'bleeding';
 
@@ -206,6 +208,9 @@ export class StatusEffectSystem {
       let isCursed = false;
 
       statusMap.forEach((effect, type) => {
+        // Um tick anterior deste frame pode ter matado o alvo.
+        if (!target.active) return;
+
         effect.remainingMs -= dt;
         effect.tickTimer += dt;
 
@@ -219,7 +224,7 @@ export class StatusEffectSystem {
           const tickDamage = Math.max(1, Math.round((effect.dps * effect.tickIntervalMs) / 1000));
           
           if (typeof target.takeDamage === 'function') {
-            target.takeDamage(tickDamage, undefined, undefined, false, false);
+            applyEnemyDamage({ enemy: target as unknown as Enemy, amount: tickDamage });
           }
 
           if (this.scene && 'spawnFloatingText' in this.scene) {
@@ -250,6 +255,8 @@ export class StatusEffectSystem {
           this.removeStatus(target, type);
         }
       });
+
+      if (!target.active) return;
 
       // Aplicação de Tints e Modulações Visuais Concorrentes
       if (isFrozen) {
