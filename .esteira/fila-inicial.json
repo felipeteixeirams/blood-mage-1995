@@ -1,0 +1,326 @@
+{
+ "esquemaVersao": 1,
+ "cartoes": [
+  {
+   "id": "TEC-17",
+   "titulo": "Testes de fumaça de uma partida",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:11",
+   "risco": "normal",
+   "arquivos": [
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-docs-smoke-de-partida.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-01",
+   "titulo": "Ataque básico não dispara e drena vida",
+   "fase": "descartado",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/objects/Player.ts",
+    "src/game/scenes/GameScene.ts",
+    "src/game/objects/Projectile.ts",
+    "src/data/spells.json",
+    "src/game/systems/DungeonFlowController.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-combate-ataque-basico.md",
+   "dep": "TEC-17",
+   "obs": "recriado sem dependência",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "PRG-01",
+   "titulo": "Congelamento na troca de andar",
+   "fase": "descartado",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/systems/DungeonDetailFactory.ts",
+    "src/game/systems/SafeHouseDetailFactory.ts",
+    "src/game/systems/TerrainDetailFactory.ts",
+    "src/game/systems/ProceduralForestGenerator.ts",
+    "src/game/systems/FloorScope.ts",
+    "src/game/systems/DungeonFlowController.ts",
+    "src/game/systems/DungeonGenerator.ts",
+    "src/game/scenes/GameScene.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-mundo-troca-de-andar.md",
+   "dep": "TEC-17",
+   "obs": "recriado sem dependência",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "PRG-03",
+   "titulo": "Renascer não faz nada",
+   "fase": "descartado",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/App.tsx",
+    "src/store/gameStore.ts",
+    "src/game/PhaserGame.tsx",
+    "src/components/GameOverModal.tsx",
+    "src/game/scenes/GameScene.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-progressao-renascer.md",
+   "dep": "TEC-17",
+   "obs": "recriado sem dependência",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-03",
+   "titulo": "Desmaio infectado sem saída",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:11",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/objects/Player.ts",
+    "src/game/systems/ScavengingSystem.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-combate-desmaio-infectado.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-02",
+   "titulo": "Inimigo vivo com HP negativo",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:11",
+   "risco": "normal",
+   "arquivos": [
+    "src/game/systems/EnemyDeath.ts",
+    "src/game/systems/StatusEffectSystem.ts",
+    "src/game/systems/CollisionHandlers.ts",
+    "src/game/systems/PlayerSkillSystem.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-combate-inimigo-zumbi.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "TEC-01",
+   "titulo": "Cada partida deixa um jogo Phaser vivo",
+   "fase": "descartado",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/PhaserGame.tsx",
+    "src/game/scenes/GameScene.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-docs-phaser-nao-destruido.md",
+   "dep": "TEC-17",
+   "obs": "recriado sem dependência",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-06",
+   "titulo": "Pausa e janelas não pausam",
+   "fase": "descartado",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/store/gameStore.ts",
+    "src/game/PhaserGame.tsx",
+    "src/game/systems/PauseSystem.ts",
+    "src/game/objects/Player.ts",
+    "src/game/systems/CombatEffectsSystem.ts",
+    "src/components/LevelUpModal.tsx",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-ui-pausa-real.md",
+   "dep": "TEC-17",
+   "obs": "recriado sem dependência",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "TEC-03",
+   "titulo": "Tela de morte fora da tela no celular",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:11",
+   "risco": "normal",
+   "arquivos": [
+    "src/components/GameOverModal.tsx"
+   ],
+   "spec": "docs/specs/backlog/bug-ui-tela-de-morte-no-celular.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-05",
+   "titulo": "Botão de esquiva no toque",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:11",
+   "risco": "normal",
+   "arquivos": [
+    "src/components/hud/SkillsOverlay.tsx",
+    "src/store/gameStore.ts",
+    "src/game/scenes/GameScene.ts",
+    "src/game/objects/Enemy.ts",
+    "src/game/systems/DungeonFlowController.ts"
+   ],
+   "spec": "docs/specs/backlog/feature-controles-esquiva-no-toque.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-04",
+   "titulo": "Gamepad não move; pausa por tecla",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:11",
+   "risco": "normal",
+   "arquivos": [
+    "src/game/systems/PlayerInputSystem.ts",
+    "src/game/scenes/GameScene.ts",
+    "src/game/systems/PlayerSkillSystem.ts",
+    "src/game/systems/InputManager.ts",
+    "src/App.tsx"
+   ],
+   "spec": "docs/specs/backlog/bug-controles-gamepad-e-pausa.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "VIS-01",
+   "titulo": "Quatro fontes corrompidas",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:11",
+   "risco": "normal",
+   "arquivos": [
+    "public/fonts",
+    "scripts/verify-assets.cjs",
+    "package.json"
+   ],
+   "spec": "docs/specs/backlog/bug-assets-fontes-corrompidas.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-01b",
+   "titulo": "Ataque básico não dispara e drena vida",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/objects/Player.ts",
+    "src/game/scenes/GameScene.ts",
+    "src/game/objects/Projectile.ts",
+    "src/data/spells.json",
+    "src/game/systems/DungeonFlowController.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-combate-ataque-basico.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "PRG-01b",
+   "titulo": "Congelamento na troca de andar",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/systems/DungeonDetailFactory.ts",
+    "src/game/systems/SafeHouseDetailFactory.ts",
+    "src/game/systems/TerrainDetailFactory.ts",
+    "src/game/systems/ProceduralForestGenerator.ts",
+    "src/game/systems/FloorScope.ts",
+    "src/game/systems/DungeonFlowController.ts",
+    "src/game/systems/DungeonGenerator.ts",
+    "src/game/scenes/GameScene.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-mundo-troca-de-andar.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "PRG-03b",
+   "titulo": "Renascer não faz nada",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/App.tsx",
+    "src/store/gameStore.ts",
+    "src/game/PhaserGame.tsx",
+    "src/components/GameOverModal.tsx",
+    "src/game/scenes/GameScene.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-progressao-renascer.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "TEC-01b",
+   "titulo": "Cada partida deixa um jogo Phaser vivo",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/game/PhaserGame.tsx",
+    "src/game/scenes/GameScene.ts",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-docs-phaser-nao-destruido.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  },
+  {
+   "id": "CMB-06b",
+   "titulo": "Pausa e janelas não pausam",
+   "fase": "pronto",
+   "faseDesde": "2026-12-24T01:12",
+   "risco": "alto",
+   "arquivos": [
+    "src/store/gameStore.ts",
+    "src/game/PhaserGame.tsx",
+    "src/game/systems/PauseSystem.ts",
+    "src/game/objects/Player.ts",
+    "src/game/systems/CombatEffectsSystem.ts",
+    "src/components/LevelUpModal.tsx",
+    "tests/e2e/smoke.spec.ts"
+   ],
+   "spec": "docs/specs/backlog/bug-ui-pausa-real.md",
+   "dep": null,
+   "obs": "",
+   "resultado": null,
+   "frente": "Onda 0"
+  }
+ ]
+}
