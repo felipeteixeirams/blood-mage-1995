@@ -13,6 +13,5 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [Pausa e janelas não pausam o jogo](bug-ui-pausa-real.md) | Onda 0 da auditoria: CMB-06, TEC-04, PRG-12, CMB-25. |
 | [Botão de esquiva no toque](feature-controles-esquiva-no-toque.md) | Onda 0 da auditoria: CMB-05. |
 | [Gamepad não move e não há pausa por tecla](bug-controles-gamepad-e-pausa.md) | Onda 0 da auditoria: CMB-04, TEC-14. |
-| [Quatro fontes corrompidas](bug-assets-fontes-corrompidas.md) | Onda 0 da auditoria: VIS-01. |
 
 Visão geral e ciclo de vida: [specs](../README.md).

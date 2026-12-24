@@ -2,7 +2,7 @@
 
 **Mestre:** [engineering](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/`, `public/assets`, `public/audio_samples/`, `public/fonts`
 
@@ -65,7 +65,7 @@ Dependências declaradas no `package.json` raiz **sem nenhum import em `src/`** 
 | `prepare` | `husky` | Não |
 
 - Os scripts `verify*` chamam `npm run`, embora o gerenciador do projeto seja pnpm.
-- `verify-assets.cjs` confere cabeçalhos (magic bytes) de arquivos de imagem, áudio e fonte em `src/assets`, `public/assets` e `public/fonts`.
+- `verify-assets.cjs` confere cabeçalho (magic bytes) e conta sequências U+FFFD no arquivo inteiro (mais de 5 = falha) em `src/assets` e todo o `public/`.
 - `scripts/post-merge.sh` roda `pnpm install --frozen-lockfile` e `pnpm --filter db push`; `scripts/build-pwa.sh`, `build-steam.sh` (Electron) e `build-twa.sh` existem e não foram executados.
 
 ## Limites da verificação

@@ -2,7 +2,7 @@
 
 **Mestre:** [operations](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `.husky/pre-commit`, `lib/db`, `./scripts/build-pwa.sh`, `api/log.ts`
 
@@ -14,7 +14,7 @@ Scripts de `scripts/` que buildam, empacotam, verificam e mantêm a documentaç�
 
 | Script | O que faz | Entradas / saídas | Quem chama | Em uso? (evidência) | Efeitos / segredos |
 |---|---|---|---|---|---|
-| `verify-assets.cjs` | Confere cabeçalho (magic bytes) de `.png .jpg .jpeg .gif .woff2 .ogg .webp` e `.mp3` em `src/assets`, `public/assets`, `public/fonts`; cruza `assetManifest.json` (obrigatório ausente ou grid de spritesheet inválido = falha; planejado = aviso) | Lê arquivos de asset e o manifesto; só imprime. Exit 1 em falha | `package.json` `verify` (`node scripts/verify-assets.cjs && typecheck && build`); pre-commit via `pnpm run verify` | Sim: `package.json`, `.husky/pre-commit` | Nenhum (somente leitura) |
+| `verify-assets.cjs` | Confere U+FFFD (mais de 5 = falha, inclusive `.ttf` e `.wav`) e cabeçalho (magic bytes) de `.png .jpg .jpeg .gif .woff2 .ogg .webp` e `.mp3` em `src/assets` e todo o `public/`; cruza `assetManifest.json` (obrigatório ausente ou grid de spritesheet inválido = falha; planejado = aviso) | Lê arquivos de asset e o manifesto; só imprime. Exit 1 em falha | `package.json` `verify` (`node scripts/verify-assets.cjs && typecheck && build`); pre-commit via `pnpm run verify` | Sim: `package.json`, `.husky/pre-commit` | Nenhum (somente leitura) |
 | `check-docs.mjs` | Valida `docs/` (detalhes de regras não reconferidos nesta rodada): arquivo fora de categoria, mestre ausente, não linkado, link quebrado, cabeçalho `Status`/`Verificado em`/`Mestre`, kebab-case, specs (critérios, estágio, aprovação), ADRs vs. registro. Avisa verificação com mais de 30 dias | Lê `docs/**`; só imprime. Exit 1 se houver erro; avisos não falham | `package.json` `docs:check`; pre-commit | Sim: `package.json`, `.husky/pre-commit` | Nenhum |
 | `find_dead_code.cjs` | Análise estática (API do `typescript`): arquivos órfãos a partir de `src/main.tsx`, `src/App.tsx`, `src/index.css`, testes e arquivos de raiz; scaffolding shadcn; exports sem consumidor | Lê `src/`; só imprime relatório colorido | Nenhum (sem script no `package.json`, sem referência em hook ou doc) | Manual; sem referência encontrada fora do próprio arquivo | Nenhum |
 

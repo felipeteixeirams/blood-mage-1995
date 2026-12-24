@@ -2,7 +2,7 @@
 
 **Mestre:** [operations](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `.husky/`, `.husky/pre-commit`, `artifacts/api-server`, `artifacts/bloodmage`
 
@@ -26,7 +26,7 @@ Verificação por leitura estática de `package.json`, `vite.config.ts`, `playwr
 | `pnpm audio:render` | `node scripts/render_bgm_samples.cjs` |
 
 - `typecheck:game` aponta para `artifacts/bloodmage/tsconfig.json`.
-- `scripts/verify-assets.cjs` confere assinatura de arquivos binários (png, jpg, gif, woff2, ogg, webp) em `src/assets`, `public/assets`, `public/fonts`.
+- `scripts/verify-assets.cjs` confere cabeçalho (magic bytes) e conta sequências U+FFFD no arquivo inteiro (mais de 5 = falha) em `src/assets` e todo o `public/`.
 
 ## Servidor de desenvolvimento
 

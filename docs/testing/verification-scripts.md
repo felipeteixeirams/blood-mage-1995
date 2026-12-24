@@ -2,7 +2,7 @@
 
 **Mestre:** [testing](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `.husky/pre-commit`, `scripts/verify-assets.cjs`, `artifacts/bloodmage`, `public/`
 
@@ -27,7 +27,7 @@ Não existe script `test:ui`.
 
 ## `scripts/verify-assets.cjs`
 
-- Parte 1: confere a assinatura binária (magic bytes) de arquivos em `src/assets`, `public/assets` e `public/fonts` (`.png`, `.jpg`/`.jpeg`, `.gif`, `.woff2`, `.ogg`, `.webp`, `.mp3`); diretórios ausentes são ignorados.
+- Parte 1: confere cabeçalho (magic bytes) e conta sequências U+FFFD no arquivo inteiro (mais de 5 = falha) em `src/assets` e todo o `public/`; diretórios ausentes são ignorados.
 - Parte 2: confere `src/game/assets/assetManifest.json` contra `public/`. Na execução de 2026-10-10: assets binários íntegros, 19 entradas obrigatórias OK, 18 "planejadas" ausentes (usam fallback procedural; não falham o script) e saída final "Verificação de assets concluída sem falhas obrigatórias". O script chama `process.exit` com erro quando `hasError` é verdadeiro (falha de assinatura ou item obrigatório ausente).
 
 ## Pre-commit (Husky)
