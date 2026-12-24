@@ -43,7 +43,7 @@ Com `updateEnemy(...).attack`:
 - **Crítico (projétil e adaga):** `Math.random() < 0.15` => dano x1.75. Skills passam `isCrit=false`.
 - Em cada acerto: `triggerGroupAlert` (raio 220 chama `alertToCombat`), `applyRelicOnHitEffects`, texto flutuante (crítico amarelo com "!"), vampirismo (`finalDamage * getEffectiveVampirism()` cura o jogador).
 - Crítico: `addCriticalImpactGlow`, partículas `critical_hit`, `postFX.triggerShockwave(200, 0.25)`.
-- `Enemy.takeDamage(amount, srcX, srcY, isCrit, isExecution)`: afixo `reflective` x0.65; `cursed` (afixo ou status) x1.25; marca `isAngered`; chama `alertToCombat`; atualiza `currentTarget` no store; retorna `hp <= 0`.
+- `Enemy.takeDamage(amount, srcX, srcY, isCrit, isExecution, {isDamageOverTime})` (a opção suprime flash e som no dano contínuo); todo dano em inimigo passa por `applyEnemyDamage` (`systems/EnemyDeath.ts`), que trata a morte: afixo `reflective` x0.65; `cursed` (afixo ou status) x1.25; marca `isAngered`; chama `alertToCombat`; atualiza `currentTarget` no store; retorna `hp <= 0`.
 
 ## Knockback e flinch (inimigo)
 `takeDamage` desloca 3 px para longe da fonte e soma impulso a `moveVx/moveVy` (px/s por `behavior`):

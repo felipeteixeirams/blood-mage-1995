@@ -44,7 +44,6 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-combate-ataque-basico.md](backlog/bug-combate-ataque-basico.md) | Ataque básico não dispara e drena vida |
 | [backlog/bug-mundo-troca-de-andar.md](backlog/bug-mundo-troca-de-andar.md) | Congelamento e acúmulo na troca de andar |
 | [backlog/bug-progressao-renascer.md](backlog/bug-progressao-renascer.md) | Renascer não faz nada |
-| [backlog/bug-combate-inimigo-zumbi.md](backlog/bug-combate-inimigo-zumbi.md) | Inimigo vivo com HP negativo |
 | [backlog/bug-docs-phaser-nao-destruido.md](backlog/bug-docs-phaser-nao-destruido.md) | Cada partida deixa um jogo Phaser vivo |
 | [backlog/bug-ui-pausa-real.md](backlog/bug-ui-pausa-real.md) | Pausa e janelas não pausam o jogo |
 | [backlog/feature-controles-esquiva-no-toque.md](backlog/feature-controles-esquiva-no-toque.md) | Botão de esquiva no toque |
