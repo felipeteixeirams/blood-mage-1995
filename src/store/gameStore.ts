@@ -24,6 +24,8 @@ type StoredCampaignState = CampaignState & Required<Pick<PersistedCampaignState,
 type CorpseLoot = Pick<DroppedCorpse, 'equipment' | 'curatives'>;
 
 const MAX_EQUIPPED_RELICS = 3;
+/** Prefixo dos ids gerados por `LootSystem.generateLoot`. */
+const LOOT_ID_PREFIX = 'loot_';
 
 interface GameStore {
   // Game Status
@@ -138,6 +140,7 @@ interface GameStore {
   unlockRelic: (relicId: string) => void;
   equipRelicById: (relicId: string) => boolean;
   unequipRelicById: (relicId: string) => void;
+  unequipTemporaryRelic: () => void;
   getRelicModifiers: () => RelicEffect;
 
   // Equipment & Loot
@@ -358,6 +361,10 @@ function loadEquippedRelics(): RelicItem[] {
   );
 }
 
+function isLootRelic(item: LootItem | RelicItem): item is LootItem {
+  return item.type === 'relic' && item.id.startsWith(LOOT_ID_PREFIX);
+}
+
 /** Junta dois conteúdos: no conflito de espaço fica o mais recente; curativos somam. */
 function mergeCorpseLoot(newer: CorpseLoot, older: CorpseLoot): CorpseLoot {
   return {
@@ -366,6 +373,7 @@ function mergeCorpseLoot(newer: CorpseLoot, older: CorpseLoot): CorpseLoot {
       armor: newer.equipment.armor ?? older.equipment.armor,
       // Mesma ordem de `equipItem`: a mais antiga primeiro.
       relics: keepLatestRelics([...older.equipment.relics, ...newer.equipment.relics]),
+      temporaryRelic: newer.equipment.temporaryRelic ?? older.equipment.temporaryRelic,
     },
     curatives: {
       bandages: newer.curatives.bandages + older.curatives.bandages,
@@ -824,6 +832,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ equipment: nextEquipment });
   },
 
+  unequipTemporaryRelic: () => set((state) => ({
+    equipment: { ...state.equipment, temporaryRelic: undefined },
+  })),
+
   getRelicModifiers: () => {
     const { equipment } = get();
     const combined: RelicEffect = {
@@ -852,6 +864,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (effect.bleedDamagePerSecond) combined.bleedDamagePerSecond! += effect.bleedDamagePerSecond;
       if (effect.spellCostDiscount) combined.spellCostDiscount! += effect.spellCostDiscount;
     });
+
+    // Só a recarga: `Player.equipLoot` já soma HP máximo e vampirismo do loot em
+    // `player.stats`; repeti-los aqui contaria o bônus duas vezes.
+    combined.cooldownReductionBonus! += equipment.temporaryRelic?.stats.cooldownReductionBonus ?? 0;
 
     return combined;
   },
@@ -1009,6 +1025,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       updated.weapon = item as LootItem;
     } else if (item.type === 'armor') {
       updated.armor = item as LootItem;
+    } else if (isLootRelic(item)) {
+      updated.temporaryRelic = item;
     } else if (item.type === 'relic') {
       // Up to 3 relics, replaces oldest if full; the same relic never takes two slots
       updated.relics = keepLatestRelics([...updated.relics, item]);
