@@ -2,7 +2,7 @@
 
 **Mestre:** [product](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11 (só a seção "O que o código faz hoje")
+**Verificado em:** 2026-12-24 (só a seção "O que o código faz hoje")
 **Método:** estático
 **Fonte:** `public/manifest.webmanifest`, `src/App.tsx`, `src/game/systems/CombatFeel.ts`, `src/game/systems/ObjectPool.ts`
 
@@ -14,7 +14,7 @@ Este documento separa o que o código faz hoje (fato) do que seriam princípios 
 
 | Tema | O que existe | Evidência |
 |---|---|---|
-| Orientação paisagem | manifest com `"orientation": "landscape"`; `tryLockLandscape()` é chamado em `SplashScreen.tsx` e `usePWA.ts` (falha sem bloquear); `RotateDeviceOverlay` renderizado em `App.tsx` | `public/manifest.webmanifest`, `src/utils/orientation.ts` |
+| Orientação paisagem | manifest com `"orientation": "landscape"`; `tryLockLandscape()` é chamado em `SplashScreen.tsx` e `usePWA.ts` (falha sem bloquear); em aparelho de toque, `LandscapeHost` mostra o jogo em um quadro girado em retrato (ADR 0016) | `public/manifest.webmanifest`, `src/utils/orientation.ts` |
 | Joystick flutuante, canhoto, escala | opções `floatingStick`, `leftHandedMode`, `virtualStickScale` (`small`/`medium`/`large`) | `src/types/game.ts:265-267`; ver [accessibility.md](../ui/accessibility.md) |
 | Safe-area | classes `.safe-area-top/-bottom/-left...` com `env(safe-area-inset-*)` | `src/index.css:69+` |
 | Offline | PWA via `vite-plugin-pwa` (`registerType: 'prompt'`), Workbox com `globPatterns` de js/css/html/woff2/png/svg | `vite.config.ts:13-30`; ver [release-strategy.md](release-strategy.md) |

@@ -4,7 +4,7 @@
 **Status:** Aprovada
 **Proposta por:** Claude, 2026-12-24
 **Aprovada por:** responsável, 2026-12-24
-**Specs afetadas:** [paisagem forçada](../specs/backlog/feature-controles-paisagem-forcada.md)
+**Specs afetadas:** paisagem forçada (implementada em 2026-12-24; spec encerrada)
 
 ## Contexto
 O responsável quer o jogo sempre em paisagem no celular, sem pedir para virar o aparelho. O ADR [0007](0007-csp-vercel.md) e o `vercel.json` proíbem qualquer enquadramento.

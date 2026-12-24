@@ -2,7 +2,7 @@
 
 **Mestre:** [operations](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `.husky/pre-commit`, `api/log.ts`, `scripts/post-merge.sh`, `dist/manifest.webmanifest`
 
@@ -16,8 +16,8 @@ Conferido por leitura de `package.json`, `vercel.json`, `api/log.ts`, `vite.conf
 
 | Cabeçalho | Valor (resumo) |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; scripts `'self' 'unsafe-inline' 'unsafe-eval'`; estilos `'self' 'unsafe-inline'` + `fonts.googleapis.com`; fontes `fonts.gstatic.com`; imagens `data:`/`blob:`; mídia `'self'`/`data:`/`blob:`; `connect-src` `'self'`, `*.sentry.io`, `*.ingest.us.sentry.io`; `object-src 'none'`; `frame-ancestors 'none'` |
-| `X-Frame-Options` | `DENY` |
+| `Content-Security-Policy` | `default-src 'self'`; scripts `'self' 'unsafe-inline' 'unsafe-eval'`; estilos `'self' 'unsafe-inline'` + `fonts.googleapis.com`; fontes `fonts.gstatic.com`; imagens `data:`/`blob:`; mídia `'self'`/`data:`/`blob:`; `connect-src` `'self'`, `*.sentry.io`, `*.ingest.us.sentry.io`; `object-src 'none'`; `frame-ancestors 'self'` |
+| `X-Frame-Options` | `SAMEORIGIN` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `geolocation=(), camera=(), microphone=()` |
