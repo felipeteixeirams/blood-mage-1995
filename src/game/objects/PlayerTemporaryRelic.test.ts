@@ -45,13 +45,14 @@ vi.mock('../../utils/soundEngine', () => ({
 }));
 
 import type Phaser from 'phaser';
-import type { LootItem } from '../../types/game';
+import type { LootItem, UpgradeOption } from '../../types/game';
 import { useGameStore } from '../../store/gameStore';
 import { GameScene } from '../scenes/GameScene';
 import { CollisionHandlers } from '../systems/CollisionHandlers';
 import { Player } from './Player';
 
 const FRAME = 16;
+const INFECTION_CAP = 0.8;
 const store = () => useGameStore.getState();
 const initialStats = structuredClone(store().playerStats);
 const relic = (id: string, maxHpBonus: number, lifestealBonus = 0): LootItem => ({
@@ -84,15 +85,19 @@ function dieAndRespawn() {
   frame();
 }
 
+function createPlayer() {
+  const graphics: object = new Proxy({}, { get: () => () => graphics });
+  const scene = { add: { existing: vi.fn(), graphics: () => graphics }, physics: { add: { existing: vi.fn() } } };
+  return new Player(scene as unknown as Phaser.Scene, 100, 100);
+}
+
 beforeEach(() => {
   useGameStore.setState((state) => ({
     playerStats: structuredClone(initialStats),
     equipment: { weapon: null, armor: null, relics: [] },
     campaignState: { ...state.campaignState, currentZone: 'fosso_chagas' },
   }));
-  const graphics: object = new Proxy({}, { get: () => () => graphics });
-  const scene = { add: { existing: vi.fn(), graphics: () => graphics }, physics: { add: { existing: vi.fn() } } };
-  player = new Player(scene as unknown as Phaser.Scene, 100, 100);
+  player = createPlayer();
   baseMaxHp = player.getEffectiveMaxHp();
   baseVampirism = player.getEffectiveVampirism();
   player.stats.hp = baseMaxHp;
@@ -160,5 +165,132 @@ describe('Player: efeito da relíquia de loot', () => {
     pickUp({ id: 'loot_c', name: 'c', type: 'armor', rarity: 'rare', stats: { maxHpBonus: 15 } });
     expect(player.stats.maxHp).toBe(initialStats.maxHp + 15);
     expect(player.getEffectiveMaxHp()).toBe(baseMaxHp + 15);
+  });
+});
+
+describe('R-1: stats.maxHp e a store acompanham a relíquia de loot', () => {
+  /** O que o HUD, as curas e os status leem. */
+  const expectMaxHp = (expected: number) => {
+    expect(player.stats.maxHp).toBe(expected);
+    expect(store().playerStats.maxHp).toBe(expected);
+    expect(player.getEffectiveMaxHp()).toBe(expected);
+  };
+
+  it('R-1 pegar e trocar somam só o bônus da atual', () => {
+    pickUp(relic('a', 40));
+    expectMaxHp(baseMaxHp + 40);
+    pickUp(relic('b', 10));
+    expectMaxHp(baseMaxHp + 10);
+    frame();
+    expectMaxHp(baseMaxHp + 10);
+  });
+
+  it('R-1 trocar por outra de bônus igual não deixa o HP acima do máximo', () => {
+    pickUp(relic('a', 20));
+    pickUp(relic('b', 20));
+    expectMaxHp(baseMaxHp + 20);
+    expect(player.stats.hp).toBe(baseMaxHp + 20);
+  });
+
+  it('R-1 remover atualiza a store sem quadro, e os quadros seguintes não descontam de novo', () => {
+    pickUp(relic('a', 20));
+    store().unequipTemporaryRelic();
+    expect(store().playerStats).toMatchObject({ hp: baseMaxHp, maxHp: baseMaxHp });
+    store().unequipTemporaryRelic();
+    expect(store().playerStats.maxHp).toBe(baseMaxHp);
+    frame();
+    frame();
+    expectMaxHp(baseMaxHp);
+  });
+
+  it('R-1 remover com HP baixo mantém o HP na store e no Player', () => {
+    pickUp(relic('a', 20));
+    player.stats.hp = 30;
+    store().setPlayerStats({ ...player.stats });
+    store().unequipTemporaryRelic();
+    expect(store().playerStats).toMatchObject({ hp: 30, maxHp: baseMaxHp });
+    frame();
+    expect(player.stats.hp).toBe(30);
+    expectMaxHp(baseMaxHp);
+  });
+
+  it('R-1 remover mantém o HP que vem de relíquia do catálogo', () => {
+    store().equipRelicById('coracao_abissal');
+    pickUp(relic('a', 20));
+    player.heal(999);
+    store().setPlayerStats({ ...player.stats });
+    store().unequipTemporaryRelic();
+    const storeHp = store().playerStats.hp;
+    frame();
+    expect(storeHp).toBe(player.getEffectiveMaxHp());
+    expect(player.stats.hp).toBe(storeHp);
+  });
+
+  it('R-1 morrer tira o bônus e recuperar o corpo o devolve', () => {
+    pickUp(relic('a', 20));
+    dieAndRespawn();
+    expectMaxHp(baseMaxHp);
+    store().retrieveCorpseLoot();
+    frame();
+    expectMaxHp(baseMaxHp + 20);
+  });
+
+  it('R-1 recuperar o corpo não perde os curativos que vieram com a relíquia', () => {
+    pickUp(relic('a', 20));
+    const { curatives } = store().playerStats;
+    expect(curatives.bandages).toBeGreaterThan(0);
+    dieAndRespawn();
+    expect(store().playerStats.curatives.bandages).toBe(0);
+    store().retrieveCorpseLoot();
+    frame();
+    expect(store().playerStats.curatives).toEqual(curatives);
+    expect(player.stats.curatives).toEqual(curatives);
+  });
+
+  it('R-1 trocar vale também durante o desmaio', () => {
+    pickUp(relic('a', 20));
+    player.stats.isUnconscious = true;
+    player.stats.hp = 0;
+    store().unequipTemporaryRelic();
+    frame();
+    expectMaxHp(baseMaxHp);
+  });
+
+  it('R-1 o teto da infecção inclui o bônus', () => {
+    pickUp(relic('a', 20));
+    store().setStatusCondition('infection', true);
+    frame(); // o Player lê a condição no fim do quadro
+    frame();
+    expect(player.stats.hp).toBeCloseTo((baseMaxHp + 20) * INFECTION_CAP);
+  });
+
+  it('R-1 upgrade de HP máximo sobrevive à remoção', () => {
+    pickUp(relic('a', 20));
+    const scene = Object.assign(new GameScene(), { player }) as unknown as GameScene;
+    scene.applyUpgradeChoice({ effect: { hpMaxAdd: 25 } } as UpgradeOption);
+    expect(player.stats.hp).toBe(baseMaxHp + 45);
+    store().setPlayerStats({ ...player.stats });
+    store().unequipTemporaryRelic();
+    frame();
+    expectMaxHp(baseMaxHp + 25);
+    expect(player.stats.hp).toBe(baseMaxHp + 25);
+  });
+
+  it('R-1 Player recriado aplica a relíquia equipada uma vez', () => {
+    pickUp(relic('a', 20));
+    player = createPlayer();
+    expect(player.getEffectiveMaxHp()).toBe(baseMaxHp + 20);
+    frame();
+    frame();
+    expectMaxHp(baseMaxHp + 20);
+  });
+
+  it('R-1 partida nova volta ao HP máximo inicial', () => {
+    pickUp(relic('a', 20));
+    store().startRun();
+    expect(store().playerStats.maxHp).toBe(initialStats.maxHp);
+    player = createPlayer();
+    frame();
+    expect(player.stats.maxHp).toBe(baseMaxHp);
   });
 });

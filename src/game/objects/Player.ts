@@ -46,7 +46,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   // quando um deles muda, em vez de a cada quadro.
   private tintedEquipment?: EquipmentSlots;
   private tintedPaletteId?: string;
-  private lastTemporaryRelic?: LootItem;
+  /** Relíquia de loot cujo HP máximo já está somado em `stats.maxHp`. */
+  private appliedTemporaryRelic?: LootItem;
 
   // Status condition DoT timers
   private bleedTimer: number = 0;
@@ -304,7 +305,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   public getEffectiveMaxHp(): number {
     const relicMods = useGameStore.getState().getRelicModifiers();
     const prestigeMods = useGameStore.getState().getPrestigeModifiers?.() || { damageMult: 1, bonusMaxHp: 0, cdrBonus: 0, vampBonus: 0, dropMult: 1 };
-    return Math.max(10, this.stats.maxHp + (relicMods.maxHpBonus || 0) + prestigeMods.bonusMaxHp);
+    return Math.max(10, this.stats.maxHp + this.getPendingTemporaryRelicHp() + (relicMods.maxHpBonus || 0) + prestigeMods.bonusMaxHp);
   }
 
   public getEffectiveCooldownReduction(): number {
@@ -328,6 +329,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.dashCooldownTimer > 0) {
       this.dashCooldownTimer -= delta;
     }
+
+    // Antes do desmaio: a regeneração e o limiar de acordar usam o HP máximo.
+    this.syncTemporaryRelicHp();
 
     if (this.stats.isUnconscious) {
       this.setVelocity(0, 0);
@@ -371,8 +375,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       });
       return;
     }
-
-    this.clampHpOnTemporaryRelicChange();
 
     // Fase 3: Survival Status Conditions tick
     this.updateStatusConditions(delta);
@@ -1299,15 +1301,27 @@ this.stats.hp = Math.max(0, this.stats.hp - amount);
     return current + Math.sign(diff) * maxDelta;
   }
 
-  /** Trocar, remover ou perder a relíquia de loot limita o HP atual ao novo máximo. */
-  private clampHpOnTemporaryRelicChange(): void {
-    const store = useGameStore.getState();
-    if (store.equipment.temporaryRelic === this.lastTemporaryRelic) return;
-    this.lastTemporaryRelic = store.equipment.temporaryRelic;
+  /** Diferença entre o bônus da relíquia de loot atual e o já somado em `stats.maxHp`. */
+  private getPendingTemporaryRelicHp(): number {
+    const current = useGameStore.getState().equipment?.temporaryRelic;
+    return (current?.stats.maxHpBonus ?? 0) - (this.appliedTemporaryRelic?.stats.maxHpBonus ?? 0);
+  }
 
-    const maxHp = this.getEffectiveMaxHp();
-    if (this.stats.hp <= maxHp) return;
-    this.stats.hp = maxHp;
+  /**
+   * Leva a relíquia de loot atual para `stats.maxHp`, lido por HUD, curas e
+   * status, e limita o HP. Compara o item, não o bônus: trocar por outra de
+   * bônus igual também cura e pode passar do máximo.
+   */
+  private syncTemporaryRelicHp(): void {
+    const store = useGameStore.getState();
+    const current = store.equipment?.temporaryRelic;
+    if (current === this.appliedTemporaryRelic) return;
+
+    // Senão o setPlayerStats abaixo apagaria os curativos que vieram com o corpo.
+    this.syncSurvivalStateFromStore();
+    this.stats.maxHp += this.getPendingTemporaryRelicHp();
+    this.appliedTemporaryRelic = current;
+    this.stats.hp = Math.min(this.stats.hp, this.getEffectiveMaxHp());
     store.setPlayerStats({ ...this.stats });
   }
 
@@ -1317,8 +1331,8 @@ this.stats.hp = Math.max(0, this.stats.hp - amount);
     // Onboarding trigger
     useGameStore.getState().triggerOnboardingEvent('firstEquipDone', 'DICA: Abra seu Inventário (I) para gerenciar e comparar equipamentos!');
     
-    // Relíquia de loot só cura aqui: HP máximo e vampirismo vêm de
-    // `getRelicModifiers`, para sumirem ao trocar ou remover.
+    // Relíquia de loot só cura aqui, para o bônus sumir ao trocar ou remover: o HP
+    // máximo vem de `syncTemporaryRelicHp` e o vampirismo de `getRelicModifiers`.
     const isRelic = item.type === 'relic';
     if (item.stats.maxHpBonus) {
       if (!isRelic) this.stats.maxHp += item.stats.maxHpBonus;

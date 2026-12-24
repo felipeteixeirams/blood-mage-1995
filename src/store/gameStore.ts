@@ -832,9 +832,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ equipment: nextEquipment });
   },
 
-  unequipTemporaryRelic: () => set((state) => ({
-    equipment: { ...state.equipment, temporaryRelic: undefined },
-  })),
+  // O inventário pausa a simulação: a store desconta o bônus já, e o Player faz o
+  // mesmo em `stats` no próximo quadro, regravando os valores inteiros.
+  unequipTemporaryRelic: () => {
+    const { equipment, playerStats, getRelicModifiers, getPrestigeModifiers } = get();
+    const maxHp = playerStats.maxHp - (equipment.temporaryRelic?.stats.maxHpBonus ?? 0);
+    const effectiveMaxHp = Math.max(10, maxHp + (getRelicModifiers().maxHpBonus ?? 0) + getPrestigeModifiers().bonusMaxHp);
+    set({
+      equipment: { ...equipment, temporaryRelic: undefined },
+      playerStats: { ...playerStats, maxHp, hp: Math.min(playerStats.hp, effectiveMaxHp) },
+    });
+  },
 
   getRelicModifiers: () => {
     const { equipment } = get();
@@ -865,9 +873,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (effect.spellCostDiscount) combined.spellCostDiscount! += effect.spellCostDiscount;
     });
 
-    // Relíquia de loot guarda os bônus em `stats`; `Player.equipLoot` não os soma.
+    // Relíquia de loot guarda os bônus em `stats`. O HP máximo fica de fora: o
+    // Player já o soma em `stats.maxHp` (`syncTemporaryRelicHp`).
     const temporaryStats = equipment.temporaryRelic?.stats;
-    combined.maxHpBonus! += temporaryStats?.maxHpBonus ?? 0;
     combined.lifestealBonus! += temporaryStats?.lifestealBonus ?? 0;
     combined.cooldownReductionBonus! += temporaryStats?.cooldownReductionBonus ?? 0;
 
