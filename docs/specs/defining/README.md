@@ -39,6 +39,16 @@ Campo `Prioridade` no cabeçalho de cada spec: P1 quebra a Campanha, o save ou a
 | P2 | bug-combate-custo-de-skill-duplicado, bug-combate-status-duplicado, bug-controles-joysticks-e-gamepad, bug-distribuicao-pwa-manifest-e-service-worker, bug-progressao-bonus-de-equipamento-acumulam, bug-progressao-conquistas-e-codice-inalcancaveis, bug-progressao-orbes-modificadores-e-reliquias, bug-ui-fora-do-react-e-codigo-morto, feature-controles-mira-e-alvo-inteligente, feature-grafico-camera-e-escala-de-entidades, feature-mundo-topologia-continua, feature-ui-hud-escala-e-personalizacao, feature-ui-modais-secundarios-e-gamepad, bug-ui-settingsscene-restaurar-e-opcoes |
 | P3 | 34 specs (features de baixo impacto imediato, assets e discoveries; ver o campo em cada spec) |
 
+## Auditoria
+
+| Documento | Resumo |
+|---|---|
+| [índice](discovery-docs-auditoria-experiencia/README.md) | Auditoria da experiência do jogador: ondas, decisões e planos. |
+| [visual e UX](discovery-docs-auditoria-experiencia/01-visual-e-ux.md) | Fontes, legibilidade, HUD, menu e tutorial. |
+| [combate](discovery-docs-auditoria-experiencia/02-combate.md) | Combate, IA, chefe, balance e controles. |
+| [progressão](discovery-docs-auditoria-experiencia/03-progressao.md) | Economia, campanha, loot, save e retenção. |
+| [técnica](discovery-docs-auditoria-experiencia/04-tecnica.md) | Vazamentos, pausa, áudio, carregamento e testes. |
+
 ## Gráfico
 
 | Spec | Resumo |
