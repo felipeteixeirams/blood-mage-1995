@@ -104,6 +104,14 @@ export class GameScene extends Phaser.Scene {
   public bloodSplatterSystem: BloodSplatterSystem | null = null;
   public bloodBurstEmitter!: Phaser.GameObjects.Particles.ParticleEmitter; // público: usado por CombatEffectsSystem
   private flickerTimer?: Phaser.Time.TimerEvent;
+  /** Publicado em `window.__triggerFearDistortion` (Enemy e soundEngine) enquanto a cena vive. */
+  private readonly fearDistortionHook = (durationMs?: number): void => {
+    if (this.postFX) {
+      this.postFX.triggerFearDistortion(durationMs);
+    } else if (this.screenEffects) {
+      this.screenEffects.triggerFearDistortion(durationMs);
+    }
+  };
 
   // Floor Depth Progression
   public currentFloorDepth: number = 1; // público: usado por CollisionHandlers e DungeonFlowController
@@ -294,13 +302,7 @@ export class GameScene extends Phaser.Scene {
     this.screenEffects = new ScreenEffects(this, this.cameras.main.width, this.cameras.main.height);
     this.postFX = new PostFXSystem(this);
     this.postFX.setEnabled(useGameStore.getState().settings.postProcessingEnabled !== false);
-    (window as any).__triggerFearDistortion = (durationMs?: number) => {
-      if (this.postFX) {
-        this.postFX.triggerFearDistortion(durationMs);
-      } else if (this.screenEffects) {
-        this.screenEffects.triggerFearDistortion(durationMs);
-      }
-    };
+    (window as any).__triggerFearDistortion = this.fearDistortionHook;
     this.lightingSystem = new LightingSystem(this);
     this.lightingSystem.setEnabled(useGameStore.getState().settings.postProcessingEnabled !== false);
 
@@ -561,70 +563,9 @@ export class GameScene extends Phaser.Scene {
     // update-cosmetic-tint agora chega via store (cosmeticTintVersion) — ver
     // public applyCosmeticTint() abaixo e docs/architecture/state-management.md
 
-    // Spec 17 (Polimento Gráfico por Calibração), Frente I: luzes, glow, névoa,
-    // sombras e reflexos tinham GameObjects/tweens próprios (Lights, TileSprite,
-    // emissores de partículas, sprites de sombra/reflexo) sem passar pela
-    // limpeza explícita destes sistemas no shutdown/destroy da cena — só
-    // confiar na destruição implícita do Phaser deixa de invalidar timers e
-    // referências internas que esses sistemas guardam (torchLights, glowLights,
-    // bloomTargets, shadowSprites/reflectionSprites), então limpa-se
-    // explicitamente aqui, como os demais sistemas já fazem.
-    const cleanupGraphicsSystems = () => {
-      if (this.postFX) this.postFX.reset();
-      if (this.lightingSystem) this.lightingSystem.shutdown();
-      if (this.lightingPolish) this.lightingPolish.cleanup();
-      if (this.atmosphereSystem) this.atmosphereSystem.cleanup();
-      if (this.shadowSystem) this.shadowSystem.destroy();
-      if (this.reflectionSystem) this.reflectionSystem.destroy();
-      if (this.advancedParticles) this.advancedParticles.stopAll();
-    };
-
-    this.events.once('shutdown', () => {
-      if ((window as any).gameScene === this) {
-        (window as any).gameScene = null;
-      }
-      if (this.virtualJoystick) {
-        this.virtualJoystick.destroy();
-        this.virtualJoystick = null;
-      }
-      if (this.aimJoystick) {
-        this.aimJoystick.destroy();
-        this.aimJoystick = null;
-      }
-      if (this.enemyTelegraphSystem) {
-        this.enemyTelegraphSystem.cleanup();
-        this.enemyTelegraphSystem = null;
-      }
-      if (this.bloodSplatterSystem) {
-        this.bloodSplatterSystem.cleanup();
-        this.bloodSplatterSystem = null;
-      }
-      if (this.flickerTimer) this.flickerTimer.destroy();
-      cleanupGraphicsSystems();
-    });
-    this.events.once('destroy', () => {
-      if ((window as any).gameScene === this) {
-        (window as any).gameScene = null;
-      }
-      if (this.virtualJoystick) {
-        this.virtualJoystick.destroy();
-        this.virtualJoystick = null;
-      }
-      if (this.aimJoystick) {
-        this.aimJoystick.destroy();
-        this.aimJoystick = null;
-      }
-      if (this.enemyTelegraphSystem) {
-        this.enemyTelegraphSystem.cleanup();
-        this.enemyTelegraphSystem = null;
-      }
-      if (this.bloodSplatterSystem) {
-        this.bloodSplatterSystem.cleanup();
-        this.bloodSplatterSystem = null;
-      }
-      if (this.flickerTimer) this.flickerTimer.destroy();
-      cleanupGraphicsSystems();
-    });
+    // `shutdown` (cena parada) ou `destroy` (Phaser.Game destruído, que não emite `shutdown`).
+    this.events.once('shutdown', this.teardown, this);
+    this.events.once('destroy', this.teardown, this);
 
     this.physics.add.overlap(
       this.player,
@@ -671,6 +612,55 @@ export class GameScene extends Phaser.Scene {
     });
 
     soundEngine.startGothicAmbientBGM();
+  }
+
+  /**
+   * Libera o que a cena criou fora do controle do Phaser. Idempotente.
+   *
+   * Spec 17 (Polimento Gráfico por Calibração), Frente I: luzes, glow, névoa,
+   * sombras e reflexos guardam timers e referências internas (torchLights,
+   * glowLights, bloomTargets, shadowSprites/reflectionSprites) que a destruição
+   * implícita do Phaser não invalida, por isso são limpos aqui.
+   */
+  private teardown(): void {
+    this.events.off('shutdown', this.teardown, this);
+    this.events.off('destroy', this.teardown, this);
+
+    const globals = window as unknown as {
+      gameScene?: GameScene | null;
+      __triggerFearDistortion?: GameScene['fearDistortionHook'];
+    };
+    if (globals.gameScene === this) globals.gameScene = null;
+    // O gancho global segura a cena inteira na memória.
+    if (globals.__triggerFearDistortion === this.fearDistortionHook) delete globals.__triggerFearDistortion;
+
+    this.virtualJoystick?.destroy();
+    this.virtualJoystick = null;
+    this.aimJoystick?.destroy();
+    this.aimJoystick = null;
+    this.enemyTelegraphSystem?.cleanup();
+    this.enemyTelegraphSystem = null;
+    this.bloodSplatterSystem?.cleanup();
+    this.bloodSplatterSystem = null;
+    this.flickerTimer?.destroy();
+    this.flickerTimer = undefined;
+    this.performanceMonitor?.disable();
+    this.performanceMonitor = null;
+
+    this.postFX?.reset();
+    this.postFX = null;
+    this.lightingSystem?.shutdown();
+    this.lightingSystem = null;
+    this.lightingPolish?.cleanup();
+    this.lightingPolish = null;
+    this.atmosphereSystem?.cleanup();
+    this.atmosphereSystem = null;
+    this.shadowSystem?.destroy();
+    this.shadowSystem = null;
+    this.reflectionSystem?.destroy();
+    this.reflectionSystem = null;
+    this.advancedParticles?.stopAll();
+    this.advancedParticles = null;
   }
 
   /**

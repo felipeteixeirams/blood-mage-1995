@@ -70,9 +70,14 @@ async function expectFramesAdvancing(page: Page, frames = 60): Promise<void> {
     .toBeGreaterThan(start + frames);
 }
 
-/** Do menu, clica no botão do modo e espera o jogador existir e o loop rodar. */
+/** Carrega o jogo e entra numa partida pelo menu. */
 async function startMatch(page: Page, badge: { x: number; y: number }): Promise<void> {
   await openMainMenu(page);
+  await enterMatch(page, badge);
+}
+
+/** Do menu já aberto, clica no botão do modo e espera o jogador existir e o loop rodar. */
+async function enterMatch(page: Page, badge: { x: number; y: number }): Promise<void> {
   const canvas = page.locator('canvas');
   // O botão só existe depois do create() da TitleScene: repete o clique até pegar.
   await expect(async () => {
@@ -164,6 +169,56 @@ function readFloorObjects(page: Page) {
     };
   });
 }
+
+/** Sai da partida como o jogador: ESC, SAIR e o menu de volta. */
+async function exitToMenu(page: Page): Promise<void> {
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'SAIR' }).click({ timeout: 15_000 });
+  await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('canvas')).toHaveCount(1);
+}
+
+type MatchWindow = GameWindow & { __match: { scene: GameScene; game: GameScene['game']; destroyed: number } };
+
+/** Guarda a partida atual e conta quantas vezes o Phaser destrói o jogo dela. */
+async function trackMatch(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as MatchWindow;
+    const scene = w.gameScene!;
+    const match = { scene, game: scene.game, destroyed: 0 };
+    match.game.events.once('destroy', () => match.destroyed++);
+    w.__match = match;
+  });
+}
+
+/** Estado, depois da saída, da partida guardada por `trackMatch`. */
+function readTrackedMatch(page: Page) {
+  return page.evaluate(() => {
+    const w = window as unknown as MatchWindow;
+    const { scene, game, destroyed } = w.__match;
+    return {
+      destroyed,
+      // Ausente dos tipos do Phaser.
+      pendingDestroy: (game as unknown as { pendingDestroy: boolean }).pendingDestroy,
+      textures: Object.keys(game.textures.list).length,
+      sceneStatus: scene.sys.settings.status,
+      // Só booleanos: devolver a cena serializaria o jogo inteiro.
+      tornDown: scene.virtualJoystick === null && scene.lightingSystem === null,
+      released: w.gameScene === null,
+    };
+  });
+}
+
+/** `Phaser.Scenes.DESTROYED` (importar o Phaser não funciona no Node). */
+const SCENE_DESTROYED = 9;
+const DESTROYED_MATCH = {
+  destroyed: 1,
+  pendingDestroy: false,
+  textures: 0,
+  sceneStatus: SCENE_DESTROYED,
+  tornDown: true,
+  released: true,
+};
 
 /** Morte definitiva pelo caminho de dano do jogo, já sem os dois desmaios. */
 async function killPlayer(page: Page): Promise<void> {
@@ -323,5 +378,49 @@ test.describe('fumaça de uma partida', () => {
       timeout: 30_000,
     });
     await expectFramesAdvancing(page);
+  });
+
+  test('PD-1 sair da partida destrói o jogo e limpa a cena', async ({ page }) => {
+    await startArcade(page);
+    await trackMatch(page);
+
+    await exitToMenu(page);
+
+    await expect.poll(() => readTrackedMatch(page), { timeout: 15_000 }).toEqual(DESTROYED_MATCH);
+  });
+
+  test('PD-1 morrer destrói o jogo e limpa a cena', async ({ page }) => {
+    await startArcade(page);
+    await trackMatch(page);
+
+    await killPlayer(page);
+
+    await expect(page.getByRole('button', { name: 'MENU PRINCIPAL' })).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => readTrackedMatch(page), { timeout: 15_000 }).toEqual(DESTROYED_MATCH);
+  });
+
+  test('PD-1 com o loop parado a saída também destrói o jogo', async ({ page }) => {
+    await startArcade(page);
+    await trackMatch(page);
+    await page.evaluate(() => (window as unknown as MatchWindow).__match.game.loop.stop());
+
+    await exitToMenu(page);
+
+    await expect.poll(() => readTrackedMatch(page), { timeout: 15_000 }).toEqual(DESTROYED_MATCH);
+  });
+
+  test('PD-2 vinte ciclos menu e partida sem aviso de contexto WebGL', async ({ page }) => {
+    test.setTimeout(600_000);
+    const warnings: string[] = [];
+    page.on('console', (message) => {
+      if (/webgl context|too many active webgl/i.test(message.text())) warnings.push(message.text());
+    });
+    await openMainMenu(page);
+
+    for (let i = 1; i <= 20; i++) {
+      await enterMatch(page, ARCADE_BADGE);
+      await exitToMenu(page);
+      expect(warnings, `avisos até o ciclo ${i}`).toEqual([]);
+    }
   });
 });

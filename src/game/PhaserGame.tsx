@@ -13,6 +13,23 @@ interface PhaserGameProps {
   onGameOver: (stats: PlayerStats) => void;
 }
 
+/** Solta o que o Phaser 4.2.1 ainda segura depois de `Game.destroy()`. */
+function releasePhaserLeftovers(game: Phaser.Game): void {
+  // O contexto WebGL fica ativo até o coletor de lixo passar, e o navegador derruba o
+  // contexto mais antigo ao atingir o limite.
+  if (game.renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) {
+    game.renderer.gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  // Câmera estática de `Graphics.generateTexture`: a renderList dela nunca é esvaziada e
+  // prende todas as cenas que geraram textura.
+  Phaser.GameObjects.Graphics.TargetCamera = new Phaser.Cameras.Scene2D.BaseCamera(
+    0,
+    0,
+    1,
+    1,
+  ) as Phaser.Cameras.Scene2D.Camera;
+}
+
 export const PhaserGame: React.FC<PhaserGameProps> = ({
   gameSceneRef,
   onGameOver,
@@ -89,29 +106,29 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
       }
     };
 
-    game.events.on('ready', updateGameSceneRef);
-    game.events.on('step', () => {
+    const ensureGameSceneRef = () => {
       if (!gameSceneRef.current) {
         updateGameSceneRef();
       }
-    });
+    };
+
+    game.events.on('ready', updateGameSceneRef);
+    game.events.on('step', ensureGameSceneRef);
 
     return () => {
       gameSceneRef.current = null;
-      if (phaserGameRef.current) {
-        const currentGame = phaserGameRef.current;
-        phaserGameRef.current = null;
-        try {
-          if (currentGame.loop) {
-            currentGame.loop.stop();
-          }
-          if (currentGame.scale) {
-            currentGame.scale.removeAllListeners();
-          }
-          currentGame.destroy(true);
-        } catch (e) {
-          // Ignore destroy errors on fast unmounts
-        }
+      phaserGameRef.current = null;
+      game.events.off('ready', updateGameSceneRef);
+      game.events.off('step', ensureGameSceneRef);
+
+      game.events.once('destroy', () => releasePhaserLeftovers(game));
+
+      // destroy() só marca o jogo: quem destrói é o próximo passo do loop. Não pare o
+      // loop aqui, ou a destruição nunca acontece. Um jogo que ainda está iniciando
+      // (isRunning false) se destrói sozinho no primeiro passo.
+      game.destroy(true);
+      if (game.isRunning && !game.loop.running) {
+        game.step(performance.now(), 0);
       }
     };
   }, []);
