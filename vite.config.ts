@@ -13,7 +13,8 @@ export default defineConfig(() => {
         registerType: 'prompt',
         strategies: 'generateSW',
         includeAssets: [
-          'favicon.svg',
+          'favicon.png',
+          'apple-touch-icon.png',
           'icon-*.png',
           'robots.txt',
           'fonts/*.woff2',

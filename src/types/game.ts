@@ -55,7 +55,10 @@ export interface LootItem {
 export interface EquipmentSlots {
   weapon: LootItem | null;
   armor: LootItem | null;
+  /** Relíquias escolhidas do catálogo (persistidas). */
   relics: (LootItem | RelicItem)[];
+  /** Relíquia de loot: vale só na partida atual e nunca é persistida. */
+  temporaryRelic?: LootItem;
 }
 
 export type BiomeType = 'fosso_chagas' | 'catacumbas_martires' | 'santuario_sangue' | 'safe_house' | 'gloomy_woods';

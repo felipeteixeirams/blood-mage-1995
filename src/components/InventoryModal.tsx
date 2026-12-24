@@ -25,6 +25,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({ onClose }) => {
     unlockedRelics,
     equipRelicById,
     unequipRelicById,
+    unequipTemporaryRelic,
     getRelicModifiers
   } = useGameStore();
 
@@ -196,6 +197,18 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({ onClose }) => {
                   </div>
                 );
               })}
+
+              {equipment.temporaryRelic && (
+                <div data-testid="temporary-relic">
+                  {renderSlot(
+                    'Relíquia Temporária',
+                    equipment.temporaryRelic,
+                    <Sparkles className="w-3.5 h-3.5 text-purple-400" />,
+                    unequipTemporaryRelic
+                  )}
+                  <p className="text-[10px] font-retro text-purple-300/70 mt-1">Vale só nesta partida. Um novo achado a substitui.</p>
+                </div>
+              )}
             </div>
           </div>
 

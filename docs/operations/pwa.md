@@ -2,7 +2,7 @@
 
 **Mestre:** [operations](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `public/`, `public/manifest.webmanifest`, `src/App.tsx`, `src/components/ui/PWAInstallBanner.tsx`
 
@@ -13,7 +13,7 @@ Estado do PWA hoje, por leitura estática (nenhum build rodado; `dist/` e `publi
 |---|---|
 | Plugin | `VitePWA` de `vite-plugin-pwa ^1.3.0` (`vite.config.ts`, `package.json`) |
 | `registerType` / `strategies` | `prompt` / `generateSW` |
-| `includeAssets` | `favicon.svg`, `icon-*.png`, `robots.txt`, `fonts/*.woff2`, `audio_samples/*.mp3` |
+| `includeAssets` | `favicon.png`, `apple-touch-icon.png`, `icon-*.png`, `robots.txt`, `fonts/*.woff2`, `audio_samples/*.mp3` |
 | Workbox `globPatterns` | `**/*.{js,css,html,woff2,png,svg}` (mp3 só entra via `includeAssets`) |
 | Limite por arquivo | 5 MB (`maximumFileSizeToCacheInBytes`) |
 | `skipWaiting` / `clientsClaim` | `true` / `true` (SW novo assume sem confirmação, apesar de `registerType: 'prompt'`) |
@@ -39,11 +39,12 @@ Arquivo estático `public/manifest.webmanifest`, referenciado em `index.html` (`
 | `icon-192.png` | sim |
 | `icon-512.png` | sim |
 | `icon-512-maskable.png` | sim |
-| `icon-192-maskable.png` | não |
-| `icon-96.png`, `icon-96-trophy.png` (shortcuts) | não |
+| `icon-192-maskable.png` | sim |
+| `icon-96.png` | sim |
+| `icon-96-trophy.png` (shortcut) | não |
 | `screenshot-1.png`, `screenshot-2.png` | não |
 
-`public/` também tem `favicon.svg`. `index.html` usa `icon-512.png` como `apple-touch-icon`.
+Os ícones vêm de `scripts/generate-icons.cjs`. `index.html` usa `favicon.png` e `apple-touch-icon.png`.
 
 ## Banner de instalação e hook
 - `src/hooks/usePWA.ts` (`beforeinstallprompt`, `appinstalled`, standalone, iOS, online/offline, fullscreen, dispensa por 3 dias) e `src/components/ui/PWAInstallBanner.tsx` existem.
