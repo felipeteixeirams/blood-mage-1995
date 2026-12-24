@@ -1,132 +1,88 @@
+#!/usr/bin/env node
 /**
- * Blood Mage 1995 - PixelLab Animated GIF Generator
- * Converts PixelLab multi-frame animations and rotations into high quality,
- * optimized animated GIFs for use in React UI, Codex, HUD, and web previews.
+ * Gera o retrato animado do Blood Mage (bloodmage_showcase.gif) a partir do
+ * spritesheet oficial montado por build_bloodmage_spritesheet.cjs.
+ *
+ * Uso (da raiz do repositório ou de qualquer lugar):
+ *   node scripts/generate_animated_gifs.cjs [spritesheet.png] [saida.gif]
+ *
+ * Sequência, toda na direção south: idle (2x), walk (8 quadros), cast (6 quadros).
+ * Cada quadro é uma célula 68x68 inteira do spritesheet, com fundo transparente.
  */
-
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { PNG } = require('pngjs');
+const { GifWriter } = require('omggif');
 
-const SOURCE_BASE = path.resolve(__dirname, '../sprites_importados/blood_mage/Idle');
-const OUTPUT_DIR = path.resolve(__dirname, '../public/assets/sprites/player/animated');
+const SHEET_PATH = process.argv[2] || path.resolve(__dirname, '../public/assets/sprites/player/bloodmage.png');
+const OUT_PATH =
+  process.argv[3] || path.resolve(__dirname, '../public/assets/sprites/player/animated/bloodmage_showcase.gif');
 
-const DIRECTIONS = [
-  { name: 'south', folder: 'south' },
-  { name: 'south_east', folder: 'south-east' },
-  { name: 'east', folder: 'east' },
-  { name: 'north_east', folder: 'north-east' },
-  { name: 'north', folder: 'north' },
-  { name: 'north_west', folder: 'north-west' },
-  { name: 'west', folder: 'west' },
-  { name: 'south_west', folder: 'south-west' },
+const CELL = 68;
+const DELAY_CS = 12; // centésimos de segundo por quadro
+const WALK_ROW = 1; // primeira linha de walk = south
+const CAST_ROW = 9; // primeira linha de cast = south
+const TRANSPARENT = 0; // índice da paleta reservado
+
+// [coluna, linha] no spritesheet
+const FRAMES = [
+  [0, 0],
+  [0, 0],
+  ...Array.from({ length: 8 }, (_, col) => [col, WALK_ROW]),
+  ...Array.from({ length: 6 }, (_, col) => [col, CAST_ROW]),
 ];
 
-function ensureDir(dir) {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-}
-
-function generateWalkingGifs() {
-  console.log('[GIF Generator] Generating 8-directional walking GIFs...');
-  const walkAnimDir = path.join(SOURCE_BASE, 'animations/Walking');
-  if (!fs.existsSync(walkAnimDir)) {
-    console.warn(`[GIF Generator] Walking dir not found: ${walkAnimDir}`);
-    return;
-  }
-
-  ensureDir(OUTPUT_DIR);
-
-  for (const dir of DIRECTIONS) {
-    const frameDir = path.join(walkAnimDir, dir.folder);
-    if (!fs.existsSync(frameDir)) {
-      console.warn(`[GIF Generator] Walking frames missing: ${frameDir}`);
-      continue;
+/** Converte uma célula em índices de paleta, acrescentando as cores novas. */
+function indexCell({ sheet, col, row, palette }) {
+  const pixels = new Uint8Array(CELL * CELL);
+  let opaque = 0;
+  for (let y = 0; y < CELL; y++) {
+    for (let x = 0; x < CELL; x++) {
+      const i = ((row * CELL + y) * sheet.width + col * CELL + x) * 4;
+      if (sheet.data[i + 3] < 128) continue;
+      const color = (sheet.data[i] << 16) | (sheet.data[i + 1] << 8) | sheet.data[i + 2];
+      if (!palette.has(color)) palette.set(color, palette.size + 1);
+      pixels[y * CELL + x] = palette.get(color);
+      opaque++;
     }
-
-    const outputFile = path.join(OUTPUT_DIR, `walk_${dir.name}.gif`);
-    const cmd = `convert -delay 10 -dispose Background -loop 0 "${frameDir}/frame_*.png" "${outputFile}"`;
-    execSync(cmd);
-    const stat = fs.statSync(outputFile);
-    console.log(`  ✓ Generated walk_${dir.name}.gif (${stat.size} bytes)`);
   }
-}
-
-function generateCastGifs() {
-  console.log('[GIF Generator] Generating 8-directional casting (fireball/blood orb) GIFs...');
-  const castAnimDir = path.join(SOURCE_BASE, 'animations/casting_a_fireball');
-  if (!fs.existsSync(castAnimDir)) {
-    console.warn(`[GIF Generator] Cast dir not found: ${castAnimDir}`);
-    return;
-  }
-
-  ensureDir(OUTPUT_DIR);
-
-  for (const dir of DIRECTIONS) {
-    const frameDir = path.join(castAnimDir, dir.folder);
-    if (!fs.existsSync(frameDir)) {
-      console.warn(`[GIF Generator] Cast frames missing: ${frameDir}`);
-      continue;
-    }
-
-    const outputFile = path.join(OUTPUT_DIR, `cast_${dir.name}.gif`);
-    const cmd = `convert -delay 10 -dispose Background -loop 0 "${frameDir}/frame_*.png" "${outputFile}"`;
-    execSync(cmd);
-    const stat = fs.statSync(outputFile);
-    console.log(`  ✓ Generated cast_${dir.name}.gif (${stat.size} bytes)`);
-  }
-}
-
-function generateIdleTurntable() {
-  console.log('[GIF Generator] Generating idle 360-degree turntable GIF...');
-  const rotDir = path.join(SOURCE_BASE, 'rotations');
-  if (!fs.existsSync(rotDir)) return;
-
-  const sequence = [
-    'south.png',
-    'south-east.png',
-    'east.png',
-    'north-east.png',
-    'north.png',
-    'north-west.png',
-    'west.png',
-    'south-west.png',
-  ].map((f) => path.join(rotDir, f)).filter((f) => fs.existsSync(f));
-
-  if (sequence.length === 8) {
-    const outputFile = path.join(OUTPUT_DIR, 'idle_turntable.gif');
-    const inputFiles = sequence.map((f) => `"${f}"`).join(' ');
-    const cmd = `convert -delay 25 -dispose Background -loop 0 ${inputFiles} "${outputFile}"`;
-    execSync(cmd);
-    const stat = fs.statSync(outputFile);
-    console.log(`  ✓ Generated idle_turntable.gif (${stat.size} bytes)`);
-  }
-}
-
-function generateShowcaseGif() {
-  console.log('[GIF Generator] Generating master hero showcase GIF (idle + walk + cast)...');
-  // Combine south idle (x2) -> south walk -> south cast
-  const walkSouthFrames = path.join(SOURCE_BASE, 'animations/Walking/south');
-  const castSouthFrames = path.join(SOURCE_BASE, 'animations/casting_a_fireball/south');
-  const idleSouth = path.join(SOURCE_BASE, 'rotations/south.png');
-
-  if (fs.existsSync(walkSouthFrames) && fs.existsSync(castSouthFrames) && fs.existsSync(idleSouth)) {
-    const outputFile = path.join(OUTPUT_DIR, 'bloodmage_showcase.gif');
-    const cmd = `convert -delay 12 -dispose Background -loop 0 "${idleSouth}" "${idleSouth}" "${walkSouthFrames}/frame_*.png" "${castSouthFrames}/frame_*.png" "${outputFile}"`;
-    execSync(cmd);
-    const stat = fs.statSync(outputFile);
-    console.log(`  ✓ Generated bloodmage_showcase.gif (${stat.size} bytes)`);
-  }
+  if (opaque === 0) throw new Error(`Célula vazia no spritesheet: coluna ${col}, linha ${row}.`);
+  return pixels;
 }
 
 function main() {
-  ensureDir(OUTPUT_DIR);
-  generateWalkingGifs();
-  generateCastGifs();
-  generateIdleTurntable();
-  generateShowcaseGif();
-  console.log('[GIF Generator] All GIF assets generated successfully!');
+  const sheet = PNG.sync.read(fs.readFileSync(SHEET_PATH));
+  if (sheet.width < 8 * CELL || sheet.height < (CAST_ROW + 1) * CELL) {
+    throw new Error(`Spritesheet ${sheet.width}x${sheet.height} não tem a grade esperada de células ${CELL}x${CELL}.`);
+  }
+
+  const palette = new Map();
+  const frames = FRAMES.map(([col, row]) => indexCell({ sheet, col, row, palette }));
+  if (palette.size > 255) {
+    throw new Error(`Os quadros usam ${palette.size} cores; o GIF comporta 255 além da transparente.`);
+  }
+
+  let size = 2;
+  while (size < palette.size + 1) size *= 2;
+  const colors = new Array(size).fill(0);
+  for (const [color, index] of palette) colors[index] = color;
+
+  const buffer = Buffer.alloc(1024 + frames.length * CELL * CELL * 2);
+  const writer = new GifWriter(buffer, CELL, CELL, { palette: colors, loop: 0 });
+  for (const pixels of frames) {
+    // disposal 2: limpa o quadro anterior, senão a transparência acumula rastro
+    writer.addFrame(0, 0, CELL, CELL, pixels, { delay: DELAY_CS, transparent: TRANSPARENT, disposal: 2 });
+  }
+  const gif = buffer.subarray(0, writer.end());
+
+  fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
+  fs.writeFileSync(OUT_PATH, gif);
+  console.log(`${OUT_PATH}: ${CELL}x${CELL}, ${frames.length} quadros, ${palette.size} cores, ${gif.length} bytes`);
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}

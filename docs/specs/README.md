@@ -48,6 +48,5 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-ui-pausa-real.md](backlog/bug-ui-pausa-real.md) | Pausa e janelas não pausam o jogo |
 | [backlog/feature-controles-esquiva-no-toque.md](backlog/feature-controles-esquiva-no-toque.md) | Botão de esquiva no toque |
 | [backlog/bug-controles-gamepad-e-pausa.md](backlog/bug-controles-gamepad-e-pausa.md) | Gamepad não move e não há pausa por tecla |
-| [backlog/bug-assets-fontes-corrompidas.md](backlog/bug-assets-fontes-corrompidas.md) | Quatro fontes corrompidas |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
