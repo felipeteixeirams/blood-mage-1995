@@ -42,5 +42,9 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [backlog/bug-ui-settingsscene-restaurar-e-opcoes.md](backlog/bug-ui-settingsscene-restaurar-e-opcoes.md) | Reset de opções pela SettingsScene e lacunas de opções |
 | [backlog/bug-ui-pausa-real.md](backlog/bug-ui-pausa-real.md) | Pausa e janelas não pausam o jogo |
+| [backlog/bug-campanha-bau-da-adaga-reaparece.md](backlog/bug-campanha-bau-da-adaga-reaparece.md) | Baú da adaga reaparece |
+| [backlog/bug-progressao-reliquia-duplicada.md](backlog/bug-progressao-reliquia-duplicada.md) | Relíquia duplicada |
+| [backlog/bug-grafico-paleta-do-manto-perdida.md](backlog/bug-grafico-paleta-do-manto-perdida.md) | Cor do manto se perde |
+| [backlog/bug-progressao-partida-nova-herda-estado.md](backlog/bug-progressao-partida-nova-herda-estado.md) | Partida nova herda o estado da anterior |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
