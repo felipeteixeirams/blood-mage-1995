@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/game/objects/Enemy.ts`, `src/game/objects/Player.ts`, `src/game/objects/Projectile.ts`, `src/game/scenes/GameScene.ts`
 
@@ -76,7 +76,7 @@ Hit flash: tint branco 33 ms, vermelho 90 ms, depois tint base (`frenzy` volta a
 **Toque passivo:** `GameScene` registra `physics.add.overlap(player, enemiesGroup)` => `handleEnemyTouchPlayer` => `playerHitByEnemy(enemy.damage * 0.4, statusEffectOnHit)`. Existe dano por contato no código, embora a regra do projeto o proíba.
 
 ## Knockouts e morte
-`stats.knockoutCount`: HP 0 => inconsciente no 1o e 2o; no 3o, `isDefinitivelyDead`. Inconsciente: velocidade 0, regen 2% do HP máx efetivo por s (bloqueada por infecção), acorda com `hp >= 5%` do máx. `playerHitByEnemy` chama `triggerGameOver` quando `takeDamage` retorna true. Inimigos em combate viram `patrol_away_from_player` enquanto o jogador está inconsciente/morto.
+`stats.knockoutCount`: HP 0 => inconsciente no 1o e 2o; no 3o, `isDefinitivelyDead`. Inconsciente: velocidade 0, regen 2% do HP máx efetivo por s (1% se infectado), acorda com `hp >= 5%` do máx. Golpe, dano de status e custo de feitiço que zeram o HP passam por `Player.enterKnockoutOrDeath`. `playerHitByEnemy` chama `triggerGameOver` quando `takeDamage` retorna true. Inimigos em combate viram `patrol_away_from_player` enquanto o jogador está inconsciente/morto.
 
 ## Telegrafia (`EnemyTelegraphSystem`)
 Desenha no chão (depth 740) só inimigos em tela (+120 px); desligada se `settings.postProcessingEnabled === false`. `Enemy.getTelegraphInfo(time)` só retorna dados em windup/strike; `progress` = fração do windup.

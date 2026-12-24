@@ -17,9 +17,9 @@ Arquivos cuja alteração incorreta tem maior chance de causar regressão. Cada 
 | `ACCELERATION = 1400` e `DECELERATION = 1000` são constantes privadas | linhas 61-62 |
 | Velocidade base não é constante: `baseMoveSpeed = 160` somado a bônus de talentos (`statKey === 'moveSpeed'`), lida em `getEffectiveMoveSpeed()` | linhas 97-108, 275 |
 | Movimento por aceleração: `moveToward(atual, alvo, maxDelta)` (método privado) aplicado a `currentVx/currentVy` no bloco "Movement Physics" | linhas 410-422, 1274 |
-| `takeDamage(amount): boolean` retorna `false` se invulnerável, inconsciente ou morto; aplica Bone Shield (x0.7) e infecção (x1.2); com HP em 0: na 1ª e 2ª vez (`knockoutCount < 2`) entra em `isUnconscious` e retorna `false`; na 3ª marca `isDefinitivelyDead` e retorna `true` | linhas 1179-1230 |
-| Ao sobreviver ao golpe: `isInvulnerable = true` com `invulnerableTimer = 800` (ms) | linha 1239 |
-| Segundo caminho de nocaute/morte, para dano de status: `applyStatusDamage()` com a mesma lógica de `knockoutCount` | linhas 1151-1177 |
+| `takeDamage(amount): boolean` retorna `false` se invulnerável, inconsciente ou morto; aplica Bone Shield (x0.7) e infecção (x1.2); com HP em 0 chama `enterKnockoutOrDeath()`: na 1ª e 2ª vez (`knockoutCount < 2`) entra em `isUnconscious` e retorna `false`; na 3ª marca `isDefinitivelyDead` e retorna `true` | linhas 1200-1241 |
+| Ao sobreviver ao golpe: `isInvulnerable = true` com `invulnerableTimer = 800` (ms) | linhas 1236-1237 |
+| Destino único de HP 0: `enterKnockoutOrDeath()`, usado por `takeDamage`, `applyStatusDamage` (dano de status) e `spendBlood` (custo de feitiço) | linhas 1149-1198 |
 
 Consumidores do contrato de `takeDamage` e dos flags `isUnconscious`/`isDefinitivelyDead`: `Enemy.ts`, `GameScene.ts`, `gameStore.ts`.
 
