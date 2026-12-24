@@ -10,7 +10,7 @@ Inventário das telas e modais fora do HUD de jogo: `src/components/*.tsx` e `sr
 
 ## Como os modais são montados
 
-- Flags de abertura vivem no `gameStore` (`isSettingsOpen`, `isHighScoresOpen`, `isAchievementsOpen`, `isInventoryOpen`, `isTalentsOpen`, `isPrestigeOpen`, `isObservabilityOpen`, `isSoundTestOpen`, `isBestiaryOpen`); `levelUpData` e `gameOverStats` fazem o papel de flag para LevelUp e GameOver. `App.tsx` importa todos com `lazy` + `Suspense` e os renderiza dentro de `AnimatePresence`.
+- Flags de abertura vivem no `gameStore` (`isSettingsOpen`, `isHighScoresOpen`, `isAchievementsOpen`, `isInventoryOpen`, `isTalentsOpen`, `isPrestigeOpen`, `isObservabilityOpen`, `isSoundTestOpen`, `isBestiaryOpen`); `levelUpData` e `gameOverStats` fazem o papel de flag para LevelUp e GameOver. `App.tsx` importa todos com `lazy` + `Suspense` e os renderiza dentro de `AnimatePresence`. Pausa e janelas da partida congelam a simulação (`PauseSystem`); o nível usa a fila `levelUpQueue`.
 - Com qualquer um aberto, `soundEngine.setBGMMuffled(true)` abafa a trilha.
 - `ModalBase` (`ui/ModalBase.tsx`): moldura gótica (`role="dialog"`, `aria-modal`), props `title`, `subtitle?`, `onClose`, `children`; fecha com Esc ou botão X; chama `useGamepadUINavigation` (B fecha); bloqueia `pointerdown` (`stopPropagation` + `stopImmediatePropagation`) para não vazar ao jogo. Só 4 consumidores: `AchievementsModal`, `CodexModal`, `PrestigeModal` e o aviso "Recomeçar Campanha" de `App.tsx`. Os demais modais têm moldura própria.
 - Modais cujo conteúdo é uma cena Phaser própria (instância extra de `Phaser.Game`): `MainMenu` (`TitleScene`), `SettingsModal` (`SettingsScene`), `HighScoresModal` (`RecordsScene`); eles recebem dados/callbacks por `game.registry`.

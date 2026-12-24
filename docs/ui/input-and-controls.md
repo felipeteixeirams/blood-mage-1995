@@ -33,7 +33,7 @@ Como a entrada do jogador chega ao jogo: teclado, gamepad, toque (joystick) e ha
 
 ## Gamepad em jogo
 
-Movimento: `PlayerInputSystem`. `handleGamepadInput`: direito mira (só aplica se não zero). A dash; X `nova`; Y `syphon`; B `bone_shield`; LB `crimson_scythe`; RB `blood_ritual_circle`; RT `hemomancy_beam`. Start alterna a pausa (não pausa com janela aberta). Não há curativo, inventário nem talentos no gamepad em jogo. Ignorado com `scene.isPaused`. `App.tsx` mantém `gamepadConnected` na store (evento `gamepadconnected`; na desconexão, `some(g => g !== null)`); com gamepad conectado o HUD esconde os controles de toque.
+Movimento: `PlayerInputSystem`. `handleGamepadInput`: direito mira (só aplica se não zero). A dash; X `nova`; Y `syphon`; B `bone_shield`; LB `crimson_scythe`; RB `blood_ritual_circle`; RT `hemomancy_beam`. Start alterna a pausa (não pausa com janela aberta). Ao fechar uma janela, um botão ainda segurado só vale depois de solto. Não há curativo, inventário nem talentos no gamepad em jogo. Ignorado com `scene.isPaused`. `App.tsx` mantém `gamepadConnected` na store (evento `gamepadconnected`; na desconexão, `some(g => g !== null)`); com gamepad conectado o HUD esconde os controles de toque.
 
 ## Menus e título
 

@@ -31,7 +31,7 @@ Aplicados por `useEffect` em `src/game/PhaserGame.tsx`, que chama métodos de `G
 | `touchMoveInput`, `touchAimInput` | valor contínuo | `setTouchInputs()` |
 | `dragAim` (`phase`: `start`/`move`/`end`) | valor contínuo | `handleDragAimStart/Move/End()` |
 | `cosmeticTintVersion` | contador; só a mudança importa | `applyCosmeticTint()` |
-| `gameState` | valor | `GameScene.isPaused = (gameState === 'paused')` |
+| `gameState` | valor | `GameScene.isPaused = (gameState !== 'playing')`; `PauseSystem` congela a partida enquanto `isSimulationBlocked` |
 
 ### Phaser para React
 

@@ -2,21 +2,21 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/data/upgrades.json`, `src/components/LevelUpModal.tsx`, `src/data/contracts.json`, `src/data/runModifiers.json`
 
 Leitura estática do código (sem rodar o jogo). Traz valores, limites e o que o código lê ou deixa de ler. Status de sobrevivência: ver `status-and-feedback`. Itens e relíquias estão em loot-and-items.
 
 ## XP e níveis
-- `Player.addXp(amount)`: soma em `currentXp`, soma `floor(amount/2)` em `souls`; se `currentXp >= nextLevelXp`, sobe 1 nível, subtrai `nextLevelXp`, faz `nextLevelXp = floor(nextLevelXp * 1.4)` e soma 1 em `pendingStatPoints`. Retorna `true` se subiu. Sobe no máximo 1 nível por chamada (XP excedente fica acumulado).
+- `Player.addXp(amount)`: soma em `currentXp` e `floor(amount/2)` em `souls`; sobe todos os níveis que a XP pagar (`nextLevelXp = floor(nextLevelXp * 1.4)`, `pendingStatPoints` +1 por nível) e enfileira uma escolha por nível (`queueLevelUp`).
 - Início: nível 1, `nextLevelXp` 50 (`Player` e `defaultPlayerStats`). Após prestígio: nível 1, `nextLevelXp` 100.
 - Fontes de XP: `enemy.config.xpDrop` ao morrer (x1.5 com `fury_pit`); baú de tesouro (30); recompensa de contrato (`xpBonus`); quest e diálogo de campanha (`give_xp`).
-- Só a morte de inimigo e o contrato chamam `triggerLevelUp` quando `addXp` retorna `true`. Baú e `give_xp` ignoram o retorno: o nível sobe sem abrir o modal de upgrade.
+- A escolha de nível abre para XP de qualquer origem (inimigo, contrato, baú, saque, missão).
 - `pendingStatPoints` só é incrementado e zerado (prestígio); nenhum código o consome (dúvida: pontos sem uso).
 
 ## Upgrades de level-up (`src/data/upgrades.json`, 21 registros)
-- `CombatEffectsSystem.triggerLevelUp` sorteia 3 opções distintas do pool e chama `callbacks.onLevelUp`, que abre `LevelUpModal` via `levelUpData` (estado da store). O jogo não pausa. A escolha chama `GameScene.applyUpgradeChoice`.
+- `CombatEffectsSystem.triggerLevelUp` sorteia 3 opções distintas do pool e chama `callbacks.onLevelUp`, que abre `LevelUpModal` via `levelUpData` (estado da store). O jogo pausa enquanto houver janela da partida aberta. A escolha chama `GameScene.applyUpgradeChoice`.
 - Pool normal: os 21 registros. Nos níveis 5 e 10 o pool é filtrado para `isSpellEvolution`, `rarity: legendary` ou `category: spell` (7 registros).
 - Os upgrades não são removidos do pool: a mesma opção pode ser escolhida de novo, e as evoluções `evo_*` aparecem sem exigir a magia correspondente.
 
