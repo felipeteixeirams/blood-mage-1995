@@ -757,6 +757,8 @@ export interface PersistedCampaignState {
   quests: Record<string, QuestLogEntry>;
   discoveredZones: ZoneType[];
   unlockedSpellIds: string[];
+  /** Baú da adaga já aberto nesta campanha. Ausente em saves antigos: vale `false`. */
+  starterChestOpened?: boolean;
 }
 
 export const defaultCampaignState: PersistedCampaignState = {
@@ -767,6 +769,7 @@ export const defaultCampaignState: PersistedCampaignState = {
   quests: {},
   discoveredZones: ['safe_house'],
   unlockedSpellIds: [],
+  starterChestOpened: false,
 };
 
 // `ZoneType` (types/campaign.ts) agora é alias de `BiomeType` (types/game.ts) —
@@ -789,6 +792,7 @@ const CampaignStateSchema = z.object({
   quests: z.record(z.string().max(100), QuestLogEntrySchema).catch({}),
   discoveredZones: z.array(ZoneTypeSchema).max(20).catch(['safe_house']),
   unlockedSpellIds: z.array(z.string().max(100)).max(50).catch([]),
+  starterChestOpened: z.boolean().optional().catch(false),
 }).strict();
 
 export function loadCampaignState(): PersistedCampaignState {

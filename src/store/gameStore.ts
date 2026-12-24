@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { PlayerStats, UpgradeOption, GameSettings, HighScoreRecord, LootItem, RelicItem, RelicEffect, EquipmentSlots, BiomeType, DroppedCorpse, CodexState, AchievementState, RunStats, UnlockedAchievementNotification, OnboardingState, PrestigeData, BloodSealType, GameDifficulty } from '../types/game';
 import { GameMode, ZoneType, CampaignState, DialogueTree, QuestLogEntry, QuestDefinition, QuestObjective, CampaignEffect } from '../types/campaign';
-import { loadSettings, saveSettings, loadHighScores, saveHighScore, loadBloodCrystals, saveBloodCrystals, loadTalentLevels, saveTalentLevels, loadOnboarding, saveOnboarding, loadUnlockedRelics, saveUnlockedRelics, loadEquippedRelicIds, saveEquippedRelicIds, loadCodexState, saveCodexState, loadAchievements, saveAchievements, loadRunStats, saveRunStats, loadCampaignState, saveCampaignState, loadPrestigeData, savePrestigeData, defaultPrestigeData } from '../utils/localStorage';
+import { loadSettings, saveSettings, loadHighScores, saveHighScore, loadBloodCrystals, saveBloodCrystals, loadTalentLevels, saveTalentLevels, loadOnboarding, saveOnboarding, loadUnlockedRelics, saveUnlockedRelics, loadEquippedRelicIds, saveEquippedRelicIds, loadCodexState, saveCodexState, loadAchievements, saveAchievements, loadRunStats, saveRunStats, loadCampaignState, saveCampaignState, loadPrestigeData, savePrestigeData, defaultPrestigeData, type PersistedCampaignState } from '../utils/localStorage';
 import { soundEngine } from '../utils/soundEngine';
 import { CodexSystem } from '../game/systems/CodexSystem';
 import relicsData from '../data/relics.json';
@@ -20,6 +20,7 @@ interface LevelUpOffer {
   choices: UpgradeOption[];
 }
 
+type StoredCampaignState = CampaignState & Required<Pick<PersistedCampaignState, 'starterChestOpened'>>;
 type CorpseLoot = Pick<DroppedCorpse, 'equipment' | 'curatives'>;
 
 const MAX_EQUIPPED_RELICS = 3;
@@ -32,13 +33,14 @@ interface GameStore {
   // Campaign State
   gameMode: GameMode;
   setGameMode: (mode: GameMode) => void;
-  campaignState: CampaignState;
+  campaignState: StoredCampaignState;
   startDialogue: (treeId: string) => void;
   selectDialogueChoice: (choiceId: string) => void;
   closeDialogue: () => void;
   advanceQuestObjective: (questId: string, objectiveId: string, amount?: number) => void;
   advanceQuestObjectiveByTarget: (type: QuestObjective['type'], targetId: string, amount?: number) => void;
   setCampaignZone: (zone: ZoneType) => void;
+  markStarterChestOpened: () => void;
   unlockCampaignSpell: (spellId: string) => void;
   isCampaignSpellUnlocked: (spellId: string) => boolean;
   // (27/08, fecha o
@@ -326,7 +328,7 @@ const CAMPAIGN_SPELL_UNLOCK_LEVEL: Record<string, number> = {
 // Snapshot salvo depois de qualquer mutação em `gameMode`/`campaignState` que
 // represente progresso real (não estado de sessão como o diálogo aberto na
 // tela) — ver observação em `src/utils/localStorage.ts`.
-function persistCampaignSnapshot(gameMode: GameMode, campaignState: CampaignState): void {
+function persistCampaignSnapshot(gameMode: GameMode, campaignState: StoredCampaignState): void {
   saveCampaignState({
     gameMode,
     currentZone: campaignState.currentZone,
@@ -335,6 +337,7 @@ function persistCampaignSnapshot(gameMode: GameMode, campaignState: CampaignStat
     quests: campaignState.quests,
     discoveredZones: campaignState.discoveredZones,
     unlockedSpellIds: campaignState.unlockedSpellIds,
+    starterChestOpened: campaignState.starterChestOpened,
   });
 }
 
@@ -382,6 +385,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     activeDialogueNodeId: null,
     discoveredZones: loadedCampaignState.discoveredZones,
     unlockedSpellIds: loadedCampaignState.unlockedSpellIds,
+    starterChestOpened: loadedCampaignState.starterChestOpened ?? false,
   },
   pendingCampaignEffects: [],
   queueCampaignEffect: (effect) => {
@@ -557,6 +561,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }));
     persistCampaignSnapshot(get().gameMode, get().campaignState);
   },
+  markStarterChestOpened: () => {
+    set((state) => ({ campaignState: { ...state.campaignState, starterChestOpened: true } }));
+    persistCampaignSnapshot(get().gameMode, get().campaignState);
+  },
   // Zero-to-Hero.
   unlockCampaignSpell: (spellId) => {
     const alreadyUnlocked = get().campaignState.unlockedSpellIds.includes(spellId);
@@ -613,6 +621,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         activeDialogueNodeId: null,
         discoveredZones: ['safe_house'],
         unlockedSpellIds: [],
+        starterChestOpened: false,
       },
     });
     persistCampaignSnapshot(get().gameMode, get().campaignState);

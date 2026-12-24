@@ -528,6 +528,16 @@ export class DungeonFlowController {
     });
   }
 
+  /** Uma vez por campanha; volta só se o jogador ficaria sem nenhum ataque. */
+  private shouldCreateStarterChest(): boolean {
+    const { campaignState, equipment, playerStats, isCampaignSpellUnlocked } = useGameStore.getState();
+    if (!campaignState.starterChestOpened) return true;
+
+    const { droppedCorpse } = playerStats;
+    const hasWeaponInCorpse = droppedCorpse.hasDroppedCorpse && droppedCorpse.equipment.weapon !== null;
+    return equipment.weapon === null && !hasWeaponInCorpse && !isCampaignSpellUnlocked('blood_bolt');
+  }
+
   /** NPCs, inimigos, saqueáveis e marcos do andar recém-gerado. */
   private populateFloor(rooms: RoomData[], biome: BiomeType, floorDepth: number): void {
     const scene = this.scene;
@@ -559,14 +569,16 @@ export class DungeonFlowController {
       // baú inicial
       // de suprimentos — abrir dá a Adaga de Aço garantida e avança o objetivo
       // obj_loot_chest de quest_ch1_first_steps (ver CollisionHandlers.ts).
-      const suppliesChest = scene.chestsGroup.create(
-        spawnRoom.centerX - 70,
-        spawnRoom.y + 80,
-        scene.dungeonGenerator.getChestTextureKey('south')
-      );
-      suppliesChest.setData('questChest', 'starter_dagger');
-      suppliesChest.setDepth(spawnRoom.y + 80);
-      if (scene.lightingSystem) scene.lightingSystem.applyLightPipeline(suppliesChest);
+      if (this.shouldCreateStarterChest()) {
+        const suppliesChest = scene.chestsGroup.create(
+          spawnRoom.centerX - 70,
+          spawnRoom.y + 80,
+          scene.dungeonGenerator.getChestTextureKey('south')
+        );
+        suppliesChest.setData('questChest', 'starter_dagger');
+        suppliesChest.setDepth(spawnRoom.y + 80);
+        if (scene.lightingSystem) scene.lightingSystem.applyLightPipeline(suppliesChest);
+      }
 
       // Maelen NPC — posicionado à direita, voltado para o centro
       const maelen = scene.npcsGroup.create(spawnRoom.centerX + 80, spawnRoom.centerY - 20, 'spr_npc_maelen');

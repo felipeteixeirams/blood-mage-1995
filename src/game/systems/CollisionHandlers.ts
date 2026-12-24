@@ -99,6 +99,7 @@ export class CollisionHandlers {
     // obj_loot_chest de quest_ch1_first_steps.
     const questChestTarget = chest.getData('questChest') as string | undefined;
     if (questChestTarget === 'starter_dagger') {
+      useGameStore.getState().markStarterChestOpened();
       const starterDagger = {
         id: 'starter_dagger',
         name: 'Adaga de Aço',
