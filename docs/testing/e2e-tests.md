@@ -2,13 +2,13 @@
 
 **Mestre:** [testing](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `.husky/pre-commit`, `src/`, `./tests/e2e`, `src/App.tsx`
 
 Nota de verificação: por leitura estática e por listagem; execução dos testes não validada.
 
-Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Conferido por leitura de `playwright.config.ts`, dos 5 arquivos `*.spec.ts`, de `package.json`, de `src/` e da [ADR 0009](../decisions/0009-testes-pre-commit-e-e2e.md).
+Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Conferido por leitura de `playwright.config.ts`, dos 6 arquivos `*.spec.ts`, de `package.json`, de `src/` e da [ADR 0009](../decisions/0009-testes-pre-commit-e-e2e.md).
 
 ## Como rodar
 
@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | não validado (nenhum teste executado) |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista 20 testes em 5 arquivos, projeto `chromium` | validado em 2026-10-11, após `pnpm install --frozen-lockfile` |
+| `npx playwright test --list` | lista 24 testes em 6 arquivos, projeto `chromium` | validado em 2026-10-11, após `pnpm install --frozen-lockfile` |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -33,6 +33,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 
 | Arquivo | Testes | O que cobre |
 |---|---|---|
+| `smoke.spec.ts` | 4 | Fumaça de uma partida: Arcade abre e o jogador se move, troca de andar (`test.fail` enquanto durar o defeito de `bug-mundo-troca-de-andar`), morte e volta ao menu, inventário; qualquer `pageerror` reprova. Executado em 2026-12-24 com o Chromium pré-instalado |
 | `main-menu.spec.ts` | 3 | Sequência de splash ("DOS.V 6.66"), menu principal visível com um `canvas`, botão "Alternar Áudio" |
 | `gameplay.spec.ts` | 1 | Congela o relógio, clica em JOGAR no canvas da `TitleScene` e espera `#phaser-container canvas` |
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |

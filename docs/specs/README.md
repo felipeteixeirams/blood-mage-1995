@@ -41,7 +41,6 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [backlog/bug-ui-settingsscene-restaurar-e-opcoes.md](backlog/bug-ui-settingsscene-restaurar-e-opcoes.md) | Reset de opções pela SettingsScene e lacunas de opções |
-| [backlog/bug-docs-smoke-de-partida.md](backlog/bug-docs-smoke-de-partida.md) | Testes de fumaça de uma partida |
 | [backlog/bug-combate-ataque-basico.md](backlog/bug-combate-ataque-basico.md) | Ataque básico não dispara e drena vida |
 | [backlog/bug-mundo-troca-de-andar.md](backlog/bug-mundo-troca-de-andar.md) | Congelamento e acúmulo na troca de andar |
 | [backlog/bug-progressao-renascer.md](backlog/bug-progressao-renascer.md) | Renascer não faz nada |
