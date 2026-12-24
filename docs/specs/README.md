@@ -41,6 +41,5 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [backlog/bug-ui-settingsscene-restaurar-e-opcoes.md](backlog/bug-ui-settingsscene-restaurar-e-opcoes.md) | Reset de opções pela SettingsScene e lacunas de opções |
-| [backlog/bug-progressao-partida-nova-herda-estado.md](backlog/bug-progressao-partida-nova-herda-estado.md) | Partida nova herda o estado da anterior |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).

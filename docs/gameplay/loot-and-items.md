@@ -84,3 +84,5 @@ Objeto indexado por id, 1 registro: `starter_dagger` (Adaga de Aço, weapon, com
 - `src/components/InventoryModal.tsx`, `src/components/hud/LootLog.tsx`; tipos em `src/types/game.ts` (`LootItem`, `RelicItem`, `RelicEffect`, `EquipmentSlots`).
 
 Relacionados: [progression-and-prestige](progression-and-prestige.md), [talents](talents.md); [state-management](../architecture/state-management.md), [modals-and-screens](../ui/modals-and-screens.md) (inventário).
+
+Partida nova (`startRun`): zera arma, armadura, curativos e corpo, e relê do armazenamento as relíquias equipadas do catálogo; relíquias achadas no chão não voltam. "Continuar" não zera nada.

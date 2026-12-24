@@ -61,3 +61,5 @@ Aplicados por `useEffect` em `src/game/PhaserGame.tsx`, que chama métodos de `G
 
 - Dois comentários em `src/` (em `gameStore.ts` e `PhaserGame.tsx`) ainda apontam para um documento de migração que não existe mais; são comentários de código, não foram alterados.
 - Não foi conferida cada ação do store; só as citadas acima.
+
+`startRun()` repõe `playerStats` e o equipamento ao iniciar Arcade, Nova Campanha e "Nova partida"; "Continuar" não a chama.
