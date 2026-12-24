@@ -1,0 +1,20 @@
+{
+  "esquemaVersao": 1,
+  "projeto": "bloodmage",
+  "verificacao": [
+    { "papel": "teste", "dir": ".", "comando": "pnpm run test", "timeoutSeg": 900, "env": {} },
+    { "papel": "lint", "dir": ".", "comando": "pnpm run lint", "timeoutSeg": 900, "env": {} },
+    { "papel": "tipos", "dir": ".", "comando": "pnpm run typecheck", "timeoutSeg": 900, "env": {} },
+    { "papel": "tipos", "dir": "scripts", "comando": "npm run typecheck", "timeoutSeg": 900, "env": {} }
+  ],
+  "falhasConhecidas": ".esteira/falhas-conhecidas.json",
+  "gates": [],
+  "pisoDeModelos": {},
+  "fila": { "fonte": "local" },
+  "integracao": { "ramoPrincipal": "main", "politica": "merge", "prefixoWorktree": ".claude/worktrees/" },
+  "docs": { "specs": "docs/specs", "decisoes": "docs/decisions", "instrucoes": ["CLAUDE.md", "AGENTS.md"] },
+  "alertaDias": 3,
+  "maxImplementadores": 2,
+  "pausado": false,
+  "integridade": { "configGit": false }
+}
