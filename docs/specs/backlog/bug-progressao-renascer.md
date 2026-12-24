@@ -27,6 +27,7 @@ Os do achado citado (commit `615960f`, 2026-12-24). Reconfirmar com teste que fa
 - Com corpo pendente, a saída da Safe House leva à zona gravada no corpo, em vez da primeira zona. Na zona, o corpo aparece no ponto da morte; se o ponto não for transitável no mapa gerado, no ponto transitável mais próximo.
 - Morte com corpo pendente: os conteúdos se juntam num único corpo, no local da nova morte. Curativos somam; relíquias completam até 3, as mais recentes primeiro; arma e armadura, a mais recente.
 - Recuperação: mesma regra de junção entre o corpo e o que o jogador tem; o item em uso é o mais recente. Não apaga item de espaço que o corpo não preenche.
+- A regra atual de perda continua só para a zona do corpo: sair dela sem recolher descarta o corpo. Sair de qualquer outra zona, inclusive a Safe House, não o descarta.
 - Arcade: o botão vira "Nova partida".
 - Menu e início zeram `gameOverStats`, `respawnRequested` e o corpo pendente.
 
