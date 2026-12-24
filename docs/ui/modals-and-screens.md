@@ -2,7 +2,7 @@
 
 **Mestre:** [ui](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/components/ui/`, `src/App.tsx`, `src/components/ui/ModalBase.tsx`, `src/data/talents.json`
 
@@ -25,7 +25,7 @@ Inventário das telas e modais fora do HUD de jogo: `src/components/*.tsx` e `sr
 | `SettingsModal` | hospeda `SettingsScene`: sliders (sfxVolume, bgmVolume, virtualControlsOpacity, touchSensitivity), toggles (CRT, fearDistortion, tinnitus, leftHandedMode, floatingStick), idioma, escala do stick, intensidade de conteúdo, botões APLICAR / RESTAURAR / SAIR | props `settings`, `onUpdateSettings` (-> `updateSettings`) | `App.tsx` (`isSettingsOpen`; também pelo botão CONFIG da pausa) |
 | `HighScoresModal` | hospeda `RecordsScene` com a lista `highScores` (`HighScoreRecord`: score, kills, wave, timeSurvived, levelReached) | prop `scores` | `App.tsx` |
 | `LevelUpModal` | escolha de 1 entre `options` (`UpgradeOption`, selo de raridade); gamepad em grade de 3 colunas, sem fechar | `levelUpData` (via `App`); `onSelectOption` -> `GameScene.applyUpgradeChoice` | `App.tsx` |
-| `GameOverModal` | resumo (nível, andar, abates, pontuação, curativos); botões "RENASCER NA VILA (PERDA DE XP)" (`setRespawnRequested(true)`) e menu principal (`onGoHome`) | `setRespawnRequested`; props `stats`, `onRestart`, `onGoHome` | `App.tsx` (`gameOverStats`). `onRestart` é recebido, mas os botões visíveis não o chamam |
+| `GameOverModal` | resumo (nível, andar, abates, pontuação, curativos); painel limitado à altura da tela (94dvh; 100dvh a partir de 720px) com rolagem; abaixo de 480px de altura fica compacto, estatísticas em 4 colunas e botões lado a lado; botões "RENASCER NA VILA (PERDA DE XP)" (`setRespawnRequested(true)`) e menu principal (`onGoHome`) | `setRespawnRequested`; props `stats`, `onRestart`, `onGoHome` | `App.tsx` (`gameOverStats`). `onRestart` é recebido, mas os botões visíveis não o chamam |
 | `InventoryModal` | arma, armadura e 3 slots de relíquia (equipar/desequipar), atributos efetivos (HP, dano, recarga, vampirismo com bônus de relíquia), histórico de loot, catálogo de relíquias (`relics.json`) com filtro todas/desbloqueadas/equipadas | `equipment`, `playerStats`, `recentLootLog`, `unlockedRelics`, `equipRelicById`, `unequipRelicById`, `getRelicModifiers` | `App.tsx` (atalho I) |
 | `TalentsModal` | árvore de 9 talentos (`talents.json`: categoria offense/defense/utility, `maxLevel`, `costPerLevel`, `exclusive_with`); compra com cristais | `bloodCrystals`, `talentLevels`, `upgradeTalent(id, custo)` (recusa sem saldo ou se exclusivo já tem nível) | `App.tsx` (atalho T; menu) |
 | `PrestigeModal` | Selos de Sangue (5 tipos), dificuldade (NORMAL, PESADELO exige prestígio 1, INFERNO exige 3) e botão de sacrifício com confirmação; testado em `PrestigeModal.test.tsx` | `prestige`, `playerStats`, `canPrestige`, `performPrestige`, `allocateBloodSeal`, `setDifficulty`, `getPrestigeModifiers` | `App.tsx` (atalho P) |
