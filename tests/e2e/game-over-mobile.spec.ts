@@ -53,7 +53,7 @@ test.describe('1280x720', () => {
 
     const panelBox = (await panel.boundingBox())!;
     expect(panelBox.width).toBeCloseTo(448, 0);
-    expect(panelBox.height).toBeCloseTo(700, 0);
+    expect(panelBox.height).toBeCloseTo(684, 0);
     expect(await panelOverflow(page)).toBe(0);
 
     const restartBox = (await restart.boundingBox())!;

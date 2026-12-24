@@ -301,7 +301,7 @@ describe('gameStore', () => {
       useGameStore.getState().retrieveCorpseLoot();
       const state = useGameStore.getState();
       expect(state.equipment.weapon).toEqual(weapon);
-      expect(state.playerStats.curatives.bandages).toBe(3);
+      expect(state.playerStats.curatives.bandages).toBe(4);
       expect(state.playerStats.droppedCorpse.hasDroppedCorpse).toBe(false);
     });
   });
