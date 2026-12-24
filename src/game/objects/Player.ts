@@ -46,6 +46,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   // quando um deles muda, em vez de a cada quadro.
   private tintedEquipment?: EquipmentSlots;
   private tintedPaletteId?: string;
+  private lastTemporaryRelic?: LootItem;
 
   // Status condition DoT timers
   private bleedTimer: number = 0;
@@ -370,6 +371,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       });
       return;
     }
+
+    this.clampHpOnTemporaryRelicChange();
 
     // Fase 3: Survival Status Conditions tick
     this.updateStatusConditions(delta);
@@ -1256,7 +1259,8 @@ this.stats.hp = Math.max(0, this.stats.hp - amount);
 
   public heal(amount: number) {
     const oldHp = this.stats.hp;
-    this.stats.hp = Math.min(this.stats.maxHp, this.stats.hp + amount);
+    // Máximo efetivo: com o base, curar reduziria o HP que vem de relíquia.
+    this.stats.hp = Math.max(oldHp, Math.min(this.getEffectiveMaxHp(), oldHp + amount));
     const actualHealed = this.stats.hp - oldHp;
     if (actualHealed > 0) {
       useGameStore.getState().incrementRunStat('hp_healed_magic', Math.round(actualHealed));
@@ -1295,20 +1299,35 @@ this.stats.hp = Math.max(0, this.stats.hp - amount);
     return current + Math.sign(diff) * maxDelta;
   }
 
+  /** Trocar, remover ou perder a relíquia de loot limita o HP atual ao novo máximo. */
+  private clampHpOnTemporaryRelicChange(): void {
+    const store = useGameStore.getState();
+    if (store.equipment.temporaryRelic === this.lastTemporaryRelic) return;
+    this.lastTemporaryRelic = store.equipment.temporaryRelic;
+
+    const maxHp = this.getEffectiveMaxHp();
+    if (this.stats.hp <= maxHp) return;
+    this.stats.hp = maxHp;
+    store.setPlayerStats({ ...this.stats });
+  }
+
   public equipLoot(item: LootItem) {
     this.equippedLoot.push(item);
 
     // Onboarding trigger
     useGameStore.getState().triggerOnboardingEvent('firstEquipDone', 'DICA: Abra seu Inventário (I) para gerenciar e comparar equipamentos!');
     
+    // Relíquia de loot só cura aqui: HP máximo e vampirismo vêm de
+    // `getRelicModifiers`, para sumirem ao trocar ou remover.
+    const isRelic = item.type === 'relic';
     if (item.stats.maxHpBonus) {
-      this.stats.maxHp += item.stats.maxHpBonus;
+      if (!isRelic) this.stats.maxHp += item.stats.maxHpBonus;
       this.stats.hp += item.stats.maxHpBonus; // Heal by bonus amount
     }
     if (item.stats.damageMultiplier) {
       this.stats.damageMultiplier += item.stats.damageMultiplier;
     }
-    if (item.stats.lifestealBonus) {
+    if (item.stats.lifestealBonus && !isRelic) {
       this.stats.vampirism += item.stats.lifestealBonus;
     }
 

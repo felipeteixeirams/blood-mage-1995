@@ -865,9 +865,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (effect.spellCostDiscount) combined.spellCostDiscount! += effect.spellCostDiscount;
     });
 
-    // Só a recarga: `Player.equipLoot` já soma HP máximo e vampirismo do loot em
-    // `player.stats`; repeti-los aqui contaria o bônus duas vezes.
-    combined.cooldownReductionBonus! += equipment.temporaryRelic?.stats.cooldownReductionBonus ?? 0;
+    // Relíquia de loot guarda os bônus em `stats`; `Player.equipLoot` não os soma.
+    const temporaryStats = equipment.temporaryRelic?.stats;
+    combined.maxHpBonus! += temporaryStats?.maxHpBonus ?? 0;
+    combined.lifestealBonus! += temporaryStats?.lifestealBonus ?? 0;
+    combined.cooldownReductionBonus! += temporaryStats?.cooldownReductionBonus ?? 0;
 
     return combined;
   },
