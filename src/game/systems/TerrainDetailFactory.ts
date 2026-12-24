@@ -111,9 +111,8 @@ export class TerrainDetailFactory {
   }
 
   private bakeSingleTexture(key: string, width: number, height: number, drawFn: (g: Phaser.GameObjects.Graphics) => void): void {
-    if (this.scene.textures.exists(key)) {
-      this.scene.textures.remove(key);
-    }
+    // Nunca remover: sprites vivos podem estar usando a textura (o render quebraria)
+    if (this.scene.textures.exists(key)) return;
 
     const g = this.scene.add.graphics();
     drawFn(g);

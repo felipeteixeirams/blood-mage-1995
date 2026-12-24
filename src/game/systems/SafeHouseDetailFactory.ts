@@ -53,9 +53,8 @@ export class SafeHouseDetailFactory {
   public bakeDetailTextures(): void {
     const keys = SafeHouseDetailFactory.KEYS;
     keys.forEach((key) => {
-      if (typeof this.scene.textures?.remove === 'function' && this.scene.textures.exists(key)) {
-        this.scene.textures.remove(key);
-      }
+      // Nunca remover: sprites vivos podem estar usando a textura (o render quebraria)
+      if (this.scene.textures?.exists(key)) return;
 
       const size = 32;
       if (typeof this.scene.add?.graphics === 'function') {

@@ -1,7 +1,7 @@
 /**
  * Fumaça de uma partida (TEC-17).
  *
- * Roteiros no Chromium: Arcade, ataque básico, troca de andar, morte e inventário.
+ * Roteiros no Chromium: Arcade, ataque básico, troca de andar (Arcade e Campanha), morte e inventário.
  * Usa só o que o jogo já expõe: `window.useGameStore` e `window.gameScene`.
  * Todo `pageerror` reprova o teste (fixture automática `pageErrors`).
  *
@@ -20,8 +20,9 @@ type GameWindow = Window & {
 
 /** Cópia de `BASE_W`/`BASE_H` da TitleScene (importá-la traria o Phaser para o Node). */
 const TITLE_SIZE = { width: 960, height: 540 };
-/** Centro do botão "ARCADE", desenhado no canvas pela TitleScene. */
+/** Centro dos botões "ARCADE" e "CAMPANHA", desenhados no canvas pela TitleScene. */
 const ARCADE_BADGE = { x: TITLE_SIZE.width / 2 + 120, y: TITLE_SIZE.height - 62 };
+const CAMPAIGN_BADGE = { x: TITLE_SIZE.width / 2 - 120, y: TITLE_SIZE.height - 62 };
 
 /** Chromium pré-instalado de ambientes que não baixam o navegador da versão do projeto. */
 const SYSTEM_CHROMIUM = '/opt/pw-browsers/chromium';
@@ -69,8 +70,8 @@ async function expectFramesAdvancing(page: Page, frames = 60): Promise<void> {
     .toBeGreaterThan(start + frames);
 }
 
-/** Do menu, clica em "ARCADE" e espera o jogador existir e o loop rodar. */
-async function startArcade(page: Page): Promise<void> {
+/** Do menu, clica no botão do modo e espera o jogador existir e o loop rodar. */
+async function startMatch(page: Page, badge: { x: number; y: number }): Promise<void> {
   await openMainMenu(page);
   const canvas = page.locator('canvas');
   // O botão só existe depois do create() da TitleScene: repete o clique até pegar.
@@ -79,8 +80,8 @@ async function startArcade(page: Page): Promise<void> {
       const box = await canvas.boundingBox();
       if (!box) throw new Error('canvas do menu sem caixa');
       await page.mouse.click(
-        box.x + (ARCADE_BADGE.x / TITLE_SIZE.width) * box.width,
-        box.y + (ARCADE_BADGE.y / TITLE_SIZE.height) * box.height,
+        box.x + (badge.x / TITLE_SIZE.width) * box.width,
+        box.y + (badge.y / TITLE_SIZE.height) * box.height,
       );
     }
     expect(await readGameState(page)).toBe('playing');
@@ -90,6 +91,8 @@ async function startArcade(page: Page): Promise<void> {
   });
   await expectFramesAdvancing(page, 30);
 }
+
+const startArcade = (page: Page): Promise<void> => startMatch(page, ARCADE_BADGE);
 
 function readPlayerPosition(page: Page): Promise<{ x: number; y: number }> {
   return page.evaluate(() => {
@@ -135,6 +138,33 @@ function readFloorDepth(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as GameWindow).gameScene?.currentFloorDepth ?? -1);
 }
 
+/** Desce um andar pelo portal e espera o jogo desenhar o andar novo. */
+async function descendAndRender(page: Page): Promise<void> {
+  const depth = await readFloorDepth(page);
+  await descendFloor(page);
+  await expect.poll(() => readFloorDepth(page), { timeout: 30_000 }).toBe(depth + 1);
+  await expectFramesAdvancing(page, 10);
+}
+
+/** Contagem do que o andar mantém vivo na cena. */
+function readFloorObjects(page: Page) {
+  return page.evaluate(() => {
+    const scene = (window as unknown as GameWindow).gameScene!;
+    const strayTorches = scene.lightSprites.filter(
+      (t) =>
+        // Tochas de porta ficam na parede, 6 px para fora da sala.
+        !scene.rooms.some((r) => t.x >= r.x - 6 && t.x <= r.x + r.width && t.y >= r.y - 6 && t.y <= r.y + r.height),
+    );
+    return {
+      total: scene.children.length,
+      traps: scene.spikeTrapsGroup.getLength(),
+      barrels: scene.barrelsGroup.getLength(),
+      torches: scene.lightSprites.length,
+      strayTorches: strayTorches.length,
+    };
+  });
+}
+
 /** Morte definitiva pelo caminho de dano do jogo, já sem os dois desmaios. */
 async function killPlayer(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -167,16 +197,49 @@ test.describe('fumaça de uma partida', () => {
     await startArcade(page);
     expect(await readFloorDepth(page)).toBe(1);
 
-    // SM-3: defeito já especificado em docs/specs/backlog/bug-mundo-troca-de-andar.md
-    // (textura em uso removida: "reading 'resolution'" e o loop para).
-    // Marcado só aqui, depois do preparo, para não esconder falha na abertura da partida.
-    // Ao corrigir o defeito, o Playwright acusa "expected to fail": remova esta linha.
-    test.fail(true, 'docs/specs/backlog/bug-mundo-troca-de-andar.md');
-
     await descendFloor(page);
 
     await expect.poll(() => readFloorDepth(page), { timeout: 30_000 }).toBe(2);
     await expectFramesAdvancing(page, 120);
+  });
+
+  test('TA-1 TA-3 TA-4 dez trocas de andar no Arcade sem travar nem acumular', async ({ page }) => {
+    test.setTimeout(300_000);
+    await startArcade(page);
+    const first = await readFloorObjects(page);
+    let second = first;
+
+    for (let i = 0; i < 10; i++) {
+      await descendAndRender(page);
+      const floor = await readFloorObjects(page);
+      if (i === 0) second = floor;
+      expect(floor.torches).toBeGreaterThan(0);
+      expect(floor.strayTorches, `tochas fora das salas no andar ${i + 2}`).toBe(0);
+      // No máximo 6 salas comuns por andar: 6 espinhos e 4 barris em cada uma.
+      expect(floor.traps).toBeLessThanOrEqual(36);
+      expect(floor.barrels).toBeLessThanOrEqual(24);
+      if (i === 8) {
+        expect(await readFloorDepth(page)).toBe(10);
+        expect(floor.total).toBeLessThanOrEqual(first.total * 1.2);
+        // O andar 1 também carrega chunks vizinhos; o 2 é a base sem essa folga.
+        expect(floor.total).toBeLessThanOrEqual(second.total * 1.2);
+      }
+    }
+    await expectFramesAdvancing(page);
+  });
+
+  test('TA-2 Campanha percorre todas as zonas sem travar', async ({ page }) => {
+    test.setTimeout(240_000);
+    await startMatch(page, CAMPAIGN_BADGE);
+    const readZone = () =>
+      page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().campaignState.currentZone);
+    expect(await readZone()).toBe('safe_house');
+
+    for (const zone of ['gloomy_woods', 'fosso_chagas', 'catacumbas_martires', 'santuario_sangue']) {
+      await descendAndRender(page);
+      expect(await readZone()).toBe(zone);
+    }
+    await expectFramesAdvancing(page);
   });
 
   test('AB-1 AB-2 ataque básico fere o inimigo sem custar HP nem mana', async ({ page }) => {
@@ -215,8 +278,7 @@ test.describe('fumaça de uma partida', () => {
   test('AB-4 inimigo à distância continua disparando no andar seguinte', async ({ page }) => {
     await startArcade(page);
 
-    // Tudo num só evaluate, com o loop parado: o próximo quadro desenhado depois da
-    // troca esbarra no defeito já especificado em bug-mundo-troca-de-andar.md.
+    // Tudo num só evaluate, com o loop parado: só os quadros do roteiro contam.
     const shots = await page.evaluate(() => {
       const scene = (window as unknown as GameWindow).gameScene!;
       scene.game.loop.stop();

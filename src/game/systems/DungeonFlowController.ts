@@ -10,6 +10,8 @@ import { worldManager } from '../systems/WorldManager';
 import { ContractSystem } from './ContractSystem';
 import { ChunkStreamer, ChunkSpec } from './ChunkStreamer';
 import { SafeHouseAnimationController } from './SafeHouseAnimationController';
+import { FloorScope } from './FloorScope';
+import { getTorchPlacements, type RoomData } from './DungeonGenerator';
 import type { GameScene } from '../scenes/GameScene';
 
 /**
@@ -76,6 +78,10 @@ export class DungeonFlowController {
   });
 
   private safeHouseAnimationController: SafeHouseAnimationController | null = null;
+
+  /** Tudo que o andar atual criou na cena; destruído ao construir o próximo. */
+  private readonly floorScope: FloorScope;
+  private hasStaffGlow = false;
 
   public updateChunkStream(playerWorldX: number) {
     this.zoneStreamer.update(playerWorldX);
@@ -147,7 +153,9 @@ export class DungeonFlowController {
     if (!this.scene || !this.scene.dungeonGenerator) return;
 
     const offsetX = chunkIndex * CHUNK_WIDTH;
-    const newRooms = this.scene.dungeonGenerator.generate(CHUNK_WIDTH, CHUNK_HEIGHT, biome);
+    const newRooms = this.floorScope.capture(() =>
+      this.scene.dungeonGenerator.generate(CHUNK_WIDTH, CHUNK_HEIGHT, biome)
+    );
 
     this.scene.rooms = [...(this.scene.rooms || []), ...newRooms];
 
@@ -188,7 +196,9 @@ export class DungeonFlowController {
     telemetry.trackEvent('chunk_unload', { chunkIndex, biome, minX, maxX });
   }
 
-  constructor(private scene: GameScene) {}
+  constructor(private scene: GameScene) {
+    this.floorScope = new FloorScope(scene);
+  }
 
   /**
    * Marca como já construído o índice de `CAMPAIGN_ZONE_CHUNKS` cujo bioma
@@ -290,6 +300,11 @@ export class DungeonFlowController {
       this.safeHouseAnimationController = null;
     }
 
+    // Destrói o andar anterior por inteiro antes de criar o novo
+    scene.enemiesGroup.clear(true, true);
+    this.floorScope.destroyAll();
+    scene.reflectionSystem?.setLiquidZones([]);
+
     this.builtChunkIndices.clear();
     // Clear pending spawns
     scene.pendingEnemySpawns = [];
@@ -356,13 +371,17 @@ export class DungeonFlowController {
       }
     }
 
-    const rooms = scene.dungeonGenerator.generate(mapW, mapH, biome);
+    const rooms = this.floorScope.capture(() => {
+      const floorRooms = scene.dungeonGenerator.generate(mapW, mapH, biome);
+      this.createTorches(floorRooms);
+      return floorRooms;
+    });
     scene.rooms = rooms;
     scene.initMinimap();
 
     telemetry.trackEvent('floor_start', { floor: floorDepth, biome, rooms: rooms.length });
 
-    // Create Player in Spawn Room 0
+    // Create Player in Spawn Room 0 (fora do FloorScope: atravessa os andares)
     const spawnRoom = rooms[0];
     if (!scene.player) {
       scene.player = new Player(scene, spawnRoom.centerX, spawnRoom.centerY);
@@ -372,18 +391,50 @@ export class DungeonFlowController {
     }
     scene.player.stats.floorDepth = floorDepth;
 
-    // Spec 16: Initial Siege ("O Cerco ao Altar de Sangue") on Floor 1 Spawn Room
-    if (floorDepth === 1 && biome !== 'safe_house') {
-      this.spawnInitialSiege(spawnRoom);
-    }
-
     // Eixo A: luz real seguindo o player (WebGL)
     if (scene.lightingSystem) {
       scene.lightingSystem.createPlayerLight();
     }
 
-    if (scene.lightingPolish) {
+    // O jogador é o mesmo em todos os andares: repetir empilharia luz, tween e listener
+    if (scene.lightingPolish && scene.lights?.active && !this.hasStaffGlow) {
+      this.hasStaffGlow = true;
       scene.lightingPolish.addPlayerStaffGlow(scene.player);
+    }
+
+    this.floorScope.capture(() => this.populateFloor(rooms, biome, floorDepth));
+  }
+
+  /** Tochas e braseiros do andar: sprite aditivo + luz real (WebGL) em cada posição. */
+  private createTorches(rooms: RoomData[]): void {
+    const scene = this.scene;
+    scene.lightSprites = [];
+    rooms.forEach((room, roomIndex) => {
+      const placements = getTorchPlacements(room, roomIndex);
+
+      placements.forEach(({ x, y, kind }) => {
+        const isBrazier = kind === 'brazier';
+        const light = scene.add.image(x, y, isBrazier ? 'light_brazier' : 'light_torch')
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(1995)
+          .setAlpha(0.7 + Math.random() * 0.3)
+          .setScale(isBrazier ? 1.0 : 0.6 + Math.random() * 0.3);
+        scene.lightSprites.push(light);
+      });
+
+      scene.lightingSystem?.addTorchLights(placements);
+    });
+  }
+
+  /** NPCs, inimigos, saqueáveis e marcos do andar recém-gerado. */
+  private populateFloor(rooms: RoomData[], biome: BiomeType, floorDepth: number): void {
+    const scene = this.scene;
+    const spawnRoom = rooms[0];
+    const gameMode = useGameStore.getState().gameMode;
+
+    // Spec 16: Initial Siege ("O Cerco ao Altar de Sangue") on Floor 1 Spawn Room
+    if (floorDepth === 1 && biome !== 'safe_house') {
+      this.spawnInitialSiege(spawnRoom);
     }
 
     // Clear old NPCs

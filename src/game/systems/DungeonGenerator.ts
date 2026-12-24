@@ -35,9 +35,67 @@ interface BspLeaf {
   height: number;
 }
 
-// exportado pra GameScene.ts (posicionamento de tochas) usar o MESMO número em vez de um
-// valor solto (±70) que nunca foi conferido contra o vão de porta real.
-export const DOOR_WIDTH = 80;
+// Vão real da porta; o posicionamento das tochas que o flanqueiam usa o mesmo número.
+const DOOR_WIDTH = 80;
+
+export interface TorchPlacement {
+  x: number;
+  y: number;
+  kind: 'torch' | 'brazier';
+}
+
+// hash determinístico simples (sem lib de RNG com seed) pra dar uma variação pequena
+// e reproduzível por sala, quebrando a grade perfeita sem perder consistência visual.
+function roomJitter(roomIndex: number, salt: number, range: number): number {
+  const h = Math.sin(roomIndex * 12.9898 + salt * 78.233) * 43758.5453;
+  const frac = h - Math.floor(h);
+  return (frac * 2 - 1) * range;
+}
+
+/** Posições das tochas e braseiros de uma sala do andar. */
+export function getTorchPlacements(room: RoomData, roomIndex: number): TorchPlacement[] {
+  const placements: TorchPlacement[] = [];
+
+  // Tochas flanqueando as portas: offset derivado do vão real, + um jitter leve.
+  const doorHalf = DOOR_WIDTH / 2;
+  const doorClearance = 12; // distância entre a borda do vão e a tocha que o flanqueia
+
+  if (room.y > 80) {
+    placements.push({ x: room.centerX - (doorHalf + doorClearance) + roomJitter(roomIndex, 1, 5), y: room.y - 6, kind: 'torch' });
+    placements.push({ x: room.centerX + (doorHalf + doorClearance) + roomJitter(roomIndex, 2, 5), y: room.y - 6, kind: 'torch' });
+  }
+  if (room.x > 100) {
+    placements.push({ x: room.x - 6, y: room.centerY - doorHalf + roomJitter(roomIndex, 3, 5), kind: 'torch' });
+    placements.push({ x: room.x - 6, y: room.centerY + doorHalf + roomJitter(roomIndex, 4, 5), kind: 'torch' });
+  }
+
+  // Fase 3.3: salas comuns de passagem ("chamber") ganham só 2 tochas de canto
+  // em diagonal em vez das 4 fixas de sempre — cria variação de atmosfera entre
+  // cômodos. Salas especiais (spawn/boss/secret_treasure) mantêm as 4, mais
+  // iluminadas/acolhedoras, coerente com o papel narrativo de cada uma.
+  const cornerInset = 40;
+  const allCorners = [
+    { x: room.x + cornerInset, y: room.y + cornerInset },
+    { x: room.x + room.width - cornerInset, y: room.y + cornerInset },
+    { x: room.x + cornerInset, y: room.y + room.height - cornerInset },
+    { x: room.x + room.width - cornerInset, y: room.y + room.height - cornerInset },
+  ];
+  const corners = room.type === 'chamber' ? [allCorners[0], allCorners[3]] : allCorners;
+  corners.forEach((c, i) => {
+    placements.push({
+      x: c.x + roomJitter(roomIndex, 10 + i, 8),
+      y: c.y + roomJitter(roomIndex, 20 + i, 8),
+      kind: 'torch',
+    });
+  });
+
+  // Sala do chefe: braseiro grande no centro
+  if (room.type === 'boss') {
+    placements.push({ x: room.centerX, y: room.centerY + 60, kind: 'brazier' });
+  }
+
+  return placements;
+}
 
 const BIOME_TINTS: Record<BiomeType, { ground: number; wall: number }> = {
   fosso_chagas: { ground: 0x86efac, wall: 0x15803d }, // Toxic Green tint

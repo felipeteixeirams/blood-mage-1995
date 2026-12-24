@@ -51,7 +51,7 @@ export interface GameSceneCallbacks {
   onGameOver: (stats: PlayerStats) => void;
 }
 
-import { DungeonGenerator, RoomData, DOOR_WIDTH } from '../systems/DungeonGenerator';
+import { DungeonGenerator, RoomData } from '../systems/DungeonGenerator';
 
 export class GameScene extends Phaser.Scene {
   public player!: Player;
@@ -98,7 +98,7 @@ export class GameScene extends Phaser.Scene {
   public enemyProjectilePool!: ObjectPool<Projectile>; // público: usado por DungeonFlowController
   private viewportCuller = new ViewportCuller(150);
   private performanceMonitor: PerformanceMonitor | null = null;
-  private lightSprites: Phaser.GameObjects.Image[] = [];
+  public lightSprites: Phaser.GameObjects.Image[] = []; // público: recriado a cada andar por DungeonFlowController
   public atmosphereSystem: AtmosphereSystem | null = null;
   public enemyTelegraphSystem: EnemyTelegraphSystem | null = null;
   public bloodSplatterSystem: BloodSplatterSystem | null = null;
@@ -328,78 +328,6 @@ export class GameScene extends Phaser.Scene {
     // Darkens the environment, making the player character pop visually
     this.darknessOverlay.fillStyle(0x050510, 0.32);
     this.darknessOverlay.fillRect(0, 0, mapW, mapH);
-
-    // hash determinístico simples (sem lib de RNG com seed) pra dar uma variação pequena
-    // e reproduzível por sala, quebrando a grade perfeita sem perder consistência visual.
-    const roomJitter = (roomIndex: number, salt: number, range: number): number => {
-      const h = Math.sin(roomIndex * 12.9898 + salt * 78.233) * 43758.5453;
-      const frac = h - Math.floor(h);
-      return (frac * 2 - 1) * range;
-    };
-
-    // Place light sprites (additive blend over darkness)
-    this.lightSprites.forEach(s => s.destroy());
-    this.lightSprites = [];
-    this.rooms.forEach((room, roomIndex) => {
-      // Torches flanking doorways on each wall
-      const flamePositions: { x: number; y: number; kind: 'torch' | 'brazier' }[] = [];
-
-      // Fase 3.2: o offset de flanqueio agora deriva do MESMO doorWidth que o
-      // DungeonGenerator usa pra abrir o vão real da porta (antes eram dois números
-      // desalinhados por acidente — ±70 aqui vs. doorWidth=80 lá), + um jitter leve.
-      const doorHalf = DOOR_WIDTH / 2;
-      const doorClearance = 12; // distância entre a borda do vão e a tocha que o flanqueia
-
-      if (room.y > 80) {
-        flamePositions.push({ x: room.centerX - (doorHalf + doorClearance) + roomJitter(roomIndex, 1, 5), y: room.y - 6, kind: 'torch' });
-        flamePositions.push({ x: room.centerX + (doorHalf + doorClearance) + roomJitter(roomIndex, 2, 5), y: room.y - 6, kind: 'torch' });
-      }
-      if (room.x > 100) {
-        flamePositions.push({ x: room.x - 6, y: room.centerY - doorHalf + roomJitter(roomIndex, 3, 5), kind: 'torch' });
-        flamePositions.push({ x: room.x - 6, y: room.centerY + doorHalf + roomJitter(roomIndex, 4, 5), kind: 'torch' });
-      }
-
-      // Fase 3.3: salas comuns de passagem ("chamber") ganham só 2 tochas de canto
-      // em diagonal em vez das 4 fixas de sempre — cria variação de atmosfera entre
-      // cômodos. Salas especiais (spawn/boss/secret_treasure) mantêm as 4, mais
-      // iluminadas/acolhedoras, coerente com o papel narrativo de cada uma.
-      const cornerInset = 40;
-      const allCorners = [
-        { x: room.x + cornerInset, y: room.y + cornerInset },
-        { x: room.x + room.width - cornerInset, y: room.y + cornerInset },
-        { x: room.x + cornerInset, y: room.y + room.height - cornerInset },
-        { x: room.x + room.width - cornerInset, y: room.y + room.height - cornerInset },
-      ];
-      const corners = room.type === 'chamber' ? [allCorners[0], allCorners[3]] : allCorners;
-      corners.forEach((c, i) => {
-        flamePositions.push({
-          x: c.x + roomJitter(roomIndex, 10 + i, 8),
-          y: c.y + roomJitter(roomIndex, 20 + i, 8),
-          kind: 'torch',
-        });
-      });
-
-      // Boss room: massive brazier in center
-      if (room.type === 'boss') {
-        flamePositions.push({ x: room.centerX, y: room.centerY + 60, kind: 'brazier' });
-      }
-
-      flamePositions.forEach((fp) => {
-        const texKey = fp.kind === 'brazier' ? 'light_brazier' : 'light_torch';
-        const scale = fp.kind === 'brazier' ? 1.0 : 0.6 + Math.random() * 0.3;
-        const light = this.add.image(fp.x, fp.y, texKey)
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setDepth(1995)
-          .setAlpha(0.7 + Math.random() * 0.3)
-          .setScale(scale);
-        this.lightSprites.push(light);
-      });
-
-      // Eixo A: luzes reais nas tochas/braseiros (WebGL)
-      if (this.lightingSystem) {
-        this.lightingSystem.addTorchLights(flamePositions);
-      }
-    });
 
     // Flicker timer — randomizes scale + alpha of all light sprites
     this.flickerTimer = this.time.addEvent({

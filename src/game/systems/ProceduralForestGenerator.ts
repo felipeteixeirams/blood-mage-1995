@@ -161,8 +161,9 @@ export class ProceduralForestGenerator {
   private generateProceduralTextures(): void {
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'Starting texture generation (professional game art)');
 
-    // Remover texturas antigas (pode haver versão anterior em cache)
-    // para evitar conflitos de tamanho durante recreation.
+    // Cada textura só é assada se a chave não existe: o conteúdo é fixo por
+    // chave e sprites vivos podem estar usando a versão atual (removê-la
+    // quebra o render).
     // NOTA: `forest_foliage_1`/`forest_foliage_2`/`forest_shadow` eram
     // assadas aqui mas nunca instanciadas como Sprite/Image em lugar
     // nenhum — resquício de uma versão anterior à redesign fractal das
@@ -172,15 +173,18 @@ export class ProceduralForestGenerator {
     // nunca aparecer na tela. Removidas — `forest_trunk` fica: é o único
     // fallback real (ver `generateAndRenderTrees`, usado se a
     // DynamicTexture da árvore falhar em existir).
-    const textureNames = ['forest_grass', 'forest_trunk'];
-    textureNames.forEach(name => {
-      if (this.scene.textures.exists(name)) {
-        this.scene.textures.remove(name);
-        logger.info('ProceduralForestGenerator.generateProceduralTextures', `Removed old texture: ${name}`);
-      }
-    });
+    this.bakeGrassTexture();
+    this.bakeTrunkTexture();
+    this.bakeLightPatchTexture();
+    this.bakeTreeTextures();
 
-    // ========== GRAMA com Profundidade e Múltiplos Padrões ==========
+    logger.info('ProceduralForestGenerator.generateProceduralTextures', 'All procedural textures generated (professional quality)');
+  }
+
+  /** Grama com profundidade e múltiplos padrões. */
+  private bakeGrassTexture(): void {
+    if (this.scene.textures.exists('forest_grass')) return;
+
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'Creating forest_grass texture (profissional)');
     let grassCanvas = this.scene.textures.createCanvas('forest_grass', 64, 32)!;
     let grassCtx = grassCanvas.context;
@@ -269,8 +273,12 @@ export class ProceduralForestGenerator {
 
     grassCanvas.refresh();
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'forest_grass texture created (64x32 - profissional com gradiente e fios)');
+  }
 
-    // ========== TRONCO com Silhueta Forte e Textura Profissional ==========
+  /** Tronco com silhueta forte e textura de casca. */
+  private bakeTrunkTexture(): void {
+    if (this.scene.textures.exists('forest_trunk')) return;
+
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'Creating forest_trunk texture (PROFISSIONAL)');
     let trunkCanvas = this.scene.textures.createCanvas('forest_trunk', 64, 140)!;
     let trunkCtx = trunkCanvas.context;
@@ -338,15 +346,18 @@ export class ProceduralForestGenerator {
 
     trunkCanvas.refresh();
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'forest_trunk texture created with strong silhouette');
+  }
 
-    // ========== LUZ SOLAR FILTRADA PELA COPA (Dungeon Siege reference) ==========
-    // Manchas quentes de luz (amarelo-esverdeado) espalhadas no chão, simulando
-    // raios de sol atravessando as folhas — assinatura visual do cenário de
-    // referência (floresta densa e ensolarada, não puramente gótica/escura).
+  /**
+   * Luz solar filtrada pela copa (referência: Dungeon Siege).
+   * Manchas quentes de luz (amarelo-esverdeado) espalhadas no chão, simulando
+   * raios de sol atravessando as folhas — assinatura visual do cenário de
+   * referência (floresta densa e ensolarada, não puramente gótica/escura).
+   */
+  private bakeLightPatchTexture(): void {
+    if (this.scene.textures.exists('forest_light_patch')) return;
+
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'Creating forest_light_patch texture (dappled sunlight)');
-    if (this.scene.textures.exists('forest_light_patch')) {
-      this.scene.textures.remove('forest_light_patch');
-    }
     let lightCanvas = this.scene.textures.createCanvas('forest_light_patch', 96, 64)!;
     let lightCtx = lightCanvas.context;
     const lightGrad = lightCtx.createRadialGradient(48, 32, 4, 48, 32, 46);
@@ -359,15 +370,15 @@ export class ProceduralForestGenerator {
     lightCtx.fill();
     lightCanvas.refresh();
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'forest_light_patch texture created (96x64 - manchas de luz solar)');
+  }
 
-    // ========== ÁRVORES FRACTAIS ASSADAS (WebGL2 Dynamic Texture - Phaser 4 Best Practice) ==========
+  /** Árvores fractais assadas em DynamicTexture (WebGL2). */
+  private bakeTreeTextures(): void {
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'Baking procedural fractal tree textures (WebGL2 Dynamic Texture)');
     const treeVariants = [0, 1, 2];
     treeVariants.forEach(variant => {
       const texKey = `procedural_tree_${variant}`;
-      if (this.scene.textures.exists(texKey)) {
-        this.scene.textures.remove(texKey);
-      }
+      if (this.scene.textures.exists(texKey)) return;
 
       // Proporção referência Dungeon Siege: tronco nu longo (~60% da altura)
       // + copa concentrada no terço superior. IMPORTANTE: dimensionado em
@@ -401,8 +412,6 @@ export class ProceduralForestGenerator {
       }
     });
     logger.info('ProceduralForestGenerator.generateProceduralTextures', 'All procedural tree textures baked successfully');
-
-    logger.info('ProceduralForestGenerator.generateProceduralTextures', 'All procedural textures generated (professional quality)');
   }
 
   /**
