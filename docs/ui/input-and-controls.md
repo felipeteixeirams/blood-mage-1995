@@ -4,7 +4,7 @@
 **Status:** verificado
 **Verificado em:** 2026-12-24
 **Método:** estático
-**Fonte:** `src/game/systems/InputManager.ts`, `src/utils/haptics.ts`, `src/utils/joystickResponse.ts`, `src/components/GameplayHUD.tsx`
+**Fonte:** `src/game/systems/InputManager.ts`, `src/utils/haptics.ts`, `src/utils/joystickResponse.ts`, `src/components/GameplayHUD.tsx`, `src/components/LandscapeHost.tsx`
 
 Como a entrada do jogador chega ao jogo: teclado, gamepad, toque (joystick) e haptics. O mapa de teclas do HUD e a lista de botões estão em [hud.md](hud.md); aqui ficam as camadas de entrada e o que não está lá. Leitura estática; feeling de controle touch/gamepad: não validado, precisa de playtest humano.
 
@@ -19,6 +19,10 @@ Como a entrada do jogador chega ao jogo: teclado, gamepad, toque (joystick) e ha
 | Joystick React | `useFloatingJoystick` em `GameplayHUD` | Zona de toque React; alimenta `setTouchMoveInput`/`setTouchAimInput` |
 | Menus por gamepad | `useGamepadUINavigation` | Foco e clique em modais |
 | Título | `TitleScene.update` e listeners de teclado | Teclado e gamepad próprios (abaixo) |
+
+## Toque no quadro girado
+
+Em aparelho de toque o jogo roda dentro do iframe do `LandscapeHost` ([modals-and-screens.md](modals-and-screens.md)). O navegador entrega o toque já nas coordenadas internas do quadro, então HUD e joysticks não tratam a rotação. O quadro recebe o foco ao carregar (teclado e gamepad). `?frame=0` abre o jogo sem o quadro; testes e2e que emulam toque e leem `window.*` usam essa URL. Toque no Safari do iPhone: não validado, precisa de playtest humano.
 
 ## InputManager
 

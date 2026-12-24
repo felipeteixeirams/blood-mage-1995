@@ -18,7 +18,7 @@ test.use({ hasTouch: true });
 
 /** Entra no Arcade pela store: o alvo aqui é o HUD, não o menu (coberto pela fumaça). */
 async function startArcade(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?frame=0');
   await expect(page.getByText('DOS.V 6.66')).toBeHidden({ timeout: 30_000 });
   await page.evaluate(() => {
     const store = (window as unknown as GameWindow).useGameStore;

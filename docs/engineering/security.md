@@ -2,7 +2,7 @@
 
 **Mestre:** [engineering](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `api/log.ts`, `src/`, `src/main.tsx`, `src/utils/localStorage.ts`
 
@@ -15,7 +15,7 @@ Aplicados a `/(.*)`:
 | Cabeçalho | Valor |
 |---|---|
 | `Content-Security-Policy` | ver tabela abaixo |
-| `X-Frame-Options` | `DENY` |
+| `X-Frame-Options` | `SAMEORIGIN` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `geolocation=(), camera=(), microphone=()` |
@@ -32,9 +32,10 @@ Diretivas do CSP:
 | `connect-src` | `'self' https://*.sentry.io https://*.ingest.us.sentry.io` |
 | `media-src` | `'self' data: blob:` |
 | `object-src` | `'none'` |
-| `frame-ancestors` | `'none'` |
+| `frame-ancestors` | `'self'` |
 
 Observações:
+- Só a própria origem pode enquadrar o jogo: o `LandscapeHost` usa um iframe girado em aparelho de toque ([ADR 0016](../decisions/0016-paisagem-forcada-por-quadro-girado.md)). Outros sites seguem bloqueados.
 - `'unsafe-inline'` e `'unsafe-eval'` em `script-src` enfraquecem a proteção contra XSS. O código não documenta a causa; não foi testado se o build de produção funciona sem eles.
 - `src/` e `index.html` não referenciam Google Fonts (busca por `googleapis`/`gstatic` sem resultados); as origens de fontes do CSP podem estar sem uso.
 - Qualquer domínio externo novo (CDN, API, analytics) precisa entrar no CSP para funcionar.
@@ -43,7 +44,7 @@ Observações:
 
 | Fluxo | Código | Destino |
 |---|---|---|
-| Sentry | `src/main.tsx` (linhas 84-93): `Sentry.init` só roda se `VITE_SENTRY_DSN` estiver definida; `tracesSampleRate: 0.1`, `replaysOnErrorSampleRate: 1.0` | `*.sentry.io` (liberado no `connect-src`) |
+| Sentry | `src/main.tsx` (linhas 89-98): `Sentry.init` só roda se `VITE_SENTRY_DSN` estiver definida; `tracesSampleRate: 0.1`, `replaysOnErrorSampleRate: 1.0` | `*.sentry.io` (liberado no `connect-src`) |
 | Logger remoto | `src/utils/logger.ts`: `remoteEnabled` começa `true`; envia logs `ERROR`, `WARN` e namespaces `TELEMETRY*`/`EVENT:*` por `fetch` (POST) e `sendBeacon` para `/api/log` | `api/log.ts` (função serverless que imprime os logs com `console.*`; não persiste em banco) |
 
 O projeto, portanto, tem uma rota de backend própria (`/api/log`); não é apenas estático. O handler responde `Access-Control-Allow-Origin: *`, aceita POST de qualquer origem e não tem autenticação nem limite de taxa visíveis no código. O que os logs enviados contêm (dados do jogador, por exemplo) não foi auditado.

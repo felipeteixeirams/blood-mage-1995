@@ -2,6 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Sentry from '@sentry/react';
 import App from './App';
+import { LandscapeHost, shouldHostLandscape } from './components/LandscapeHost';
+
+// Em aparelho de toque esta janela só hospeda o quadro; o jogo (e o service
+// worker) inicia dentro dele, com ?frame=0.
+const isLandscapeHost = shouldHostLandscape();
 
 // Monkey-patch AudioContext and HTMLMediaElement to prevent unhandled promise rejections
 if (typeof window !== 'undefined') {
@@ -46,7 +51,7 @@ if (typeof window !== 'undefined') {
 import './index.css';
 
 // ─── PWA Service Worker Registration ───
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (!isLandscapeHost && import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
       const registration = await navigator.serviceWorker.register('/sw.js', {
@@ -95,7 +100,7 @@ if (SENTRY_DSN) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Sentry.ErrorBoundary fallback={<SentryErrorFallback />}>
-      <App />
+      {isLandscapeHost ? <LandscapeHost /> : <App />}
     </Sentry.ErrorBoundary>
   </StrictMode>,
 );

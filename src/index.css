@@ -256,3 +256,35 @@ body {
 }
 
 
+
+/* Jogo sempre em paisagem (LandscapeHost): em retrato o quadro troca largura
+   por altura e gira 90 graus em torno do canto superior esquerdo. */
+.landscape-host {
+  --host-width: calc(100dvw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  --host-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+.landscape-host-frame {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: env(safe-area-inset-left, 0px);
+  width: var(--host-width);
+  height: var(--host-height);
+  border: 0;
+  background: #000;
+}
+/* Equivale a innerHeight > innerWidth (quadrado exato não gira). */
+@media not all and (min-aspect-ratio: 1/1) {
+  .landscape-host-frame {
+    width: var(--host-height);
+    height: var(--host-width);
+    transform-origin: top left;
+    transform: translateX(var(--host-width)) rotate(90deg);
+  }
+}
