@@ -22,5 +22,5 @@ Cada caso segue: Sintoma, Causa raiz, Solução, Como verificar.
 | [scene-indefinido-apos-destroy](scene-indefinido-apos-destroy.md) | `TypeError ... 'this.scene.tweens'` em combate; aviso de `setTintFill` |
 | [unhandled-rejection-reason-vazio](unhandled-rejection-reason-vazio.md) | `[UNHANDLED_REJECTION] {"reason": {}}` sem causa |
 | [joystick-base-fixa-sem-movimento-esquerda](joystick-base-fixa-sem-movimento-esquerda.md) | Tocar à esquerda move para a direita |
-| [campanha-safe-house-rebake-crash-renderer](campanha-safe-house-rebake-crash-renderer.md) | Campanha trava com `reading 'resolution'` |
+| [campanha-safe-house-rebake-crash-renderer](campanha-safe-house-rebake-crash-renderer.md) | Campanha ou troca de andar trava com `reading 'resolution'` |
 | [spritesheet-jogador-celulas-48-vs-68](spritesheet-jogador-celulas-48-vs-68.md) | Personagem "pula" ao parar/andar ou anda para a direção errada |

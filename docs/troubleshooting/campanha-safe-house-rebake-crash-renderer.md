@@ -1,7 +1,7 @@
-# Campanha trava com `Cannot read properties of null (reading 'resolution')`
+# Campanha ou troca de andar trava com `Cannot read properties of null (reading 'resolution')`
 
 **Mestre:** [troubleshooting](README.md)
-**Verificado em:** 2026-10-10
+**Verificado em:** 2026-12-24
 **Evidência da solução:** `src/game/systems/DungeonFlowController.ts` (`markOwnFloorChunkAsBuilt`, chamado em `buildDungeonMap` quando `gameMode === 'campaign'`), `src/game/systems/DungeonFlowController.test.ts`
 
 ## Sintoma
@@ -14,6 +14,8 @@ Confirmado por teste: sem a marcação, `dungeonGenerator.generate` roda duas ve
 
 ## Solução
 `markOwnFloorChunkAsBuilt(biome)` marca em `builtChunkIndices` o índice de `CAMPAIGN_ZONE_CHUNKS` cujo bioma é o do piso; `loadChunkBiome()` pula índices já marcados e os chunks vizinhos continuam carregando.
+
+Desde 2026-12-24 a causa também está tratada na origem (PRG-01): as quatro factories só assam textura cuja chave não existe e nunca a removem, o que cobre a troca de andar no Arcade e na Campanha. `FloorScope` destrói na troca o que o andar e os chunks criaram. Testes: `src/game/systems/FloorTransition.test.ts` e `tests/e2e/smoke.spec.ts`.
 
 ## Como verificar
 ```bash

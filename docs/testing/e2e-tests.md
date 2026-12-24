@@ -33,7 +33,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 
 | Arquivo | Testes | O que cobre |
 |---|---|---|
-| `smoke.spec.ts` | 4 | Fumaça de uma partida: Arcade abre e o jogador se move, troca de andar (`test.fail` enquanto durar o defeito de `bug-mundo-troca-de-andar`), morte e volta ao menu, inventário; qualquer `pageerror` reprova. Executado em 2026-12-24 com o Chromium pré-instalado |
+| `smoke.spec.ts` | 8 | Fumaça de uma partida: Arcade abre e o jogador se move, troca de andar (10 andares no Arcade e as zonas da Campanha, sem acúmulo de objetos), ataque básico, morte e volta ao menu, inventário; qualquer `pageerror` reprova. Executado em 2026-12-24 com o Chromium pré-instalado |
 | `game-over-mobile.spec.ts` | 3 | Tela de morte em 667x375 e 844x390 (botões visíveis) e leiaute em 1280x720 |
 | `main-menu.spec.ts` | 3 | Sequência de splash ("DOS.V 6.66"), menu principal visível com um `canvas`, botão "Alternar Áudio" |
 | `gameplay.spec.ts` | 1 | Congela o relógio, clica em JOGAR no canvas da `TitleScene` e espera `#phaser-container canvas` |
