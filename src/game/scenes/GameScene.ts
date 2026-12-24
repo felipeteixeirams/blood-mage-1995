@@ -664,72 +664,52 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Respawna o jogador na Safe Town após a morte: reseta stats/penalidades,
-   * salva o equipamento atual como cadáver saqueável no local da morte e
-   * limpa as telas de game over. Extraído do antigo listener
-   * window.addEventListener('respawn-player', ...) — agora chamado por
+   * Renasce na Safe House (Campanha): deixa o corpo saqueável na zona da morte,
+   * zera as penalidades e retoma o que `triggerGameOver` parou. Chamado por
    * PhaserGame.tsx quando useGameStore().respawnRequested vira true.
    * Ver docs/architecture/state-management.md.
    */
   public respawnPlayer() { // público: chamado por PhaserGame.tsx via store (respawnRequested)
-    const spawnRoom = this.rooms[0];
-    if (!spawnRoom || !this.player) return;
-
-    // Capture death spot coords
-    const deathX = this.player.x;
-    const deathY = this.player.y;
-
-    // Teleport to Safe Zone
-    this.player.setPosition(spawnRoom.centerX, spawnRoom.centerY);
-
-    // Reset stats & penalties
-    this.player.stats.isDefinitivelyDead = false;
-    this.player.stats.isUnconscious = false;
-    this.player.stats.knockoutCount = 0;
-    this.player.stats.hp = this.player.stats.maxHp;
-    this.player.stats.mana = this.player.stats.maxMana;
-    this.player.stats.currentXp = 0; // XP progress penalty
-    this.player.setAlpha(1.0);
-    this.player.clearTint();
-
+    if (!this.player) return;
+    const { player } = this;
     const store = useGameStore.getState();
+    const deathZone = store.campaignState.currentZone;
 
-    // Destroy previous player corpse if it exists
-    this.scavengeablesGroup.getChildren().forEach(scav => {
-      const s = scav as Scavengeable;
-      if (s.scavengeType === 'player_corpse') {
-        s.destroy();
-      }
-    });
+    // Na Safe House o corpo não aparece e a porta o apontaria para a própria
+    // casa: morrer ali não derruba os pertences.
+    if (deathZone !== 'safe_house') {
+      store.dropCorpse({ zone: deathZone, x: player.x, y: player.y });
+      store.addLootLog("Você sente que a terra consome seus restos... olhos carniceiros espreitam seus pertences perdidos. Apresse-se, Bloodmage.");
+    }
 
-    // Save current equipment to the corpse in the store
-    store.setDroppedCorpse({
-      hasDroppedCorpse: true,
-      zone: 'calabouco',
-      x: deathX,
-      y: deathY,
-      droppedTimestamp: Date.now(),
-      equipment: store.equipment,
-      curatives: this.player.stats.curatives
-    });
+    const revived: Partial<PlayerStats> = {
+      isDefinitivelyDead: false,
+      isUnconscious: false,
+      knockoutCount: 0,
+      mana: player.stats.maxMana,
+      currentXp: 0, // penalidade de XP
+      // Sem curativos, o veneno mataria de novo e a infecção cortaria o HP cheio.
+      statusConditions: { bleeding: false, poison: false, infection: false },
+      curatives: useGameStore.getState().playerStats.curatives,
+    };
+    Object.assign(player.stats, revived);
+    // Depois de dropCorpse: as relíquias que ficaram no corpo não contam.
+    player.stats.hp = player.getEffectiveMaxHp();
+    player.setVelocity(0, 0);
+    player.setAlpha(1.0);
+    player.clearTint();
 
-    // Clear death screens
-    store.setDefinitivelyDead(false);
+    this.scavengingSystem.cancelScavenging();
+    this.postFX?.reset();
+    this.screenEffects?.reset();
+    this.dungeonFlow.returnToSafeHouse();
+
+    store.setPlayerStats({ ...player.stats });
     store.setGameOverStats(null);
-
-    // Push stats to store, then clear inventory (which updates the store's stats again)
-    store.setPlayerStats({ ...this.player.stats });
-    store.clearInventoryOnDeath();
-    // Update local reference to match the cleared store
-    this.player.stats.curatives = { bandages: 0, antidotes: 0, antibiotics: 0 };
-
-    // Spawn a lost corpse scavengeable at the death spot!
-    const lostCorpse = new Scavengeable(this, deathX, deathY, 'player_corpse');
-    this.scavengeablesGroup.add(lostCorpse);
-    this.depthGroup.add(lostCorpse);
-
-    // Print atmospheric message
-    store.addLootLog("Você sente que a terra consome seus restos... olhos carniceiros espreitam seus pertences perdidos. Apresse-se, Bloodmage.");
+    store.setGameState('playing');
+    this.isPaused = false;
+    this.physics.resume();
+    soundEngine.startGothicAmbientBGM();
   }
 
   /**
@@ -1055,7 +1035,8 @@ export class GameScene extends Phaser.Scene {
     // Handle corpse compass pointer
     if (this.corpsePointer) {
       const corpse = store.playerStats.droppedCorpse;
-      if (corpse.hasDroppedCorpse && this.player && this.player.active && !this.player.stats.isDefinitivelyDead) {
+      const corpseIsHere = corpse.hasDroppedCorpse && corpse.zone === store.campaignState.currentZone;
+      if (corpseIsHere && this.player && this.player.active && !this.player.stats.isDefinitivelyDead) {
         const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, corpse.x, corpse.y);
         const cw = this.cameras.main.width;
         const ch = this.cameras.main.height;
@@ -1843,6 +1824,8 @@ export class GameScene extends Phaser.Scene {
 
   public completeScavenging() {
     this.scavengingSystem.completeScavenging();
+    // Antes de updatePlayer: o dano de status regravaria os curativos antigos na store.
+    this.player.stats.curatives = useGameStore.getState().playerStats.curatives;
   }
 
   public useCurativeItem(type: 'bandages' | 'antidotes' | 'antibiotics') {

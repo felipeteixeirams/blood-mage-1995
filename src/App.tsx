@@ -36,6 +36,8 @@ import { logger } from './utils/logger';
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
   const [showCampaignConfirm, setShowCampaignConfirm] = useState(false);
+  /** Chave do Phaser: partida nova remonta o jogo mesmo sem passar pelo menu. */
+  const [matchId, setMatchId] = useState(0);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -183,15 +185,20 @@ export default function App() {
     return cleanup;
   }, []);
 
-  const executeStartCampaign = () => {
+  const beginMatch = () => {
     tryLockLandscape();
-    setGameOverStats(null);
+    useGameStore.getState().resetDeathState();
     setLevelUpData(null);
+    setMatchId((id) => id + 1);
+    setGameState('playing');
+  };
+
+  const executeStartCampaign = () => {
     const store = useGameStore.getState();
     store.resetCampaignProgress();
     store.setGameMode('campaign');
     store.setCampaignZone('safe_house');
-    setGameState('playing');
+    beginMatch();
     setShowCampaignConfirm(false);
     telemetry.trackEvent('campaign_start');
   };
@@ -210,17 +217,13 @@ export default function App() {
   };
 
   const handleStartArcade = () => {
-    tryLockLandscape();
-    setGameOverStats(null);
-    setLevelUpData(null);
     useGameStore.getState().setGameMode('arcade');
-    setGameState('playing');
+    beginMatch();
     telemetry.trackEvent('arcade_start');
   };
 
   const handleContinueGame = () => {
-    tryLockLandscape();
-    setGameState('playing');
+    beginMatch();
     telemetry.trackEvent('game_continue');
   };
 
@@ -234,7 +237,7 @@ export default function App() {
 
   const handleGameOver = (stats: PlayerStats) => {
     setGameOverStats(stats);
-    setGameState('menu'); // reset game canvas loop state
+    setGameState('dead');
     telemetry.trackEvent('game_over', { wave: stats.wave, score: stats.score, kills: stats.kills });
 
     // Format time
@@ -326,17 +329,20 @@ export default function App() {
           se resetasse"). Agora o Phaser.Game permanece montado durante a
           pausa; quem efetivamente congela a simulação é GameScene.isPaused
           (setado logo abaixo, em PhaserGame.tsx), que já existia e já era
-          respeitado em update() — só nunca tinha sido ligado a nada. */}
-      {(gameState === 'playing' || gameState === 'paused') && (
-        <Suspense fallback={null}>
+          respeitado em update() — só nunca tinha sido ligado a nada.
+          Na morte (`dead`) ele também fica montado, para o jogador renascer. */}
+      {gameState !== 'menu' && (
+        <Suspense key={matchId} fallback={null}>
           <PhaserGame
             gameSceneRef={gameSceneRef}
             onGameOver={handleGameOver}
           />
           {/* Gameplay HUD */}
-          <GameplayHUD
-            getCooldownRemaining={getCooldownRemaining}
-          />
+          {gameState !== 'dead' && (
+            <GameplayHUD
+              getCooldownRemaining={getCooldownRemaining}
+            />
+          )}
         </Suspense>
       )}
 
@@ -385,8 +391,8 @@ export default function App() {
         <Suspense fallback={null}>
           <GameOverModal
             stats={gameOverStats}
-            onRestart={useGameStore.getState().gameMode === 'campaign' ? handleStartCampaign : handleStartArcade}
-            onGoHome={() => setGameOverStats(null)}
+            onRestart={handleStartArcade}
+            onGoHome={() => setGameState('menu')}
           />
         </Suspense>
       )}

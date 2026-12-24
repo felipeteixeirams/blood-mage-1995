@@ -8,12 +8,14 @@ import { useTranslation } from '../i18n';
 
 interface GameOverModalProps {
   stats: PlayerStats;
+  /** Arcade: começa uma partida nova. */
   onRestart: () => void;
   onGoHome: () => void;
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({ stats, onRestart, onGoHome }) => {
   const { t } = useTranslation();
+  const isArcade = useGameStore((s) => s.gameMode === 'arcade');
   const containerRef = useRef<HTMLDivElement>(null);
 
   const formatTime = (secs: number) => {
@@ -117,8 +119,9 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ stats, onRestart, 
               e.stopPropagation();
               e.nativeEvent?.stopImmediatePropagation?.();
               soundEngine.playButtonClick();
+              if (isArcade) onRestart();
               // Comando tipado via store — ver docs/architecture/state-management.md
-              useGameStore.getState().setRespawnRequested(true);
+              else useGameStore.getState().setRespawnRequested(true);
             }}
             onPointerDown={(e) => {
               e.stopPropagation();
@@ -127,7 +130,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ stats, onRestart, 
             className="w-full py-4 [@media(max-height:479px)]:py-3 [@media(max-height:479px)]:px-3 bg-gradient-to-r from-red-950 via-red-900 to-red-950 hover:from-red-900 hover:to-red-800 focus:from-red-900 focus:to-red-800 text-red-100 font-pixel text-xs rounded-none border border-red-600 shadow-[0_0_20px_rgba(153,0,0,0.5)] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer outline-none"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>RENASCER NA VILA (PERDA DE XP)</span>
+            <span>{isArcade ? 'NOVA PARTIDA' : 'RENASCER NA VILA (PERDA DE XP)'}</span>
           </button>
 
           <button

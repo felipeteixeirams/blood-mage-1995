@@ -35,6 +35,83 @@ const CAMPAIGN_ZONE_CHUNKS: ChunkSpec[] = [
   { id: 'santuario_sangue', index: 4, width: CHUNK_WIDTH, biome: 'santuario_sangue' },
 ];
 
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface ReachabilityQuery {
+  target: Point;
+  /** Ponto livre de onde o jogador parte. */
+  start: Point;
+  /** Corpos que barram o jogador (paredes, baús, barris). */
+  obstacles: (Point & { width: number; height: number })[];
+  mapW: number;
+  mapH: number;
+}
+
+/** Passo da malha de busca; menor que a folga das portas para não fechá-las. */
+const REACH_CELL = 8;
+/** Metade do corpo do jogador (`Player`: 22x28). */
+const PLAYER_HALF_W = 11;
+const PLAYER_HALF_H = 14;
+
+/**
+ * O próprio `target` se o jogador chega nele a pé desde `start`; senão, o ponto
+ * alcançável mais próximo. Inundação em malha: um ponto livre mas cercado não serve.
+ */
+export function findReachablePoint({ target, start, obstacles, mapW, mapH }: ReachabilityQuery): Point {
+  const cols = Math.ceil(mapW / REACH_CELL);
+  const rows = Math.ceil(mapH / REACH_CELL);
+  const cellOf = (p: Point): number => {
+    const col = Math.min(cols - 1, Math.max(0, Math.floor(p.x / REACH_CELL)));
+    const row = Math.min(rows - 1, Math.max(0, Math.floor(p.y / REACH_CELL)));
+    return row * cols + col;
+  };
+
+  /** Barrado por obstáculo ou já visitado. */
+  const closed = new Uint8Array(cols * rows);
+  obstacles.forEach((o) => {
+    const firstCol = Math.max(0, Math.ceil((o.x - PLAYER_HALF_W) / REACH_CELL - 0.5));
+    const lastCol = Math.min(cols - 1, Math.floor((o.x + o.width + PLAYER_HALF_W) / REACH_CELL - 0.5));
+    const firstRow = Math.max(0, Math.ceil((o.y - PLAYER_HALF_H) / REACH_CELL - 0.5));
+    const lastRow = Math.min(rows - 1, Math.floor((o.y + o.height + PLAYER_HALF_H) / REACH_CELL - 0.5));
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let col = firstCol; col <= lastCol; col++) closed[row * cols + col] = 1;
+    }
+  });
+
+  const targetCell = cellOf(target);
+  const queue = [cellOf(start)];
+  closed[queue[0]] = 1;
+  let nearest = start;
+  let nearestDistSq = Infinity;
+  const visit = (cell: number): void => {
+    if (closed[cell]) return;
+    closed[cell] = 1;
+    queue.push(cell);
+  };
+
+  for (let i = 0; i < queue.length; i++) {
+    const cell = queue[i];
+    if (cell === targetCell) return { x: target.x, y: target.y };
+    const col = cell % cols;
+    const row = Math.floor(cell / cols);
+    const x = (col + 0.5) * REACH_CELL;
+    const y = (row + 0.5) * REACH_CELL;
+    const distSq = (x - target.x) ** 2 + (y - target.y) ** 2;
+    if (distSq < nearestDistSq) {
+      nearestDistSq = distSq;
+      nearest = { x, y };
+    }
+    if (col > 0) visit(cell - 1);
+    if (col < cols - 1) visit(cell + 1);
+    if (row > 0) visit(cell - cols);
+    if (row < rows - 1) visit(cell + cols);
+  }
+  return nearest;
+}
+
 /**
  * Extraído de GameScene.ts (item 4 do roadmap de refatoração, continuação da
  * extração do PlayerSkillSystem e do CollisionHandlers). Concentra a
@@ -308,8 +385,8 @@ export class DungeonFlowController {
     // resto do cenário — aqui só limpamos a lista pra não checar objetos mortos)
     scene.campaignDiscoverables = [];
 
-    // Initialize contracts on first floor
-    if (floorDepth === 1) {
+    // Initialize contracts on first floor. Com corpo pendente a partida é a mesma.
+    if (floorDepth === 1 && !useGameStore.getState().playerStats.droppedCorpse.hasDroppedCorpse) {
       ContractSystem.initRunContracts();
     }
 
@@ -397,7 +474,36 @@ export class DungeonFlowController {
       scene.lightingPolish.addPlayerStaffGlow(scene.player);
     }
 
-    this.floorScope.capture(() => this.populateFloor(rooms, biome, floorDepth));
+    this.floorScope.capture(() => {
+      this.populateFloor(rooms, biome, floorDepth);
+      this.placePendingCorpse(spawnRoom, mapW, mapH);
+    });
+  }
+
+  /** Põe o corpo do jogador no andar da zona em que ele morreu. */
+  private placePendingCorpse(spawnRoom: RoomData, mapW: number, mapH: number): void {
+    const { scene } = this;
+    const store = useGameStore.getState();
+    const corpse = store.playerStats.droppedCorpse;
+    if (!corpse.hasDroppedCorpse || corpse.zone !== store.campaignState.currentZone) return;
+
+    const obstacles = [scene.wallsGroup, scene.chestsGroup, scene.barrelsGroup]
+      .flatMap((group) => group.getChildren())
+      .map((child) => child.body as Phaser.Physics.Arcade.StaticBody | null)
+      .filter((body): body is Phaser.Physics.Arcade.StaticBody => body !== null && body.enable);
+    const { x, y } = findReachablePoint({
+      target: corpse,
+      start: { x: spawnRoom.centerX, y: spawnRoom.centerY },
+      obstacles,
+      mapW,
+      mapH,
+    });
+
+    const sprite = new Scavengeable(scene, x, y, 'player_corpse');
+    scene.scavengeablesGroup.add(sprite);
+    scene.depthGroup.add(sprite);
+    // A bússola do corpo lê a posição da store.
+    store.setDroppedCorpse({ ...corpse, x, y });
   }
 
   /** Tochas e braseiros do andar: sprite aditivo + luz real (WebGL) em cada posição. */
@@ -809,36 +915,65 @@ export class DungeonFlowController {
 
   public advanceToNextFloor() {
     const scene = this.scene;
-    scene.isPortalActive = false;
     soundEngine.playPortalEnter();
-    if (scene.portalSprite) {
-      scene.portalSprite.destroy();
-      scene.portalSprite = undefined;
-    }
-
-    const hpRatio = scene.player.stats.hp / scene.player.stats.maxHp;
-    ContractSystem.onFloorCompleted(scene.currentFloorDepth, hpRatio, scene);
 
     const store = useGameStore.getState();
-    const gameMode = store.gameMode;
     const currentZone = store.campaignState.currentZone;
+    const corpse = store.playerStats.droppedCorpse;
+    const isCampaign = store.gameMode === 'campaign';
+    // Volta à zona da morte: não é um andar concluído, então nem conta nem premia.
+    const isReturningToCorpse = isCampaign && corpse.hasDroppedCorpse && currentZone === 'safe_house';
 
-    if (gameMode === 'campaign') {
+    if (isReturningToCorpse) {
+      store.setCampaignZone(corpse.zone as BiomeType);
+    } else {
+      const hpRatio = scene.player.stats.hp / scene.player.stats.maxHp;
+      ContractSystem.onFloorCompleted(scene.currentFloorDepth, hpRatio, scene);
+
       // Fase B (mundo contínuo): decisão de próximo bioma
       // agora vem do ChunkStreamer (dado ordenado), não mais de if/else
       // hardcoded — mesma sequência, mesmo comportamento de saturar no
       // último bioma.
-      store.setCampaignZone(this.getNextCampaignZone(currentZone));
+      if (isCampaign) store.setCampaignZone(this.getNextCampaignZone(currentZone));
+
+      scene.currentFloorDepth++;
+      scene.player.heal(35); // Reward floor clear with HP restore
+      scene.player.addMana(50);
+
+      // Conquistas unificadas: atualiza profundidade máxima
+      useGameStore.getState().setRunStat('floor_depth_max', scene.currentFloorDepth);
     }
 
-    scene.currentFloorDepth++;
-    scene.player.heal(35); // Reward floor clear with HP restore
-    scene.player.addMana(50);
+    this.clearFloorEntities();
 
-    // Conquistas unificadas: atualiza profundidade máxima
-    useGameStore.getState().setRunStat('floor_depth_max', scene.currentFloorDepth);
+    // Sair da zona do corpo sem recolher descarta o corpo; sair de outra zona, não.
+    if (corpse.hasDroppedCorpse && currentZone === corpse.zone) {
+      store.setDroppedCorpse({ ...corpse, hasDroppedCorpse: false });
+      store.addLootLog("O cadáver foi deixado para trás e perdido para sempre nas catacumbas...");
+    }
 
-    // Clear old map entities
+    // Rebuild Dungeon Map for Next Floor Depth!
+    this.buildDungeonMap(1920, 1440, scene.currentFloorDepth);
+  }
+
+  /**
+   * Troca o andar atual pela Safe House (renascimento). Mantém a profundidade:
+   * a porta devolve o jogador à zona da morte com a mesma dificuldade.
+   */
+  public returnToSafeHouse(): void {
+    useGameStore.getState().setCampaignZone('safe_house');
+    this.clearFloorEntities();
+    this.buildDungeonMap(1920, 1440, this.scene.currentFloorDepth);
+  }
+
+  /** Portal, grupos e efeitos do andar que não pertencem ao FloorScope. */
+  private clearFloorEntities(): void {
+    const scene = this.scene;
+    scene.isPortalActive = false;
+    if (scene.portalSprite) {
+      scene.portalSprite.destroy();
+      scene.portalSprite = undefined;
+    }
     scene.wallsGroup.clear(true, true);
     scene.chestsGroup.clear(true, true);
     scene.collectiblesGroup.clear(true, true);
@@ -849,18 +984,6 @@ export class DungeonFlowController {
     scene.lootGroup.clear(true, true);
     scene.bloodStainsGroup.clear(true, true);
     scene.bloodSplatterSystem?.clearAll();
-
-    // If player leaves floor without collecting corpse, it is lost
-    if (store.playerStats.droppedCorpse.hasDroppedCorpse) {
-      store.setDroppedCorpse({
-        ...store.playerStats.droppedCorpse,
-        hasDroppedCorpse: false
-      });
-      store.addLootLog("O cadáver foi deixado para trás e perdido para sempre nas catacumbas...");
-    }
-
-    // Rebuild Dungeon Map for Next Floor Depth!
-    this.buildDungeonMap(1920, 1440, scene.currentFloorDepth);
   }
 
   /**

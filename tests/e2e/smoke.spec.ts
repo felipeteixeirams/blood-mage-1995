@@ -357,16 +357,118 @@ test.describe('fumaça de uma partida', () => {
 
     await killPlayer(page);
 
-    const respawn = page.getByRole('button', { name: /RENASCER NA VILA/ });
+    // RN-2: no Arcade não há renascimento.
+    const newMatch = page.getByRole('button', { name: 'NOVA PARTIDA' });
+    await expect(page.getByRole('button', { name: /RENASCER NA VILA/ })).toHaveCount(0);
     const mainMenu = page.getByRole('button', { name: 'MENU PRINCIPAL' });
-    await expect(respawn).toBeVisible({ timeout: 30_000 });
+    await expect(newMatch).toBeVisible({ timeout: 30_000 });
     await expect(mainMenu).toBeVisible();
 
     await mainMenu.click();
 
-    await expect(respawn).toBeHidden();
+    await expect(newMatch).toBeHidden();
     await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
     expect(await readGameState(page)).toBe('menu');
+  });
+
+  test('RN-3 "Nova partida" troca o jogo e fecha a tela de morte', async ({ page }) => {
+    await startArcade(page);
+    await trackMatch(page);
+    await killPlayer(page);
+    const newMatch = page.getByRole('button', { name: 'NOVA PARTIDA' });
+
+    await newMatch.click({ timeout: 30_000 });
+
+    await expect(newMatch).toBeHidden();
+    await expect.poll(() => readTrackedMatch(page), { timeout: 15_000 }).toMatchObject({ destroyed: 1, tornDown: true });
+    await page.waitForFunction(() => Boolean((window as unknown as GameWindow).gameScene?.player?.body), null, {
+      timeout: 60_000,
+    });
+    await expectFramesAdvancing(page);
+    await expect(page.locator('canvas')).toHaveCount(1);
+    expect(await readGameState(page)).toBe('playing');
+    await expect(newMatch).toBeHidden();
+  });
+
+  test('RN-1 RN-4 RN-5 RN-8 renascer na Safe House, voltar à zona da morte e recuperar o corpo', async ({ page }) => {
+    test.setTimeout(240_000);
+    await startMatch(page, CAMPAIGN_BADGE);
+    await descendAndRender(page);
+    await descendAndRender(page);
+    await page.evaluate(() => {
+      const w = window as unknown as GameWindow;
+      w.useGameStore.getState().equipItem({ id: 'smoke_blade', type: 'weapon', name: 'Lâmina', stats: {} } as never);
+      const { player } = w.gameScene!;
+      const enemy = (w.gameScene!.enemiesGroup.getChildren() as Enemy[]).find((e) => e.active)!;
+      player.setPosition(enemy.x, enemy.y);
+    });
+    await trackMatch(page);
+    await killPlayer(page);
+    const respawn = page.getByRole('button', { name: /RENASCER NA VILA/ });
+
+    await respawn.click({ timeout: 30_000 });
+
+    await expect(respawn).toBeHidden();
+    const readRun = () =>
+      page.evaluate(() => {
+        const w = window as unknown as GameWindow;
+        const scene = w.gameScene!;
+        const { gameState, campaignState, playerStats, equipment } = w.useGameStore.getState();
+        const corpses = (scene.scavengeablesGroup.getChildren() as unknown as { scavengeType: string; x: number; y: number }[])
+          .filter((s) => s.scavengeType === 'player_corpse')
+          .map(({ x, y }) => ({ x, y }));
+        return {
+          gameState,
+          zone: campaignState.currentZone,
+          fullHp: scene.player.stats.hp === scene.player.getEffectiveMaxHp(),
+          frozen: scene.isPaused || scene.physics.world.isPaused,
+          pending: playerStats.droppedCorpse.hasDroppedCorpse,
+          weapon: equipment.weapon?.id ?? null,
+          corpses,
+        };
+      });
+    expect(await readRun()).toEqual({
+      gameState: 'playing',
+      zone: 'safe_house',
+      fullHp: true,
+      frozen: false,
+      pending: true,
+      weapon: null,
+      corpses: [],
+    });
+    expect(await readTrackedMatch(page)).toMatchObject({ destroyed: 0, released: false });
+    let moved = false;
+    for (const key of ['d', 'a', 's', 'w']) moved ||= await holdUntilMoved(page, key);
+    expect(moved, 'o jogador anda depois de renascer').toBe(true);
+
+    const depth = await readFloorDepth(page);
+    await descendFloor(page);
+    await expect.poll(async () => (await readRun()).zone, { timeout: 30_000 }).toBe('fosso_chagas');
+    await expectFramesAdvancing(page, 10);
+    expect(await readFloorDepth(page)).toBe(depth);
+    const back = await readRun();
+    expect(back).toMatchObject({ pending: true, weapon: null });
+    expect(back.corpses).toHaveLength(1);
+
+    const buried = await page.evaluate(({ x, y }) => {
+      const scene = (window as unknown as GameWindow).gameScene!;
+      return scene.physics.overlapRect(x - 10, y - 12, 20, 24, false, true).filter((body) =>
+        scene.wallsGroup.contains((body as Phaser.Physics.Arcade.StaticBody).gameObject as never),
+      ).length;
+    }, back.corpses[0]);
+    expect(buried, 'paredes sobre o corpo').toBe(0);
+
+    await page.evaluate(({ x, y }) => {
+      const scene = (window as unknown as GameWindow).gameScene!;
+      scene.player.isInvulnerable = true;
+      (scene.player as unknown as { invulnerableTimer: number }).invulnerableTimer = 600_000;
+      scene.player.setPosition(x, y);
+    }, back.corpses[0]);
+    await expect(async () => {
+      await page.keyboard.press('e', { delay: 80 });
+      await expect.poll(async () => (await readRun()).pending, { timeout: 8_000 }).toBe(false);
+    }).toPass({ timeout: 40_000 });
+    expect((await readRun()).weapon).toBe('smoke_blade');
   });
 
   test('SM-1 inventário abre durante a partida', async ({ page }) => {
@@ -389,13 +491,19 @@ test.describe('fumaça de uma partida', () => {
     await expect.poll(() => readTrackedMatch(page), { timeout: 15_000 }).toEqual(DESTROYED_MATCH);
   });
 
-  test('PD-1 morrer destrói o jogo e limpa a cena', async ({ page }) => {
+  test('PD-1 morrer mantém o jogo; sair da tela de morte o destrói e limpa a cena', async ({ page }) => {
     await startArcade(page);
     await trackMatch(page);
 
     await killPlayer(page);
 
-    await expect(page.getByRole('button', { name: 'MENU PRINCIPAL' })).toBeVisible({ timeout: 30_000 });
+    const mainMenu = page.getByRole('button', { name: 'MENU PRINCIPAL' });
+    await expect(mainMenu).toBeVisible({ timeout: 30_000 });
+    expect(await readGameState(page)).toBe('dead');
+    await expectFramesAdvancing(page, 10);
+    expect(await readTrackedMatch(page)).toMatchObject({ destroyed: 0, released: false });
+
+    await mainMenu.click();
     await expect.poll(() => readTrackedMatch(page), { timeout: 15_000 }).toEqual(DESTROYED_MATCH);
   });
 

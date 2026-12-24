@@ -11,11 +11,11 @@ async function die(page: Page) {
   });
   await page.waitForFunction(() => (window as any).gameScene?.combatEffects && (window as any).gameScene.player);
   await page.evaluate(() => (window as any).gameScene.combatEffects.triggerGameOver());
-  await expect(page.getByRole('button', { name: /RENASCER NA VILA/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /NOVA PARTIDA/ })).toBeVisible();
 }
 
 function actionButtons(page: Page) {
-  const restart = page.getByRole('button', { name: /RENASCER NA VILA/ });
+  const restart = page.getByRole('button', { name: /NOVA PARTIDA/ });
   return [restart, restart.locator('xpath=following-sibling::button')];
 }
 

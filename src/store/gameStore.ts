@@ -11,7 +11,12 @@ import campaignQuestsData from '../data/campaignQuests.json';
 import campaignItemsData from '../data/campaignItems.json';
 import talentsData from '../data/talents.json';
 
-type GameStateStatus = 'menu' | 'playing' | 'paused';
+/** `dead`: tela de morte aberta; o Phaser continua montado e congelado. */
+type GameStateStatus = 'menu' | 'playing' | 'paused' | 'dead';
+
+type CorpseLoot = Pick<DroppedCorpse, 'equipment' | 'curatives'>;
+
+const MAX_EQUIPPED_RELICS = 3;
 
 interface GameStore {
   // Game Status
@@ -131,6 +136,8 @@ interface GameStore {
   equipment: EquipmentSlots;
   equipItem: (item: LootItem | RelicItem) => void;
   clearInventoryOnDeath: () => void;
+  /** Deixa equipamento e curativos no local da morte, somados ao corpo pendente. */
+  dropCorpse: (spot: { zone: BiomeType; x: number; y: number }) => void;
   retrieveCorpseLoot: () => void;
   recentLootLog: string[];
   addLootLog: (msg: string) => void;
@@ -144,9 +151,12 @@ interface GameStore {
   setLevelUpData: (data: { level: number; choices: UpgradeOption[] } | null) => void;
   gameOverStats: PlayerStats | null;
   setGameOverStats: (stats: PlayerStats | null) => void;
+  /** Fecha a tela de morte e descarta o pedido de renascer e o corpo pendente. */
+  resetDeathState: () => void;
 
   // Real-time Stats
   playerStats: PlayerStats;
+  /** `droppedCorpse` é ignorado: só a store o conhece (`dropCorpse`, `setDroppedCorpse`). */
   setPlayerStats: (stats: PlayerStats) => void;
   setUnconscious: (unconscious: boolean) => void;
   setStatusCondition: (condition: 'bleeding' | 'poison' | 'infection', active: boolean) => void;
@@ -317,13 +327,32 @@ function persistCampaignSnapshot(gameMode: GameMode, campaignState: CampaignStat
   });
 }
 
+/** Junta dois conteúdos: no conflito de espaço fica o mais recente; curativos somam. */
+function mergeCorpseLoot(newer: CorpseLoot, older: CorpseLoot): CorpseLoot {
+  return {
+    equipment: {
+      weapon: newer.equipment.weapon ?? older.equipment.weapon,
+      armor: newer.equipment.armor ?? older.equipment.armor,
+      // Mesma ordem de `equipItem`: a mais antiga primeiro.
+      relics: [...older.equipment.relics, ...newer.equipment.relics].slice(-MAX_EQUIPPED_RELICS),
+    },
+    curatives: {
+      bandages: newer.curatives.bandages + older.curatives.bandages,
+      antidotes: newer.curatives.antidotes + older.curatives.antidotes,
+      antibiotics: newer.curatives.antibiotics + older.curatives.antibiotics,
+    },
+  };
+}
+
 const loadedCampaignState = loadCampaignState();
 
 export const useGameStore = create<GameStore>((set, get) => ({
   gameState: 'menu',
   // Voltar ao menu encerra a partida: o painel de ajustes rápidos não sobrevive a ela.
-  setGameState: (state) =>
-    set(state === 'menu' ? { gameState: state, isQuickSettingsOpen: false } : { gameState: state }),
+  setGameState: (state) => {
+    set(state === 'menu' ? { gameState: state, isQuickSettingsOpen: false } : { gameState: state });
+    if (state === 'menu') get().resetDeathState();
+  },
 
   // Campaign State Initializer — carrega o progresso salvo (zona, quests,
   // magias desbloqueadas, gameMode) do localStorage; `activeDialogueTree`/
@@ -971,15 +1000,32 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }));
     get().bumpCosmeticTint();
   },
+  dropCorpse: (spot) => {
+    const { equipment, playerStats } = get();
+    const pending = playerStats.droppedCorpse;
+    const carried: CorpseLoot = { equipment, curatives: playerStats.curatives };
+    get().setDroppedCorpse({
+      ...spot,
+      ...(pending.hasDroppedCorpse ? mergeCorpseLoot(carried, pending) : carried),
+      hasDroppedCorpse: true,
+      droppedTimestamp: Date.now(),
+    });
+    get().clearInventoryOnDeath();
+  },
   retrieveCorpseLoot: () => {
     const state = get();
     const corpse = state.playerStats.droppedCorpse;
     if (corpse.hasDroppedCorpse) {
+      const { equipment, curatives } = mergeCorpseLoot(
+        { equipment: state.equipment, curatives: state.playerStats.curatives },
+        corpse,
+      );
+      saveEquippedRelicIds(equipment.relics.map((r) => r.id));
       set({
-        equipment: corpse.equipment,
+        equipment,
         playerStats: {
           ...state.playerStats,
-          curatives: corpse.curatives,
+          curatives,
           droppedCorpse: { ...corpse, hasDroppedCorpse: false }
         }
       });
@@ -1002,9 +1048,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
   
   gameOverStats: null,
   setGameOverStats: (stats) => set({ gameOverStats: stats }),
+  resetDeathState: () => set((state) => ({
+    gameOverStats: null,
+    respawnRequested: false,
+    playerStats: { ...state.playerStats, droppedCorpse: defaultPlayerStats.droppedCorpse },
+  })),
 
   playerStats: { ...defaultPlayerStats },
-  setPlayerStats: (stats) => set({ playerStats: stats }),
+  setPlayerStats: (stats) => set((state) => ({
+    playerStats: { ...stats, droppedCorpse: state.playerStats.droppedCorpse }
+  })),
   setUnconscious: (unconscious) => set((state) => ({
     playerStats: { ...state.playerStats, isUnconscious: unconscious }
   })),

@@ -257,7 +257,7 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
       }
     }
     if (gameSceneRef.current) {
-      gameSceneRef.current.isPaused = gameState === 'paused';
+      gameSceneRef.current.isPaused = gameState !== 'playing';
     }
   }, [gameState]);
 
