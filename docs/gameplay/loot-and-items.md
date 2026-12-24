@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-24
 **Método:** estático
 **Fonte:** `src/components/InventoryModal.tsx`, `src/components/hud/LootLog.tsx`, `src/data/campaignItems.json`, `src/data/relics.json`
 
@@ -45,6 +45,7 @@ Não há afixos aleatórios no item: os atributos são fixos por tipo e raridade
 - Tocar no item chama `CollisionHandlers.handleCollectLoot`: equipa na hora (sem confirmação, sem mochila), via `Player.equipLoot` e `gameStore.equipItem`.
 - `equipItem`: weapon e armor substituem o slot; relic entra em `equipment.relics` (máximo 3; cheio, descarta a mais antiga). `equipment` é `{ weapon, armor, relics }`. Só os ids de `relics` são persistidos (`saveEquippedRelicIds`); weapon e armor não persistem.
 - `Player.equipLoot` soma em `player.stats`: `maxHpBonus` (e cura o mesmo valor), `damageMultiplier` e `lifestealBonus` (em `vampirism`). Não subtrai o item substituído: os bônus acumulam em `stats` a cada pickup, enquanto a store guarda só o item atual. `critChanceBonus`, `cooldownReductionBonus` e `hpRegenBonus` de itens gerados não são lidos por nenhum sistema de gameplay.
+- Renascimento: o HP volta ao máximo efetivo e os status são curados; o corpo fica guardado (morrer na Safe House não derruba nada); segunda morte junta os corpos, e em arma/armadura vale o mais recente; recuperar o corpo junta com o que o jogador tem.
 - Morte: `GameScene` chama `clearInventoryOnDeath` (zera weapon, armor, relics e curativos); `retrieveCorpseLoot` (chamado em `ScavengingSystem`) devolve `droppedCorpse.equipment` e curativos.
 - `recentLootLog` guarda as 5 mensagens mais recentes (`addLootLog`), exibidas em `hud/LootLog.tsx`.
 

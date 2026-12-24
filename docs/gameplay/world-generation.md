@@ -63,6 +63,7 @@ Inimigos (`buildDungeonMap`, bioma != safe_house e != gloomy_woods): onda `waves
 
 - Safe House: `revealDescentDoor` (porta `tile_door`, tocha) ativa no início; Arcade/demais andares: `CombatEffectsSystem.handleEnemyDeath` chama `revealDescentPortal` (sprite `spr_portal` girando, brilho) quando `enemiesGroup.countActive() === 0` e `pendingEnemySpawns` vazio.
 - `GameScene.update`: portal ativo e distância ao jogador < 35 px chama `advanceToNextFloor`.
+- Renascimento (Campanha): volta à Safe House; com corpo pendente, a porta leva à zona do corpo, sem prêmio de andar nem mudança de profundidade.
 - `advanceToNextFloor`: som, `ContractSystem.onFloorCompleted`, Campanha avança a zona, `currentFloorDepth++`, cura 35 HP e 50 de mana, limpa grupos (paredes, baús, coletáveis, `Scavengeable`, loot, manchas), devolve os projéteis do jogador e dos inimigos ao pool, perde o cadáver do jogador se não coletado, destrói pelo `FloorScope` o que o andar e os chunks criaram (inimigos restantes e tochas incluídos; as tochas nascem de novo em cada `buildDungeonMap`, exceto em `gloomy_woods`, que não tem tochas), `buildDungeonMap(1920, 1440, depth)`.
 - Banner `showFloorBanner` mostra título por `(depth-1) % 4` (4 títulos).
 

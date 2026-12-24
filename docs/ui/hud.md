@@ -10,7 +10,7 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 
 ## Montagem
 
-`App.tsx` renderiza `PhaserGame` e `GameplayHUD` (lazy) quando `gameState` é `playing` ou `paused`. `GameplayHUD` recebe só `getCooldownRemaining(spellId)` (lê `gameSceneRef.current.player`) e lê o resto de `useGameStore`. O overlay "JOGO PAUSADO" (CONTINUAR, CONFIG, SAIR) é de `App.tsx`; `ActionButtons`, ESC e Start do gamepad alternam a pausa (`PlayerInputSystem`).
+`App.tsx` renderiza `PhaserGame` e `GameplayHUD` (lazy) quando `gameState` é `playing` ou `paused`. `GameplayHUD` recebe só `getCooldownRemaining(spellId)` (lê `gameSceneRef.current.player`) e lê o resto de `useGameStore`. O overlay "JOGO PAUSADO" (CONTINUAR, CONFIG, SAIR) é de `App.tsx`; `ActionButtons`, ESC e Start do gamepad alternam a pausa (`PlayerInputSystem`). Em `dead` (tela de morte) o Phaser continua montado, sem HUD.
 
 ## Componentes do HUD
 

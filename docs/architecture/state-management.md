@@ -10,7 +10,7 @@ Descreve `src/store/gameStore.ts` (1272 linhas) e como React e Phaser trocam inf
 
 ## Store
 
-`useGameStore` (Zustand 5, `create<GameStore>`) guarda, entre outros: `gameState` (`'menu' | 'playing' | 'paused'`), `playerStats`, `equipment`, `settings`, `highScores`, `bloodCrystals`, `talentLevels`, `codexState`, `unlockedRelics`, `prestige`, `gameMode` e `campaignState` (zona, quests, diálogo ativo, magias liberadas), flags de abertura de modais (`isInventoryOpen` etc.), `achievements`, `runStats`, `minimapRooms`, `currentTarget`, `activeScavengeable`, `closestNPCType`, `activeContracts`, `activeModifiers`, `onboarding`.
+`useGameStore` (Zustand 5, `create<GameStore>`) guarda, entre outros: `gameState` (`'menu' | 'playing' | 'paused' | 'dead'`), `playerStats`, `equipment`, `settings`, `highScores`, `bloodCrystals`, `talentLevels`, `codexState`, `unlockedRelics`, `prestige`, `gameMode` e `campaignState` (zona, quests, diálogo ativo, magias liberadas), flags de abertura de modais (`isInventoryOpen` etc.), `achievements`, `runStats`, `minimapRooms`, `currentTarget`, `activeScavengeable`, `closestNPCType`, `activeContracts`, `activeModifiers`, `onboarding`.
 
 Não há middleware `persist`/`devtools`. Persistência é explícita: as ações do store chamam `save*()` de `src/utils/localStorage.ts` (e `load*()` na inicialização). Esse arquivo valida com Zod (`BloodCrystalsSchema`, `TalentLevelsSchema`, `PrestigeDataSchema` e outros; vários usam `.strict()`), com `.catch(...)` de fallback; `src/utils/SaveMigration.ts` também importa Zod.
 

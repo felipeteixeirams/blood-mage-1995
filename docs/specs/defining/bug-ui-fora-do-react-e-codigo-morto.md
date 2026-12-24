@@ -51,7 +51,7 @@ Proposta: a UI segue a regra do projeto (React), o `GameOverModal` e o HUD não 
 
 ## Critérios de aceite (provisórios)
 - **UI-1** O GameOverModal não deve receber props que nenhum botão use.
-- **UI-2** Quando o jogador toca em "Renascer na Vila", o GameOverModal deve chamar `setRespawnRequested(true)`.
+- **UI-2** Quando o jogador toca em "Renascer na Vila", na Campanha, o GameOverModal deve chamar `setRespawnRequested(true)` (no Arcade o botão é "Nova partida" e chama `onRestart`; resolvido em 2026-12-24).
 - **UI-3** O menu principal, as configurações e os recordes não devem criar texto nem botão dentro de cenas Phaser.
 - **UI-4** O GameplayHUD não deve conter estado ou função sem uso (`aimJoystick`, `splatters`, `handleBackgroundTapRemoved`).
 - **UI-5** O AchievementToast deve usar a mesma biblioteca de animação dos demais componentes do HUD.
