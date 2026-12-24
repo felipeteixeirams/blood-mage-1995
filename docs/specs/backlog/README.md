@@ -9,5 +9,6 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [Renascer não faz nada](bug-progressao-renascer.md) | Onda 0 da auditoria: PRG-03, TEC-02. |
 | [Cada partida deixa um jogo Phaser vivo](bug-docs-phaser-nao-destruido.md) | Onda 0 da auditoria: TEC-01. |
 | [Pausa e janelas não pausam o jogo](bug-ui-pausa-real.md) | Onda 0 da auditoria: CMB-06, TEC-04, PRG-12, CMB-25. |
+| [Tochas soltas na floresta](bug-mundo-tochas-na-floresta.md) | A floresta não deve ter tochas. |
 
 Visão geral e ciclo de vida: [specs](../README.md).
