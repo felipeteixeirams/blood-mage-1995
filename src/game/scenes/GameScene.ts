@@ -697,7 +697,7 @@ export class GameScene extends Phaser.Scene {
     player.stats.hp = player.getEffectiveMaxHp();
     player.setVelocity(0, 0);
     player.setAlpha(1.0);
-    player.clearTint();
+    player.applyCosmeticTint();
 
     this.scavengingSystem.cancelScavenging();
     this.postFX?.reset();
