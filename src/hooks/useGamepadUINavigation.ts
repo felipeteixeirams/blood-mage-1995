@@ -8,6 +8,8 @@ export interface UseGamepadUINavigationOptions {
   defaultIndex?: number;
   selector?: string;
   horizontalGridColumns?: number;
+  /** `false`: Start não clica no elemento focado (na partida ele alterna a pausa). */
+  startClicks?: boolean;
 }
 
 export function useGamepadUINavigation({
@@ -17,6 +19,7 @@ export function useGamepadUINavigation({
   defaultIndex = 0,
   selector = 'button:not([disabled]), [role="button"]:not([aria-disabled="true"]), input:not([disabled]), a[href], [tabindex="0"]',
   horizontalGridColumns,
+  startClicks = true,
 }: UseGamepadUINavigationOptions) {
   const [focusedIndex, setFocusedIndex] = useState<number>(defaultIndex);
   const lastNavTimeRef = useRef<number>(0);
@@ -148,8 +151,10 @@ export function useGamepadUINavigation({
             }
           }
 
-          // Botão A (Confirmar / Clicar)
-          if ((btnA || btnStart) && !prevButtonAPressedRef.current && !prevButtonStartPressedRef.current) {
+          // Botão A (Confirmar / Clicar); Start também, salvo com `startClicks: false`
+          const confirm = btnA || (startClicks && btnStart);
+          const wasConfirming = prevButtonAPressedRef.current || (startClicks && prevButtonStartPressedRef.current);
+          if (confirm && !wasConfirming) {
             const currentEl = elements[focusedIndex];
             if (currentEl) {
               soundEngine.playButtonClick();
@@ -179,7 +184,7 @@ export function useGamepadUINavigation({
     return () => {
       cancelAnimationFrame(animFrameId);
     };
-  }, [isActive, focusedIndex, getFocusableElements, updateVisualFocus, onClose, horizontalGridColumns]);
+  }, [isActive, focusedIndex, getFocusableElements, updateVisualFocus, onClose, horizontalGridColumns, startClicks]);
 
   return {
     focusedIndex,

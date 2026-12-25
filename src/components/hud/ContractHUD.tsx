@@ -3,7 +3,12 @@ import { useGameStore } from '../../store/gameStore';
 import { ChevronDown, ChevronUp, Scroll } from 'lucide-react';
 import { soundEngine } from '../../utils/soundEngine';
 
-export const ContractHUD: React.FC = () => {
+interface ContractHUDProps {
+  /** Lista aberta, sem recolher, na largura do contêiner (menu de pausa). */
+  alwaysOpen?: boolean;
+}
+
+export const ContractHUD: React.FC<ContractHUDProps> = ({ alwaysOpen = false }) => {
   const { activeContracts } = useGameStore();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -19,7 +24,7 @@ export const ContractHUD: React.FC = () => {
     setIsOpen((prev) => !prev);
   };
 
-  if (!isOpen) {
+  if (!isOpen && !alwaysOpen) {
     return (
       <button
         onClick={toggleOpen}
@@ -47,7 +52,7 @@ export const ContractHUD: React.FC = () => {
         e.stopPropagation();
         e.nativeEvent?.stopImmediatePropagation?.();
       }}
-      className="bg-[#0f0b09]/95 border-2 border-[#b8860b]/50 p-2 shadow-[4px_4px_12px_rgba(0,0,0,0.85)] w-[180px] sm:w-[220px] transition-all duration-200 flex flex-col gap-1.5 relative pointer-events-auto text-left select-none font-pixel"
+      className={`bg-[#0f0b09]/95 border-2 border-[#b8860b]/50 p-2 shadow-[4px_4px_12px_rgba(0,0,0,0.85)] ${alwaysOpen ? 'w-full' : 'w-[180px] sm:w-[220px]'} transition-all duration-200 flex flex-col gap-1.5 relative pointer-events-auto text-left select-none font-pixel`}
     >
       {/* Cantoneiras decorativas */}
       <div className="absolute top-0.5 left-0.5 w-1 h-1 border-t border-l border-[#b8860b]" />
@@ -57,25 +62,27 @@ export const ContractHUD: React.FC = () => {
 
       {/* Cabeçalho com botão para minimizar */}
       <div
-        onClick={toggleOpen}
-        className="flex justify-between items-center border-b border-[#b8860b]/30 pb-1 cursor-pointer hover:brightness-125"
-        title="Clique para recolher/minimizar"
+        onClick={alwaysOpen ? undefined : toggleOpen}
+        className={`flex justify-between items-center border-b border-[#b8860b]/30 pb-1 ${alwaysOpen ? '' : 'cursor-pointer hover:brightness-125'}`}
+        title={alwaysOpen ? undefined : 'Clique para recolher/minimizar'}
       >
         <div className="flex items-center gap-1 text-[8px] text-[#e8c76a] font-bold">
           <Scroll size={9} className="text-[#e8c76a]" />
           <span className="tracking-wider uppercase">CONTRATOS ({completedCount}/{totalCount})</span>
         </div>
-        <button
-          onClick={toggleOpen}
-          className="text-[#e8c76a] hover:text-white p-0.5 transition cursor-pointer"
-          title="Recolher painel"
-        >
-          <ChevronUp size={10} className="text-[#b8860b]" />
-        </button>
+        {!alwaysOpen && (
+          <button
+            onClick={toggleOpen}
+            className="text-[#e8c76a] hover:text-white p-0.5 transition cursor-pointer"
+            title="Recolher painel"
+          >
+            <ChevronUp size={10} className="text-[#b8860b]" />
+          </button>
+        )}
       </div>
 
       {/* Lista de Contratos */}
-      <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-0.5">
+      <div className={`flex flex-col gap-1.5 ${alwaysOpen ? '' : 'max-h-40 overflow-y-auto pr-0.5'}`}>
         {activeContracts.map((c) => {
           const isDone = c.completed || c.progress >= c.target;
           return (

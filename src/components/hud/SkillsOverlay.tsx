@@ -410,7 +410,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
 
   return (
     <div className="flex flex-col items-end gap-2 pointer-events-auto">
-      {/* Hide Preset Editor button in edit mode */}
+      {/* Painel "Skills no HUD", aberto pela pausa; fora do modo de edição */}
       {!isEditingHUD && <SkillPresetEditor />}
 
       {/* Arc layout container */}

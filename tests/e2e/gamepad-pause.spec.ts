@@ -42,14 +42,16 @@ async function startGame(page: Page): Promise<void> {
   });
 }
 
-async function tapStart(page: Page): Promise<void> {
+async function tapPad(page: Page, index: number): Promise<void> {
   const set = (pressed: boolean) =>
-    page.evaluate((value) => ((window as unknown as GameWindow).__pad.buttons[9].pressed = value), pressed);
+    page.evaluate(([i, value]) => ((window as unknown as GameWindow).__pad.buttons[i].pressed = value), [index, pressed] as const);
   await set(true);
   await page.waitForTimeout(300);
   await set(false);
   await page.waitForTimeout(300);
 }
+
+const tapStart = (page: Page) => tapPad(page, 9);
 
 test('GP-1 analógico esquerdo move o jogador', async ({ page }) => {
   await startGame(page);
@@ -87,14 +89,33 @@ test('GP-2 GP-3 ESC e Start alternam a pausa; ESC fecha a janela antes', async (
   await tapStart(page);
   await expect(paused).toBeHidden();
 
-  await page.getByTitle('Ajustes Rápidos').click();
+  // PM-5: os Ajustes abrem pela pausa, que some e volta ao fechar.
+  await page.getByTitle('Pausar').click();
+  await page.getByRole('button', { name: 'AJUSTES RÁPIDOS' }).click();
   const quickSettings = page.getByRole('heading', { name: 'AJUSTES RÁPIDOS' });
   await expect(quickSettings).toBeVisible();
+  await expect(paused).toBeHidden();
   await tapStart(page);
+  await expect(quickSettings).toBeVisible();
   await expect(paused).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(quickSettings).toBeHidden();
+  await expect(paused).toBeVisible();
+  expect(await gameState(page)).toBe('paused');
+
+  // PM-7: Start continua a partida sem acionar o botão focado, que abriria uma janela.
+  await expect(page.getByRole('button', { name: 'CONTINUAR' })).toBeFocused();
+  await tapPad(page, 15);
+  await expect(page.getByRole('button', { name: 'CONTINUAR' })).not.toBeFocused();
+  await tapStart(page);
+  await expect(paused).toBeHidden();
   expect(await gameState(page)).toBe('playing');
+  const openWindows = await page.evaluate(() =>
+    Object.entries((window as unknown as GameWindow).useGameStore.getState())
+      .filter(([key, value]) => /^is\w+Open$/.test(key) && value === true)
+      .map(([key]) => key)
+  );
+  expect(openWindows).toEqual([]);
 
   await page.keyboard.press('i');
   const inventory = page.getByRole('heading', { name: 'INVENTÁRIO & RELÍQUIAS MÍSTICAS' });
@@ -102,4 +123,15 @@ test('GP-2 GP-3 ESC e Start alternam a pausa; ESC fecha a janela antes', async (
   await page.keyboard.press('Escape');
   await expect(inventory).toBeHidden();
   expect(await gameState(page)).toBe('playing');
+
+  // PM-9: T e P seguem abrindo as janelas direto do jogo.
+  for (const [key, flag] of [['t', 'isTalentsOpen'], ['p', 'isPrestigeOpen']] as const) {
+    const isOpen = () =>
+      page.evaluate((name) => (window as unknown as GameWindow).useGameStore.getState()[name], flag);
+    await page.keyboard.press(key);
+    expect(await isOpen()).toBe(true);
+    await page.keyboard.press('Escape');
+    expect(await isOpen()).toBe(false);
+    expect(await gameState(page)).toBe('playing');
+  }
 });

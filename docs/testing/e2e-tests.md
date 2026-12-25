@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke` e `main-menu` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 84 testes em 16 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 120 testes em 17 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -39,6 +39,8 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `gameplay.spec.ts` | 1 | Congela o relógio, aciona `ARCADE` no menu e espera `#phaser-container canvas` |
 | `menu.spec.ts` | 29 | UI-09 (ME-1 a ME-3) e Grimório (GO-1 a GO-8 em 568x320, 844x390 e 1280x720) |
 | `gamepad-menu.spec.ts` | 8 | Tela inicial e menu com gamepad falso, inclusive botão segurado na abertura |
+| `gamepad-pause.spec.ts` | 2 | Gamepad falso em jogo: analógico move; Esc e Start alternam a pausa, sem clicar no botão focado; Ajustes Rápidos abertos pela pausa voltam a ela; I, T e P |
+| `pause-menu.spec.ts` | 4 | HUD em 800x414 e 568x320: botão "Pausar" de 48x48, topo direito fora do painel de vida, pausa dentro da tela e "SKILLS NO HUD" por toque |
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |
 | `spec10-validation.spec.ts` | 2 | Entra no jogo via `window.useGameStore` e `window.gameScene`, captura imagens dos 8 inimigos e do ambiente em `tests/e2e/screenshots/` |
 | `safe-house-animations.spec.ts` | 11 | Canvas sem tela preta, boot da `GameScene`, bioma Safe House (`/?biome=safe_house`), Maelen, lareira, portal, baú, props, limpeza no shutdown, FPS e ausência de erros de console |
@@ -66,6 +68,7 @@ A tela inicial e o menu são React (`src/components/menu/`). Os auxiliares de `t
 
 ## Não validado
 
-- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke` e `main-menu`).
+- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `gamepad-pause`, `pause-menu`, `hud-overlays`, `quick-settings-mobile` e `dash-touch`).
+- `dash-touch.spec.ts` é instável: um nível ganho durante o teste congela a recarga da esquiva e o teste estoura o tempo (visto em 2026-12-25, também sem o menu de pausa novo).
 - Que os baselines `win32` vêm do ambiente do responsável (inferido só pelo nome do arquivo).
 - Que `spec10-validation.spec.ts` funciona; só foi lida a estrutura.

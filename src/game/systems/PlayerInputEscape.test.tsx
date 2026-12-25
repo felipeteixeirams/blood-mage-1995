@@ -159,9 +159,9 @@ describe('UI-01: ESC fecha "Skills no HUD"', () => {
     const container = document.body.appendChild(document.createElement('div'));
     const editorRoot = createRoot(container);
     await act(async () => editorRoot.render(<SkillPresetEditor />));
-    await act(async () => container.querySelector('button')?.click());
+    await open({ isSkillEditorOpen: true });
     expect(state().isSkillEditorOpen).toBe(true);
-    expect(container.textContent).toContain('SKILLS NO HUD');
+    expect(document.body.textContent).toContain('SKILLS NO HUD');
     await act(async () => editorRoot.unmount());
     expect(state().isSkillEditorOpen).toBe(false);
     container.remove();
