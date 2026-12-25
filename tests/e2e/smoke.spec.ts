@@ -12,17 +12,12 @@ import { chromium, test as base, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
 import type { Enemy } from '../../src/game/objects/Enemy';
 import type { GameScene } from '../../src/game/scenes/GameScene';
+import { clickMenu, openMainMenu } from './helpers/menu';
 
 type GameWindow = Window & {
   useGameStore: typeof useGameStore;
   gameScene: GameScene | null;
 };
-
-/** Cópia de `BASE_W`/`BASE_H` da TitleScene (importá-la traria o Phaser para o Node). */
-const TITLE_SIZE = { width: 960, height: 540 };
-/** Centro dos botões "ARCADE" e "CAMPANHA", desenhados no canvas pela TitleScene. */
-const ARCADE_BADGE = { x: TITLE_SIZE.width / 2 + 120, y: TITLE_SIZE.height - 62 };
-const CAMPAIGN_BADGE = { x: TITLE_SIZE.width / 2 - 120, y: TITLE_SIZE.height - 62 };
 
 /** Chromium pré-instalado de ambientes que não baixam o navegador da versão do projeto. */
 const SYSTEM_CHROMIUM = '/opt/pw-browsers/chromium';
@@ -44,14 +39,6 @@ if (!existsSync(chromium.executablePath()) && existsSync(SYSTEM_CHROMIUM)) {
   test.use({ launchOptions: { executablePath: SYSTEM_CHROMIUM } });
 }
 
-/** Carrega o jogo e espera a splash sair e o canvas do menu aparecer. */
-async function openMainMenu(page: Page): Promise<void> {
-  await page.goto('/');
-  await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('DOS.V 6.66')).toBeHidden({ timeout: 30_000 });
-  await expect(page.locator('canvas')).toBeVisible();
-}
-
 function readGameState(page: Page): Promise<string> {
   return page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().gameState);
 }
@@ -71,33 +58,24 @@ async function expectFramesAdvancing(page: Page, frames = 60): Promise<void> {
 }
 
 /** Carrega o jogo e entra numa partida pelo menu. */
-async function startMatch(page: Page, badge: { x: number; y: number }): Promise<void> {
+async function startMatch(page: Page, mode: MatchMode): Promise<void> {
   await openMainMenu(page);
-  await enterMatch(page, badge);
+  await enterMatch(page, mode);
 }
 
 /** Do menu já aberto, clica no botão do modo e espera o jogador existir e o loop rodar. */
-async function enterMatch(page: Page, badge: { x: number; y: number }): Promise<void> {
-  const canvas = page.locator('canvas');
-  // O botão só existe depois do create() da TitleScene: repete o clique até pegar.
-  await expect(async () => {
-    if ((await readGameState(page)) !== 'playing') {
-      const box = await canvas.boundingBox();
-      if (!box) throw new Error('canvas do menu sem caixa');
-      await page.mouse.click(
-        box.x + (badge.x / TITLE_SIZE.width) * box.width,
-        box.y + (badge.y / TITLE_SIZE.height) * box.height,
-      );
-    }
-    expect(await readGameState(page)).toBe('playing');
-  }).toPass({ timeout: 30_000 });
+async function enterMatch(page: Page, mode: MatchMode): Promise<void> {
+  await clickMenu(page, mode);
+  expect(await readGameState(page)).toBe('playing');
   await page.waitForFunction(() => Boolean((window as unknown as GameWindow).gameScene?.player?.body), null, {
     timeout: 60_000,
   });
   await expectFramesAdvancing(page, 30);
 }
 
-const startArcade = (page: Page): Promise<void> => startMatch(page, ARCADE_BADGE);
+type MatchMode = 'ARCADE' | 'CAMPANHA';
+
+const startArcade = (page: Page): Promise<void> => startMatch(page, 'ARCADE');
 
 function readPlayerPosition(page: Page): Promise<{ x: number; y: number }> {
   return page.evaluate(() => {
@@ -285,7 +263,7 @@ test.describe('fumaça de uma partida', () => {
 
   test('TA-2 Campanha percorre todas as zonas sem travar', async ({ page }) => {
     test.setTimeout(240_000);
-    await startMatch(page, CAMPAIGN_BADGE);
+    await startMatch(page, 'CAMPANHA');
     const readZone = () =>
       page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().campaignState.currentZone);
     expect(await readZone()).toBe('safe_house');
@@ -392,7 +370,7 @@ test.describe('fumaça de uma partida', () => {
 
   test('RN-1 RN-4 RN-5 RN-8 renascer na Safe House, voltar à zona da morte e recuperar o corpo', async ({ page }) => {
     test.setTimeout(240_000);
-    await startMatch(page, CAMPAIGN_BADGE);
+    await startMatch(page, 'CAMPANHA');
     await descendAndRender(page);
     await descendAndRender(page);
     await page.evaluate(() => {
@@ -623,7 +601,7 @@ test.describe('fumaça de uma partida', () => {
     await openMainMenu(page);
 
     for (let i = 1; i <= 20; i++) {
-      await enterMatch(page, ARCADE_BADGE);
+      await enterMatch(page, 'ARCADE');
       await exitToMenu(page);
       expect(warnings, `avisos até o ciclo ${i}`).toEqual([]);
     }

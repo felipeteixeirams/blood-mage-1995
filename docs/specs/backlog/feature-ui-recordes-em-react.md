@@ -4,7 +4,7 @@
 **Estágio:** backlog
 **Aprovação do responsável:** aprovada por responsável em 2026-12-25
 **Classe:** A
-**Depende de:** [UI-09](bug-ui-testes-de-menu-por-nome-e-gamepad.md), [UI-07](feature-ui-tela-inicial-e-menu-react.md)
+**Depende de:** UI-09 (entregue), [UI-07](feature-ui-tela-inicial-e-menu-react.md)
 **Prioridade:** P3 (sugerida)
 **Esforço:** —
 

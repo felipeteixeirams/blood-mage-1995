@@ -13,7 +13,7 @@ O pre-commit roda `docs:check` e `verify` (assets + typecheck + build); nem os t
 |---|---|---|
 | [verification-scripts](verification-scripts.md) | Scripts reais do `package.json`, `verify-assets`, hook de pre-commit | verificado |
 | [unit-tests](unit-tests.md) | Configuração do Vitest, `tests/setup.ts`, inventário e cobertura | verificado |
-| [e2e-tests](e2e-tests.md) | Playwright: configuração, specs, golden screenshots, problemas encontrados | verificado (leitura e listagem; execução não validada) |
+| [e2e-tests](e2e-tests.md) | Playwright: configuração, specs, golden screenshots, problemas encontrados | verificado (leitura e listagem; execução parcial) |
 
 Veja também a categoria de guardrails: [engineering](../engineering/README.md).
 
