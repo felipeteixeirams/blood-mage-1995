@@ -5,7 +5,6 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | Spec | Resumo |
 |---|---|
 | [Bug: dano por contato passivo de inimigos](bug-combate-dano-por-contato-passivo.md) | O overlay jogador×inimigos causa 40% do dano e status por contato, contra a regra de ataque só via FSM telegrafada; proposta de remover. |
-| [UI-03: Ajustes Rápidos sem rolagem](bug-ui-ajustes-rapidos-sem-rolagem.md) | Em 814x414 o título e "FECHAR CONFIGS" ficam fora da tela. |
 | [UI-05: dica e conquista cobrem janelas](bug-ui-dica-e-conquista-cobrem-janelas.md) | Ocultar a dica e adiar o aviso enquanto há janela aberta. |
 | [UI-06: pouco conteúdo em tela baixa](bug-ui-pouco-conteudo-em-tela-baixa.md) | Compactar Talentos, Prestígio, Áudio e Observabilidade até 500 px de altura. |
 | [Vila: cura e armadura desfeitas](bug-mundo-servicos-da-vila-desfeitos.md) | A `GameScene` sobrescreve os serviços; reproduzir com teste e aplicar no Player vivo. |
