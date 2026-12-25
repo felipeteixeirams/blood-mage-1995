@@ -6,7 +6,6 @@ import { ActionButtons } from './hud/ActionButtons';
 import { LootLog } from './hud/LootLog';
 import { SkillsOverlay } from './hud/SkillsOverlay';
 import { TargetFrame } from './hud/TargetFrame';
-import { ContractHUD } from './hud/ContractHUD';
 import { Minimap } from './hud/Minimap';
 import { QuestTracker } from './hud/QuestTracker';
 import { DialogueModal } from './hud/DialogueModal';
@@ -17,6 +16,7 @@ import palettesData from '../data/palettes.json';
 import { useFloatingJoystick } from '../hooks/useFloatingJoystick';
 import { soundEngine } from '../utils/soundEngine';
 import { selectEffectiveMaxHp, useGameStore } from '../store/gameStore';
+import { useGamepadUINavigation } from '../hooks/useGamepadUINavigation';
 import { hasOpenWindow } from '../game/systems/PlayerInputSystem';
 import { getMaelenDialogueTreeId } from '../types/campaign';
 import {
@@ -82,12 +82,22 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
   // Cooldown timers
   const [activeCooldowns, setCooldowns] = useState<Record<string, number>>({});
 
+  const quickSettingsRef = useRef<HTMLDivElement>(null);
+  const closeQuickSettings = useCallback(() => setQuickSettingsOpen(false), [setQuickSettingsOpen]);
+  const closeRecords = useCallback(() => setRecordsOpen(false), [setRecordsOpen]);
+  useGamepadUINavigation({
+    containerRef: quickSettingsRef,
+    isActive: isQuickSettingsOpen,
+    onClose: closeQuickSettings,
+    startClicks: false,
+  });
+
   // NOTA (2026-08-25): o modal de pausa local (isPauseOpen) foi removido — era
   // um segundo overlay de pausa duplicado do de App.tsx (gameState === 'paused'),
   // que agora é o único, já que <GameplayHUD> continua montado durante a pausa
   // (ver comentário em App.tsx). Os dois nunca deveriam coexistir; manter os
   // dois teria feito dois modais "JOGO PAUSADO" empilhados. handlePauseToggle
-  // agora só seta o gameState — App.tsx cuida do resto.
+  // agora só seta o gameState — `PauseMenu` cuida do resto.
   const handlePauseToggle = useCallback(() => {
     soundEngine.playButtonClick();
     setGameState('paused');
@@ -149,7 +159,10 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
       let changed = false;
 
       // Update values from Phaser remaining cooldowns
-      ['hellfire_nova', 'bone_shield', 'syphon_soul', 'crimson_scythe', 'blood_ritual_circle', 'hemomancy_beam'].forEach(spellId => {
+      [
+        'hellfire_nova', 'syphon_soul', 'bone_shield', 'crimson_scythe',
+        'blood_ritual_circle', 'hemomancy_beam', 'blood_tendrils', 'corpse_burst',
+      ].forEach(spellId => {
         const remaining = getCooldownRemaining(spellId);
         if (remaining > 0) {
           updated[spellId] = remaining;
@@ -256,27 +269,20 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
         <PlayerStatus stats={stats} />
       </div>
 
-      {/* ── TOP CENTER: Area Banner & Time SURVIVED (Discreet Line-Style for Mobile First) ── */}
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 safe-area-top z-20 pointer-events-auto max-w-[280px] md:max-w-[420px] w-full text-center">
-        <GameStats stats={stats} />
-      </div>
-
-      {/* ── TOP RIGHT PANEL: Adaptive Minimap & Actions (Spec 16 Safe Area) ── */}
-      <div className="absolute top-2 right-2 safe-area-right safe-area-top flex flex-col items-end gap-2 z-30 pointer-events-auto">
-
-        <Minimap />
-
-        {/* Console de Botões de Ação Forjados alinhados à largura do Minimapa */}
-        <ActionButtons
-          onPauseToggle={handlePauseToggle}
-          onQuickSettingsToggle={() => setQuickSettingsOpen(!isQuickSettingsOpen)}
-        />
-
-        {/* Só aparece com quest ativa */}
-        <QuestTracker />
-
-        {/* Run contracts panel (Retractile / Compact) */}
-        <ContractHUD />
+      {/* ── TOP RIGHT PANEL: informação, minimapa e pausa (Spec 16 Safe Area) ──
+          A largura da coluna desconta o painel de vida, o minimapa e o botão:
+          o rastreador expandido encolhe em vez de cobrir a vida. */}
+      {/* Minimapa ampliado: a fileira sobe para ficar acima da zona do joystick. */}
+      <div className="absolute top-2 right-2 safe-area-right safe-area-top flex items-start gap-2 z-30 has-[[data-minimap-expanded]]:z-40 pointer-events-none">
+        <div className="flex flex-col items-end gap-1 pointer-events-auto max-w-[calc(100vw-420px)] sm:max-w-[calc(100vw-460px)] [&>*]:max-w-full">
+          <GameStats stats={stats} />
+          {/* Só aparece com quest ativa */}
+          <QuestTracker />
+        </div>
+        <div className="pointer-events-auto empty:hidden">
+          <Minimap />
+        </div>
+        <ActionButtons onPauseToggle={handlePauseToggle} />
       </div>
 
       {/* Docs/specs/12_EXPANSION_FRONTS.md — auditoria de 27/08: este bloco era
@@ -288,8 +294,14 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
 
       {/* ── QUICK CONFIGURATIONS OVERLAY PANEL ── */}
       {isQuickSettingsOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto">
-          <div className="bg-[#0c0a09] border-4 border-double border-[#b8860b] shadow-[0_0_35px_rgba(0,0,0,0.95)] p-5 max-w-sm w-full max-h-full overflow-y-auto touch-pan-y [&>*]:shrink-0 relative flex flex-col gap-2.5 text-left">
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            e.nativeEvent?.stopImmediatePropagation?.();
+          }}
+        >
+          <div ref={quickSettingsRef} className="bg-[#0c0a09] border-4 border-double border-[#b8860b] shadow-[0_0_35px_rgba(0,0,0,0.95)] p-5 max-w-sm w-full max-h-full overflow-y-auto touch-pan-y [&>*]:shrink-0 relative flex flex-col gap-2.5 text-left">
             {/* Cantoneiras */}
             <div className="absolute top-1 left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-[#b8860b]" />
             <div className="absolute top-1 right-1 w-2.5 h-2.5 border-t-2 border-r-2 border-[#b8860b]" />
@@ -298,7 +310,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
 
             <div className="flex justify-between items-center border-b-2 border-[#b8860b]/30 pb-2">
               <h3 className="font-pixel text-[#e8c76a] text-xs font-bold uppercase">AJUSTES RÁPIDOS</h3>
-              <button onClick={() => setQuickSettingsOpen(false)} className="p-1 hover:bg-red-950/40 text-red-400 border border-red-900/40">
+              <button onClick={closeQuickSettings} aria-label="Fechar" className="p-1 hover:bg-red-950/40 text-red-400 border border-red-900/40">
                 <X size={12} />
               </button>
             </div>
@@ -398,6 +410,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                   soundEngine.playButtonClick();
                   setQuickSettingsOpen(false); // Close quick settings
                   setEditingHUD(true); // Open edit mode
+                  setGameState('playing'); // Salvar o layout volta ao jogo
                 }}
                 className="px-2 py-0.5 bg-[#171309] border border-[#b8860b] text-[#e8c76a] hover:bg-[#282216] text-[8px] uppercase tracking-wide cursor-pointer"
               >
@@ -492,7 +505,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
             </div>
 
             <button
-              onClick={() => setQuickSettingsOpen(false)}
+              onClick={closeQuickSettings}
               className="w-full mt-1.5 py-1.5 bg-[#171309] hover:bg-[#282216] border border-[#b8860b] text-[#e8c76a] text-[9px] uppercase font-bold transition shadow-[inset_1px_1px_2px_rgba(0,0,0,0.8)]"
             >
               FECHAR CONFIGS
@@ -527,7 +540,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
 
       {/* ── SKILLS PANEL — bottom corner based on leftHandedMode (Spec 16 Safe Area) ── */}
       <div
-        className={`absolute bottom-5 ${settings.leftHandedMode ? 'left-4 safe-area-left' : 'right-4 safe-area-right'} md:bottom-6 ${settings.leftHandedMode ? 'md:left-6' : 'md:right-6'} safe-area-bottom pointer-events-auto`}
+        className={`absolute bottom-0 ${settings.leftHandedMode ? 'left-4 safe-area-left' : 'right-4 safe-area-right'} ${settings.leftHandedMode ? 'md:left-6' : 'md:right-6'} safe-area-bottom pointer-events-auto`}
         style={{ zIndex: 25, opacity: settings.virtualControlsOpacity }}
       >
         <SkillsOverlay
@@ -836,7 +849,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
       {/* Records Modal */}
       <RecordsDisplay
         isOpen={isRecordsOpen}
-        onClose={() => setRecordsOpen(false)}
+        onClose={closeRecords}
       />
 
       {/* Unified Achievement Notification Toast */}

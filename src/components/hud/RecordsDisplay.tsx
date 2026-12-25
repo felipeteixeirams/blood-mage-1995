@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { RecordEntry } from '../../game/scenes/RecordsScene';
 import { loadHighScores } from '../../utils/localStorage';
+import { useGamepadUINavigation } from '../../hooks/useGamepadUINavigation';
 
 interface RecordsDisplayProps {
   isOpen: boolean;
@@ -44,6 +45,9 @@ function loadRecords(): RecordEntry[] {
 
 export const RecordsDisplay: React.FC<RecordsDisplayProps> = ({ isOpen, onClose }) => {
   const [records, setRecords] = useState<RecordEntry[]>([]);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useGamepadUINavigation({ containerRef: panelRef, isActive: isOpen, onClose, startClicks: false });
 
   useEffect(() => {
     if (isOpen) {
@@ -54,8 +58,14 @@ export const RecordsDisplay: React.FC<RecordsDisplayProps> = ({ isOpen, onClose 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 pointer-events-auto">
-      <div className="bg-[#181211] border-4 border-[#5b403c] p-6 max-w-2xl w-full max-h-96 overflow-y-auto shadow-[8px_8px_0px_#000000] space-y-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 pointer-events-auto"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        e.nativeEvent?.stopImmediatePropagation?.();
+      }}
+    >
+      <div ref={panelRef} className="bg-[#181211] border-4 border-[#5b403c] p-6 max-w-2xl w-full max-h-96 overflow-y-auto shadow-[8px_8px_0px_#000000] space-y-4">
         {/* Header */}
         <div className="flex justify-between items-center border-b-2 border-[#ab8983] pb-4">
           <h2 className="text-lg font-pixel text-[#e8c25e] uppercase tracking-widest">
@@ -63,6 +73,7 @@ export const RecordsDisplay: React.FC<RecordsDisplayProps> = ({ isOpen, onClose 
           </h2>
           <button
             onClick={onClose}
+            aria-label="Fechar"
             className="p-1 hover:bg-[#2f2827] text-[#ab8983] hover:text-red-500"
           >
             <X size={20} />

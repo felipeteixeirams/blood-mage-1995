@@ -49,8 +49,10 @@ for (const { leftHanded, ...viewport } of [
 
     const button = page.getByRole('button', { name: /^Esquiva/ });
     const box = (await button.boundingBox())!;
-    expect(box.width).toBeCloseTo(64, 0);
-    expect(box.height).toBeCloseTo(64, 0);
+    // Em tela muito baixa (<= 359 px) o arco padrão inteiro usa scale(0.85) (HUD-03).
+    const size = viewport.height <= 359 ? 64 * 0.85 : 64;
+    expect(box.width).toBeCloseTo(size, 0);
+    expect(box.height).toBeCloseTo(size, 0);
 
     // Nada cobre o botão: nem a zona do joystick nem os outros botões do arco.
     const uncovered = await button.evaluate((element) => {
