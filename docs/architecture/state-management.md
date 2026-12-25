@@ -2,7 +2,7 @@
 
 **Mestre:** [architecture](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/`, `src/data/achievements.json`, `src/game/PhaserGame.tsx`, `src/store/gameStore.ts`
 
@@ -26,6 +26,7 @@ Aplicados por `useEffect` em `src/game/PhaserGame.tsx`, que chama métodos de `G
 |---|---|---|
 | `activeSkillTrigger` | comando + reset (volta a `null`); aceita `'dash'` | `triggerSkill()` |
 | `activeCurativeTrigger` | comando + reset (`null`) | `useCurativeItem()` |
+| `villageServiceRequest` | comando + reset (`null`) | `applyVillageService()` |
 | `respawnRequested` | comando + reset (`false`) | `respawnPlayer()` (setado por `GameOverModal`) |
 | `prestigeResetRequested` | comando + reset (`false`) | `applyPrestigeReset()` (setado dentro de `performPrestige()`) |
 | `touchMoveInput`, `touchAimInput` | valor contínuo | `setTouchInputs()` |

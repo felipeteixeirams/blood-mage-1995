@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/data/upgrades.json`, `src/components/LevelUpModal.tsx`, `src/data/contracts.json`, `src/data/runModifiers.json`
 
@@ -28,7 +28,7 @@ Leitura estática do código (sem rodar o jogo). Traz valores, limites e o que o
 | passive legendary | 1 | `upgrade_legendary_archmage` dano +40%, velocidade +20%, +1 projétil, HP +50 |
 | spell legendary (`isSpellEvolution`) | 4 | `evo_crimson_scythe_range` dano +30%; `evo_crimson_scythe_bleed` vampirismo +15%; `evo_hellfire_nova_shards` +2 projéteis; `evo_hellfire_nova_vamp` vampirismo +10% |
 
-`applyUpgradeChoice` aplica só os campos de `effect` em `player.stats`, de forma global: `hpMaxAdd` e `manaMaxAdd` somam e enchem a barra; `moveSpeedPercent` e `damageMultiplierPercent` multiplicam; `cooldownReductionPercent` soma com teto 0.6 em `stats`; `vampirismPercent/100` soma; `projectileAdd` soma em `projectileBonus`. Textos que citam uma magia específica (alcance, sangramento, "artes sacrificiais") não têm efeito além desses campos.
+`applyUpgradeChoice` aplica só os campos de `effect` em `player.stats`, de forma global: `hpMaxAdd` e `manaMaxAdd` somam e enchem a barra (o HP, até o máximo efetivo); `moveSpeedPercent` e `damageMultiplierPercent` multiplicam; `cooldownReductionPercent` soma com teto 0.6 em `stats`; `vampirismPercent/100` soma; `projectileAdd` soma em `projectileBonus`. Textos que citam uma magia específica (alcance, sangramento, "artes sacrificiais") não têm efeito além desses campos.
 
 Teto efetivo de recarga em `Player.getEffectiveCooldownReduction`: 0.75 (stats + relíquias + selos).
 
