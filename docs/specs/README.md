@@ -43,5 +43,6 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [defining/bug-ui-pwa-iphone-faixa-preta.md](defining/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
 | [backlog/bug-ui-ajustes-menores-pos-entregas.md](backlog/bug-ui-ajustes-menores-pos-entregas.md) | Ajustes menores depois das entregas de HUD |
 | [backlog/bug-distribuicao-atualizacao-so-com-confirmacao.md](backlog/bug-distribuicao-atualizacao-so-com-confirmacao.md) | Atualização do jogo só com confirmação |
+| [backlog/feature-ui-menu-estilo-doom.md](backlog/feature-ui-menu-estilo-doom.md) | Menu principal no estilo Doom 2 |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
