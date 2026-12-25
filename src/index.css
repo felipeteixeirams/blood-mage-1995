@@ -271,13 +271,6 @@ body {
   overflow: hidden;
   background: #000;
 }
-/* iOS instalado: 100dvh vem sem o recuo superior; lvh dá a tela toda. */
-@media (display-mode: standalone) {
-  .landscape-host {
-    height: 100lvh;
-    --host-height: calc(100lvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  }
-}
 .landscape-host-frame {
   position: absolute;
   top: env(safe-area-inset-top, 0px);

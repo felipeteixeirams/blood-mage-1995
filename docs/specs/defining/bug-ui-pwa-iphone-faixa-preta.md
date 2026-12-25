@@ -1,7 +1,7 @@
 # TEC-32: faixa preta embaixo no PWA do iPhone
 
 **Mestre:** [specs](README.md)
-**Estágio:** in-progress (implementada; falta FP-3 no iPhone)
+**Estágio:** defining (FP-3 reprovado; correção revertida)
 **Aprovação do responsável:** aprovada por responsável em 2026-12-25
 **Classe:** A
 **Depende de:** ADR 0016
@@ -61,3 +61,18 @@ Validação de FP-3, após o deploy:
 3. Repetir deitado; o toque no joystick e nos botões deve acertar o desenho.
 4. Conferir no Android instalado que nada mudou.
 5. Se a faixa passar do recuo inferior, a hipótese está errada: reverter, registrar modelo, versão do iOS e captura, e devolver a spec a `defining/`. Não tentar outra correção.
+
+## Resultado em aparelho (2026-12-25)
+Teste do responsável, relatado pela sessão Manual.
+
+| Item | Valor |
+|---|---|
+| Aparelho | tela 828x1792 @2x (iPhone XR ou 11); modelo exato não informado |
+| Versão do iOS | não informada |
+| Capturas | duas, 15:02 local; não estão no repositório |
+| FP-3 | **reprovado**: faixa inferior de 96 px = 48 pt (limite 34 pt; antes cerca de 82 pt) |
+| Efeito colateral | o X do menu ficou cortado pela borda da faixa |
+| Não testado | deitado, toque, Android; não se sabe se o ícone foi reinstalado |
+
+Pelo passo 5 acima, `044ba13` foi revertido e a spec voltou a `defining/`, sem outra tentativa de correção.
+
