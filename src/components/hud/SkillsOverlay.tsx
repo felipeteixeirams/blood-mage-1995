@@ -8,6 +8,7 @@ import { useGameStore } from '../../store/gameStore';
 import { SkillPresetEditor } from './SkillPresetEditor';
 import { soundEngine } from '../../utils/soundEngine';
 import { CombatFeel } from '../../game/systems/CombatFeel';
+import { getSpellBloodCost } from '../../utils/spellCost';
 
 type SkillKey = 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam' | 'blood_tendrils' | 'corpse_burst';
 
@@ -55,7 +56,8 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
   onSkillClick,
   getCooldownRemaining,
 }) => {
-  const { skillPreset, isEditingHUD, settings, updateSettings, dashCooldownMs, dashCooldownMaxMs } = useGameStore();
+  const { skillPreset, isEditingHUD, settings, updateSettings, dashCooldownMs, dashCooldownMaxMs, activeModifiers, getRelicModifiers } = useGameStore();
+  const { spellCostDiscount } = getRelicModifiers();
   const typedSpells = spellsData as Record<string, SpellConfig>;
 
   const dragStateRef = React.useRef({
@@ -80,13 +82,14 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
     return !useGameStore.getState().isCampaignSpellUnlocked(spellId);
   };
 
+  const getBloodCost = (spell: SpellConfig): number => getSpellBloodCost(spell, { activeModifiers, spellCostDiscount });
+
   const checkCanCast = (spellId: string): boolean => {
     const spell = typedSpells[spellId];
     if (!spell) return false;
     if (checkIsLocked(spellId)) return false;
     if (getCooldownRemaining(spellId) > 0) return false;
-    if (stats.mana < spell.manaCost) return false;
-    if (spell.hpCost && stats.hp <= spell.hpCost) return false;
+    if (stats.hp < getBloodCost(spell)) return false;
     return true;
   };
 
@@ -157,6 +160,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
     const cd = getCooldownRemaining(spellId);
     const isLocked = checkIsLocked(spellId);
     const canCast = checkCanCast(spellId);
+    const bloodCost = getBloodCost(spell);
     const Icon = ICON_MAP[spell.icon] || Flame;
     const activeCls = COLOR_ACTIVE[spellId] || 'bg-gray-900 border-gray-600 text-gray-300';
 
@@ -332,13 +336,8 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
         {/* Stone-carved icon overlay feel */}
         <Icon className={`${iconSize} drop-shadow-[1px_1px_2px_rgba(0,0,0,0.9)]`} />
 
-        {/* Cost labels */}
-        {spell.hpCost ? (
-          <span className="text-[7px] font-pixel text-rose-400 font-bold leading-none">-{spell.hpCost}HP</span>
-        ) : (
-          <span className="text-[7px] font-pixel text-blue-300 font-bold leading-none">
-            {spell.manaCost > 0 ? `-${spell.manaCost}MP` : ''}
-          </span>
+        {bloodCost > 0 && (
+          <span className="text-[7px] font-pixel text-red-400 font-bold leading-none">-{bloodCost} HP</span>
         )}
 
         {/* Cooldown overlay */}

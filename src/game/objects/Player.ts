@@ -7,6 +7,7 @@ import { useGameStore } from '../../store/gameStore';
 import type { CombatEffectsSystem } from '../systems/CombatEffectsSystem';
 import { safePlayAnimation } from '../animations/animationManager';
 import { getEquipmentRarityTint, shouldEmitLegendarySparks } from '../../utils/equipmentPalette';
+import { getSpellBloodCost } from '../../utils/spellCost';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   public stats: PlayerStats;
@@ -939,10 +940,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   public castBloodBolt(time: number): boolean {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['blood_bolt'];
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -986,10 +984,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['hellfire_nova'];
     if (this.getCooldownRemaining('hellfire_nova') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1007,10 +1002,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['syphon_soul'];
     if (this.getCooldownRemaining('syphon_soul') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1026,10 +1018,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['bone_shield'];
     if (this.getCooldownRemaining('bone_shield') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || spell.manaCost) * 2 : (spell.bloodCost || spell.manaCost)) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1045,10 +1034,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['crimson_scythe'];
     if (this.getCooldownRemaining('crimson_scythe') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1064,10 +1050,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['blood_ritual_circle'];
     if (this.getCooldownRemaining('blood_ritual_circle') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1083,10 +1066,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['hemomancy_beam'];
     if (this.getCooldownRemaining('hemomancy_beam') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1102,10 +1082,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['blood_tendrils'];
     if (this.getCooldownRemaining('blood_tendrils') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1121,10 +1098,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.stats.isUnconscious || this.stats.isDefinitivelyDead) return false;
     const spell = (spellsData as Record<string, SpellConfig>)['corpse_burst'];
     if (this.getCooldownRemaining('corpse_burst') > 0) return false;
-    const hasRuneFamine = useGameStore.getState().activeModifiers.includes('rune_famine');
-    const relicMods = useGameStore.getState().getRelicModifiers();
-    const discount = relicMods.spellCostDiscount || 0;
-    const bloodCost = Math.max(0, Math.round((hasRuneFamine ? (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0))) * 2 : (spell.bloodCost || (spell.manaCost + (spell.hpCost || 0)))) * (1 - discount)));
+    const bloodCost = this.getBloodCost(spell);
     if (this.stats.hp < bloodCost) return false;
 
     this.spendBlood(bloodCost);
@@ -1186,6 +1160,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.stats.statusConditions = storeStats.statusConditions || this.stats.statusConditions;
       this.stats.curatives = storeStats.curatives || this.stats.curatives;
     }
+  }
+
+  private getBloodCost(spell: SpellConfig): number {
+    const { activeModifiers, getRelicModifiers } = useGameStore.getState();
+    return getSpellBloodCost(spell, { activeModifiers, spellCostDiscount: getRelicModifiers().spellCostDiscount });
   }
 
   /** Paga o custo em HP de um feitiço; zerar o HP segue o fluxo de nocaute/morte. */

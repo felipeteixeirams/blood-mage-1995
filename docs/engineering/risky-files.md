@@ -10,16 +10,16 @@ Arquivos cuja alteração incorreta tem maior chance de causar regressão. Cada 
 
 ## Nível 1: maior risco
 
-### `src/game/objects/Player.ts` (1368 linhas)
+### `src/game/objects/Player.ts` (1403 linhas)
 
 | Fato (código hoje) | Local |
 |---|---|
-| `ACCELERATION = 1400` e `DECELERATION = 1000` são constantes privadas | linhas 61-62 |
-| Velocidade base não é constante: `baseMoveSpeed = 160` somado a bônus de talentos (`statKey === 'moveSpeed'`), lida em `getEffectiveMoveSpeed()` | linhas 97-108, 275 |
-| Movimento por aceleração: `moveToward(atual, alvo, maxDelta)` (método privado) aplicado a `currentVx/currentVy` no bloco "Movement Physics" | linhas 410-422, 1274 |
-| `takeDamage(amount): boolean` retorna `false` se invulnerável, inconsciente ou morto; aplica Bone Shield (x0.7) e infecção (x1.2); com HP em 0 chama `enterKnockoutOrDeath()`: na 1ª e 2ª vez (`knockoutCount < 2`) entra em `isUnconscious` e retorna `false`; na 3ª marca `isDefinitivelyDead` e retorna `true` | linhas 1200-1241 |
-| Ao sobreviver ao golpe: `isInvulnerable = true` com `invulnerableTimer = 800` (ms) | linhas 1236-1237 |
-| Destino único de HP 0: `enterKnockoutOrDeath()`, usado por `takeDamage`, `applyStatusDamage` (dano de status) e `spendBlood` (custo de feitiço) | linhas 1149-1198 |
+| `ACCELERATION = 1400` e `DECELERATION = 1000` são constantes privadas | linhas 74-75 |
+| Velocidade base não é constante: `baseMoveSpeed = 160` somado a bônus de talentos (`statKey === 'moveSpeed'`), lida em `getEffectiveMoveSpeed()` | linhas 110-121, 292 |
+| Movimento por aceleração: `moveToward(atual, alvo, maxDelta)` (método privado) aplicado a `currentVx/currentVy` no bloco "Movement Physics" | linhas 437-449, 1282 |
+| `takeDamage(amount): boolean` retorna `false` se invulnerável, inconsciente ou morto; aplica Bone Shield (x0.7) e infecção (x1.2); com HP em 0 chama `enterKnockoutOrDeath()`: na 1ª e 2ª vez (`knockoutCount < 2`) entra em `isUnconscious` e retorna `false`; na 3ª marca `isDefinitivelyDead` e retorna `true` | linhas 1203-1244 |
+| Ao sobreviver ao golpe: `isInvulnerable = true` com `invulnerableTimer = 800` (ms) | linhas 1239-1240 |
+| Destino único de HP 0: `enterKnockoutOrDeath()`, usado por `takeDamage`, `applyStatusDamage` (dano de status) e `spendBlood` (custo de feitiço, calculado em `src/utils/spellCost.ts`) | linhas 1147-1201 |
 
 Consumidores do contrato de `takeDamage` e dos flags `isUnconscious`/`isDefinitivelyDead`: `Enemy.ts`, `GameScene.ts`, `gameStore.ts`.
 
@@ -77,10 +77,10 @@ O raycast real está em `DungeonGenerator.hasLineOfSight()` (abaixo); `GameScene
 
 ## Nível 3: monitorar
 
-### `src/components/GameplayHUD.tsx` (877 linhas)
+### `src/components/GameplayHUD.tsx` (846 linhas)
 
-- Componente raiz do HUD React; usa `useCallback` (ex.: `handlePauseToggle`, linha 87). Não usa `React.memo` neste arquivo.
-- `RecordsDisplay` é sempre montado e recebe `isOpen` como prop (linhas 868-871); a decisão de renderizar é interna ao componente.
+- Componente raiz do HUD React; usa `useCallback` (ex.: `handlePauseToggle`, linha 91). Não usa `React.memo` neste arquivo.
+- `RecordsDisplay` é sempre montado e recebe `isOpen` como prop (linhas 837-840); a decisão de renderizar é interna ao componente.
 
 ## Não verificado
 
