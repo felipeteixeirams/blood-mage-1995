@@ -12,17 +12,15 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'prompt',
         strategies: 'generateSW',
+        // Só o que o `globPatterns` abaixo não pega: arquivo listado pelos dois entra
+        // duas vezes no `sw.js` e, com revisões diferentes, o Workbox aborta o precache.
         includeAssets: [
-          'favicon.png',
-          'apple-touch-icon.png',
-          'icon-*.png',
           'robots.txt',
-          'fonts/*.woff2',
           'audio_samples/*.mp3',
         ],
         workbox: {
           globPatterns: [
-            '**/*.{js,css,html,woff2,png,svg}',
+            '**/*.{js,css,html,woff2,ttf,png,svg}',
           ],
           // Aumentar tamanho máximo de cache para 5MB (Phaser é pesado)
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
