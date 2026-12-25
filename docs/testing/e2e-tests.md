@@ -14,7 +14,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 
 | Comando | Efeito | Validado |
 |---|---|---|
-| `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | não validado (nenhum teste executado) |
+| `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke` e `main-menu` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
 | `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 73 testes em 14 arquivos |
 
@@ -63,12 +63,11 @@ O menu é desenhado no canvas. `tests/e2e/helpers/menu.ts` é o único lugar com
 | Problema | Evidência |
 |---|---|
 | `safe-house-animations.spec.ts` (11 testes) usa `window.__PHASER_GAME__` em 20 pontos, mas nada em `src/` nem em `index.html` o define; os ganchos existentes são `window.useGameStore` e `window.gameScene` (`gameScene.game` dá a instância Phaser) | `grep` por `__PHASER_GAME__`: 20 ocorrências só no spec. Falha provável, não confirmada por execução. A [ADR 0009](../decisions/0009-testes-pre-commit-e-e2e.md) (aprovada) decide trocar por `window.gameScene.game`; a troca ainda não foi feita no spec |
-| Baselines de `golden.spec.ts-snapshots/`: `main-menu-chromium-linux.png`, `main-menu`, `settings-modal` e `high-scores-modal`, cada um em `chromium-linux` e `chromium-win32`; os `win32` de Ajustes e Recordes são anteriores ao UI-09 e não foram conferidos | Playwright nomeia o baseline por plataforma |
+| Baselines de `golden.spec.ts-snapshots/`: `main-menu`, `settings-modal` e `high-scores-modal`, cada um em `chromium-linux` e `chromium-win32`; os `win32` de Ajustes e Recordes são anteriores ao UI-09 e não foram conferidos | Playwright nomeia o baseline por plataforma |
 | O e2e depende do dev server na porta 3000; `vite.config.ts` usa `strictPort: true` (porta 3000 ou `PORT`) e o `webServer` chama `npm run dev` | `playwright.config.ts`, `vite.config.ts`, `package.json` (`dev`) |
 | Nenhum hook nem CI executa os e2e: `.husky/pre-commit` roda só `docs:check` e `verify`; não existe `.github/` | `.husky/pre-commit`, `ls` |
-
 | Logo após o menu aparecer (menos de 1 s), o Phaser ainda usa a posição antiga do canvas: um clique em `OPÇÕES` aciona `CAMPANHA` | Observado em 2026-12-25 com 0 e 300 ms de espera (com 1 s, correto); o auxiliar espera antes de clicar |
-| A confirmação "Recomeçar Campanha", aberta com A no gamepad, fecha sozinha se A continuar pressionado (150 ms ou mais) | Observado em 2026-12-25; `GM-5` solta A assim que a janela aparece |
+| A confirmação "Recomeçar Campanha" (150 ms ou mais) e a Árvore de Talentos (falha intermitente com 300 ms), abertas com A no gamepad, podem fechar sozinhas se A continuar pressionado | `useGamepadUINavigation` trata o A já pressionado como toque novo ao montar; observado em 2026-12-25; `GM-3` e `GM-5` soltam A assim que a janela aparece (no `GM-3`, por um `MutationObserver` na página: soltar pelo Playwright chega tarde) |
 
 ## Não validado
 

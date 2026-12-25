@@ -78,7 +78,20 @@ test('GM-3 Y e depois A abrem os Talentos', async ({ page }) => {
   await openMenuWithPad(page);
 
   await tap(page, 'Y');
-  await tap(page, 'A');
+  // Solta A no mesmo instante em que os Talentos entram no DOM: segurado, o próprio A os fecha.
+  // Soltar pelo Node chega tarde, então quem solta é um observador dentro da página.
+  await page.evaluate((index) => {
+    const observer = new MutationObserver(() => {
+      const titles = [...document.querySelectorAll('h2')].map((h2) => h2.textContent);
+      if (!titles.includes('ÁRVORE DE TALENTOS')) return;
+      (window as unknown as GameWindow).__pad.buttons[index].pressed = false;
+      observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }, BUTTON.A);
+  await setButton(page, 'A', true);
+  await expect(page.getByRole('heading', { name: 'Árvore de Talentos' })).toBeVisible();
+  await page.waitForTimeout(300);
 
   await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'menu', isTalentsOpen: true });
 });
