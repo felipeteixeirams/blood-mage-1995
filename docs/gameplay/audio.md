@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `scripts/render_bgm_samples.cjs`, `src/App.tsx`, `src/components/GameplayHUD.tsx`, `src/components/SoundTestModal.tsx`
 
@@ -12,7 +12,7 @@ Todo o som é sintetizado em runtime com Web Audio; o jogo não carrega arquivo 
 
 | Peça | Papel |
 |---|---|
-| `soundEngine` (singleton, `soundEngine.ts`) | SFX (29 métodos `play*`), BGM por delegação, efeitos de ameaça (estática espacial, tinnitus, drone de tensão), volume e mute. Cria o `AudioContext` sob demanda (`initCtx`, retoma se suspenso) |
+| `soundEngine` (singleton, `soundEngine.ts`) | SFX (30 métodos `play*`), BGM por delegação, efeitos de ameaça (estática espacial, tinnitus, drone de tensão), volume e mute. Cria o `AudioContext` sob demanda (`initCtx`, retoma se suspenso) |
 | `bgmSynthesizer` (singleton, `bgmSynthesizer.ts`) | Sequenciador de música procedural; reutiliza o `AudioContext` do `soundEngine` (`init(ctx)`) |
 | `public/audio_samples/*.wav` | 5 WAVs renderizados por `scripts/render_bgm_samples.cjs`; só `SoundTestModal` os referencia (`/audio_samples/...`). O jogo não os toca |
 | `SoundTestModal` | Tela de teste: aba ao vivo (toca cada tema, liga muffle e low HP, volume, mute) e aba de amostras WAV. Aberta pelo `MainMenu` (`setSoundTestOpen`), carregada com `lazy` em `App.tsx` |
@@ -29,7 +29,7 @@ Todo o som é sintetizado em runtime com Web Audio; o jogo não carrega arquivo 
 | safe_house | 68 | sine / triangle | 350 | nenhum | nenhuma | 0, 16 (A3) |
 
 Fonte: `bgmSynthesizer.ts` (temas `CATACOMBS_THEME`, `SANCTUARY_THEME`, `BOSS_PLUTONIA_THEME`, `SAFE_HOUSE_THEME`).
-Escalonador: lookahead de 120 ms, `setTimeout` de 25 ms (`scheduler`). Vozes: arpejo (`playArp`), baixo FM (`playBass`), bumbo, caixa de ruído, sino gótico, batimento (`playHeartbeat`).
+Escalonador: lookahead de 120 ms, `setTimeout` de 25 ms (`scheduler`). Vozes: arpejo (`playArp`), baixo FM (`playBass`), bumbo, caixa de ruído, sino gótico.
 
 Quem escolhe o tema:
 
@@ -44,7 +44,7 @@ Quem escolhe o tema:
 | Estado | Efeito | Origem |
 |---|---|---|
 | Algum modal aberto (bestiário, config, recordes, conquistas, inventário, talentos, prestígio, observabilidade, teste de som, level up, game over) | Muffle: passa-baixas 700 Hz (20000 Hz fechado), constante de tempo 0,15 s | `App.tsx` -> `setBGMMuffled` -> `bgmSynthesizer.setMuffled` |
-| HP <= 25% | BPM x1,12 e batimento (`playHeartbeat`) a cada 8 steps | `GameScene.update` -> `setBGMLowHp` |
+| HP <= 25% | BPM x1,12 (o batimento é do `LowHpAlarm`, via `soundEngine.playHeartbeat`) | `GameScene.update` -> `setBGMLowHp` |
 | Mute | ganho do master a 0 | `toggleMute` -> `setMute` |
 
 ## Mixagem e volumes
@@ -71,7 +71,7 @@ Atualizados por frame em `GameScene.updateThreatIndicator`; os três só agem co
 
 ## SFX
 
-29 métodos `play*` públicos em `soundEngine.ts`: combate (`playBloodBolt`, `playNova`, `playBloodNova`, `playSwing`, `playTelegraph`, `playScytheSlash`, `playHemomancyBeam`, `playBoneShield`, `playSyphonSoul`, `playRunicEmpowerment`, `playDash`, `playBloodSquish`, `playGoreExplosion`, `playExecutionGore`, `playPlayerHurt`), monstros (`playDemonRoar`, `playHowl`, `playBossRoar`), progressão e itens (`playLevelUp`, `playOrbPickup`, `playEquipLoot`, `playChestOpen`, `playContractComplete`, `playPortalEnter`, `playRitualCircle`) e UI (`playMenuBlip`, `playMenuSelect`, `playButtonClick`, `playDialogueBlip`).
+30 métodos `play*` públicos em `soundEngine.ts`: combate (`playBloodBolt`, `playNova`, `playBloodNova`, `playSwing`, `playTelegraph`, `playScytheSlash`, `playHemomancyBeam`, `playBoneShield`, `playSyphonSoul`, `playRunicEmpowerment`, `playDash`, `playBloodSquish`, `playGoreExplosion`, `playExecutionGore`, `playPlayerHurt`), monstros (`playDemonRoar`, `playHowl`, `playBossRoar`), progressão e itens (`playLevelUp`, `playOrbPickup`, `playEquipLoot`, `playChestOpen`, `playContractComplete`, `playPortalEnter`, `playRitualCircle`) e UI (`playMenuBlip`, `playMenuSelect`, `playButtonClick`, `playDialogueBlip`).
 
 ## Achados suspeitos (descritos, não corrigidos)
 
