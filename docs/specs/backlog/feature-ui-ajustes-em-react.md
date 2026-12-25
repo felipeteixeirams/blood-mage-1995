@@ -49,7 +49,7 @@ Nenhuma ADR. 2026-10-11: (1) RESTAURAR preserva `language`, `hudLayout`, `active
 | | `crtFilter`, `fearDistortionEnabled`, `postProcessingEnabled`, `lowPerformanceParticles`, `minimapVisible` | chave | |
 
 6. Chave: `role="switch"`, `aria-checked`, trilho com bolinha e texto `common.on`/`common.off`. Seletor: botão `‹ valor ›`, sem trilho; cada toque avança e volta ao início.
-7. Slider: `input type="range"` passo 0,01; percentual = `(v - min) / (max - min)`. Durante o arrasto muda só o estado local (volumes chamam `soundEngine.setVolumes`); grava em `pointerup`, `pointercancel`, `keyup` e ao desmontar, se mudou. Chaves e seletores gravam na hora.
+7. Slider: `input type="range"` passo 0,01; percentual = `(v - min) / (max - min)`. Durante o arrasto muda só o estado local (volumes chamam `soundEngine.setVolumes`); grava em `pointerup`, `keyup` e ao desmontar, se mudou. Em `pointercancel` (o gesto virou rolagem), volta ao valor anterior ao gesto, também no `soundEngine`, e não grava (responsável, 2026-12-25). Chaves e seletores gravam na hora.
 8. Gamepad: `useGamepadUINavigation` (A aciona, B fecha). Sliders não são ajustáveis por gamepad (como hoje).
 9. Criar `src/utils/settingsReset.ts`: `buildResetSettings(current) = { ...defaultSettings, language: current.language, hudLayout: current.hudLayout, activePaletteId: current.activePaletteId }`.
 10. `localStorage.ts`: `floatingStick` com `.catch(true)`. `i18n/index.ts`: exportar a lista de idiomas.
@@ -70,6 +70,7 @@ Criar `SettingsPanel.tsx`, `SettingsPanel.test.tsx`, `settingsReset.ts`, `settin
 - **SO-5** Onde a opção aparece na tabela, o SettingsPanel deve permitir alterá-la e gravá-la.
 - **SO-6** Se um campo opcional de `settings` está ausente, então o SettingsPanel deve exibir o valor de `defaultSettings`.
 - **AJ-1** Quando o jogador solta um slider alterado, o SettingsPanel deve gravar o valor.
+- **AJ-9** Se o navegador cancela o gesto sobre um slider, então o SettingsPanel deve restaurar o valor anterior sem gravar.
 - **AJ-2** O SettingsPanel deve agrupar as opções em Áudio, Controles e Imagem, uma por linha de pelo menos 48 px.
 - **AJ-3** O SettingsPanel deve exibir chave liga/desliga só em opções booleanas.
 - **AJ-4** Enquanto a lista excede a altura, o SettingsPanel deve rolar só a lista.
