@@ -74,6 +74,52 @@ describe('applyVillageService', () => {
   );
 });
 
+describe('VIL-02', () => {
+  const sick = { bleeding: true, poison: true, infection: true };
+  const healthy = { bleeding: false, poison: false, infection: false };
+  /** Quadro com veneno: o dano de status regrava a store com `player.stats`. */
+  const tickStatus = () => {
+    Object.assign(player, { moveVector: { length: () => 0 } });
+    player['updateStatusConditions'](16);
+    player['syncSurvivalStateFromStore']();
+  };
+  beforeEach(() => {
+    player.stats.statusConditions = { ...sick };
+    store().setPlayerStats({ ...player.stats });
+  });
+
+  it('OS-1 purificar limpa as aflições no Player e na store, sem mexer no HP', () => {
+    applyVillageService(player, 'purify');
+    tickStatus();
+    expect(player.stats).toMatchObject({ hp: 40, statusConditions: healthy });
+    expect(store().playerStats.statusConditions).toEqual(healthy);
+  });
+
+  it('OS-2 o curativo comprado resiste ao quadro com veneno', () => {
+    const { bandages } = player.stats.curatives;
+    useGameStore.setState({ bloodCrystals: 15 });
+    expect(store().buyCurative('bandages', 15)).toBe(true);
+    expect(store().villageServiceRequest).toBe('curatives');
+    applyVillageService(player, 'curatives');
+    tickStatus();
+    expect(player.stats.curatives.bandages).toBe(bandages + 1);
+    expect(store().playerStats.curatives.bandages).toBe(bandages + 1);
+    expect(player.stats.statusConditions).toEqual(sick);
+  });
+
+  it('OS-2 sem cristais não compra nem pede o serviço', () => {
+    useGameStore.setState({ bloodCrystals: 14 });
+    expect(store().buyCurative('bandages', 15)).toBe(false);
+    expect(store().villageServiceRequest).toBeNull();
+  });
+
+  it('OS-4 infectado, a cura para em 80% do máximo efetivo', () => {
+    applyVillageService(player, 'heal');
+    expect(player.stats.hp).toBeCloseTo(92.8, 5); // (100 + 16) * 0.8
+    expect(player.stats.mana).toBe(80);
+  });
+});
+
 describe('villageServiceRequest', () => {
   it('é zerado junto com o pedido de renascer', () => {
     store().setVillageServiceRequest('armor');

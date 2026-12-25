@@ -68,4 +68,34 @@ describe('PlayerStatus: máximo de HP efetivo', () => {
     expect(container.textContent).toContain('50/100');
     expect(bar().style.width).toBe('50%');
   });
+
+  const bigNumber = () => container.querySelector<HTMLElement>('[data-testid="low-hp-number"]');
+
+  it('VB-4 exibe o HP em 22 px com 25% ou menos do máximo efetivo', () => {
+    addBonuses();
+    render(38.2);
+    expect(bigNumber()?.textContent).toBe('39');
+    expect(bigNumber()?.className).toContain('text-[22px]');
+    render(40);
+    expect(bigNumber()).toBeNull();
+  });
+
+  it('VB-4 não exibe o número grande com o jogador desmaiado', () => {
+    const stats = { ...useGameStore.getState().playerStats, hp: 10, maxHp: 100, isUnconscious: true };
+    act(() => root.render(<PlayerStatus stats={stats} />));
+    expect(bigNumber()).toBeNull();
+  });
+
+  it('VB-6 com flashes desligados a barra crítica não pisca', () => {
+    const { settings } = useGameStore.getState();
+    useGameStore.setState({ settings: { ...settings, flashesEnabled: false } });
+    render(10);
+    expect(bar().className).not.toContain('animate-pulse');
+    expect(bar().parentElement!.className).not.toContain('animate-pulse');
+    expect(bar().parentElement!.className).toContain('rgba(239,68,68,1)');
+    useGameStore.setState({ settings: { ...settings, flashesEnabled: true } });
+    render(10);
+    expect(bar().className).toContain('animate-pulse');
+    expect(bar().parentElement!.className).toContain('animate-pulse');
+  });
 });

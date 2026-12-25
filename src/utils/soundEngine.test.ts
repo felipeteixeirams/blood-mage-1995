@@ -221,3 +221,41 @@ describe('SoundEngine — Frente 6 (spec 11): Pitch Shifting + Tension Drone', (
     });
   });
 });
+
+describe('SoundEngine: batimento de vida baixa', () => {
+  it('playHeartbeat toca dois senos com os ganhos proporcionais ao sfxVolume', async () => {
+    const mockCtx = makeMockCtx();
+    const engine = await loadEngine(mockCtx);
+    engine.setVolumes(0.5, 1);
+    engine.playHeartbeat();
+
+    const oscs = mockCtx.createOscillator.mock.results.map((r) => r.value);
+    const gains = mockCtx.createGain.mock.results.map((r) => r.value);
+    expect(oscs).toHaveLength(2);
+    expect(oscs.map((o) => o.type)).toEqual(['sine', 'sine']);
+    expect(oscs[0].frequency.setValueAtTime).toHaveBeenCalledWith(130, 5);
+    expect(oscs[0].frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(55, 5 + 0.12);
+    expect(oscs[1].frequency.setValueAtTime).toHaveBeenCalledWith(110, 5 + 0.18);
+    expect(oscs[1].frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(50, 5 + 0.18 + 0.12);
+    expect(gains[0].gain.setValueAtTime).toHaveBeenCalledWith(0.5 * 0.6, 5);
+    expect(gains[1].gain.setValueAtTime).toHaveBeenCalledWith(0.5 * 0.4, 5 + 0.18);
+    expect(gains[0].connect).toHaveBeenCalledWith(mockCtx.destination);
+    expect(gains[1].connect).toHaveBeenCalledWith(mockCtx.destination);
+  });
+
+  it('VB-7 não toca o batimento com áudio mudo', async () => {
+    const mockCtx = makeMockCtx();
+    const engine = await loadEngine(mockCtx);
+    engine.toggleMute();
+    engine.playHeartbeat();
+    expect(mockCtx.createOscillator).not.toHaveBeenCalled();
+  });
+
+  it('VB-7 não toca o batimento com sfxVolume 0', async () => {
+    const mockCtx = makeMockCtx();
+    const engine = await loadEngine(mockCtx);
+    engine.setVolumes(0, 1);
+    engine.playHeartbeat();
+    expect(mockCtx.createOscillator).not.toHaveBeenCalled();
+  });
+});

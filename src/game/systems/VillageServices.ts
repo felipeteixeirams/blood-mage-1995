@@ -11,15 +11,20 @@ const WEAPON_DAMAGE = 0.1;
 export function applyVillageService(player: Player, service: VillageService): void {
   const store = useGameStore.getState();
   const { stats } = player;
-  // Comprados ou purificados no diálogo, com a simulação parada: só a store os tem.
+  // A compra de curativo grava na store, com a simulação parada: só ela tem a quantidade nova.
   stats.curatives = store.playerStats.curatives;
   stats.statusConditions = store.playerStats.statusConditions;
 
   switch (service) {
     case 'heal':
-      stats.hp = player.getEffectiveMaxHp();
+      stats.hp = player.getHpCap();
       stats.mana = stats.maxMana;
       break;
+    case 'purify':
+      stats.statusConditions = { bleeding: false, poison: false, infection: false };
+      break;
+    case 'curatives':
+      break; // já copiados acima
     case 'armor':
       stats.maxHp += ARMOR_HP;
       stats.hp += ARMOR_HP;

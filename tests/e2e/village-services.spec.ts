@@ -1,4 +1,4 @@
-/** Serviços da vila (VIL-01): cura, armadura e arma valem na partida depois de fechar o diálogo. */
+/** Serviços da vila (VIL-01, VIL-02): valem na partida depois de fechar o diálogo. */
 import { existsSync } from 'node:fs';
 import { chromium, test, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
@@ -54,7 +54,7 @@ async function advance(page: Page): Promise<void> {
   expect(await page.evaluate(() => (window as unknown as GameWindow).gameScene!.isPaused)).toBe(false);
 }
 
-async function openNpc(page: Page, npc: 'cleric' | 'blacksmith', bloodCrystals: number): Promise<void> {
+async function openNpc(page: Page, npc: 'cleric' | 'alchemist' | 'blacksmith', bloodCrystals: number): Promise<void> {
   await page.evaluate(
     ([type, crystals]) => {
       const store = (window as unknown as GameWindow).useGameStore;
@@ -129,4 +129,73 @@ test('VS-4 com menos de 50 cristais o ferreiro fica desabilitado', async ({ page
   await openNpc(page, 'blacksmith', 50);
   await expect(armor).toBeEnabled();
   await expect(weapon).toBeEnabled();
+});
+
+/** Com veneno o Player regrava a store a cada quadro: é quando a mudança feita só na store se perde. */
+async function afflict(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const store = (window as unknown as GameWindow).useGameStore.getState();
+    for (const type of ['bleeding', 'poison', 'infection'] as const) store.setStatusCondition(type, true);
+  });
+  await advance(page);
+}
+
+const readSurvival = (page: Page) =>
+  page.evaluate(() => {
+    const { gameScene, useGameStore: store } = window as unknown as GameWindow;
+    const pick = ({ statusConditions, curatives }: GameScene['player']['stats']) => ({ statusConditions, curatives });
+    return {
+      player: pick(gameScene!.player.stats),
+      store: pick(store.getState().playerStats),
+      crystals: store.getState().bloodCrystals,
+    };
+  });
+
+test('OS-1 purificar continua valendo após o diálogo e custa 15 cristais', async ({ page }) => {
+  await afflict(page);
+  await openNpc(page, 'cleric', 40);
+  await page.getByRole('button', { name: /Purificar Todas as Aflições/ }).click();
+  await closeAndAdvance(page);
+
+  const { player, store, crystals } = await readSurvival(page);
+  const healthy = { bleeding: false, poison: false, infection: false };
+  expect(player.statusConditions).toEqual(healthy);
+  expect(store.statusConditions).toEqual(healthy);
+  expect(crystals).toBe(25);
+});
+
+for (const { name, type, price } of [
+  { name: /Comprar Atadura/, type: 'bandages', price: 15 },
+  { name: /Comprar Antídoto/, type: 'antidotes', price: 20 },
+  { name: /Comprar Antibiótico/, type: 'antibiotics', price: 35 },
+] as const) {
+  test(`OS-2 comprar ${type} continua valendo após o diálogo, mesmo envenenado`, async ({ page }) => {
+    await afflict(page);
+    const before = await readSurvival(page);
+    await openNpc(page, 'alchemist', 100);
+    await page.getByRole('button', { name }).click();
+    await page.getByRole('button', { name }).click();
+    await closeAndAdvance(page);
+
+    const { player, store, crystals } = await readSurvival(page);
+    const expected = { ...before.player.curatives, [type]: before.player.curatives[type] + 2 };
+    expect(player.curatives).toEqual(expected);
+    expect(store.curatives).toEqual(expected);
+    expect(player.statusConditions).toEqual(before.player.statusConditions);
+    expect(crystals).toBe(100 - 2 * price);
+  });
+}
+
+test('OS-4 a cura do clérigo com infecção para em 80% do máximo efetivo', async ({ page }) => {
+  await page.evaluate(() => {
+    (window as unknown as GameWindow).useGameStore.getState().setStatusCondition('infection', true);
+  });
+  await advance(page);
+  await openNpc(page, 'cleric', 0);
+  await page.getByRole('button', { name: /Restaurar HP & Mana/ }).click();
+  const { player } = await readStats(page);
+  const cap = (player.maxHp + PRESTIGE_HP) * 0.8;
+  expect(player.hp).toBeCloseTo(cap, 5);
+  await closeAndAdvance(page);
+  expect((await readStats(page)).player.hp).toBeCloseTo(cap, 5);
 });

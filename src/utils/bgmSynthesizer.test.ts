@@ -136,15 +136,19 @@ describe('BGMSynthesizer (16-Bit Web Audio Procedural Soundtrack)', () => {
     // Should target 20000Hz
   });
 
-  it('handles low HP mode properly by accelerating sequencer and scheduling heartbeat', () => {
+  it('low HP mode accelerates the sequencer without playing its own heartbeat', () => {
     const synth = new BGMSynthesizer();
     synth.init(mockCtx);
-    synth.start('catacombs');
-
     synth.setLowHp(true);
+    synth.start('catacombs');
     vi.advanceTimersByTime(200);
 
     expect(synth.isActive()).toBe(true);
+    const freqs = mockCtx.createOscillator.mock.results.flatMap((r: any) =>
+      r.value.frequency.setValueAtTime.mock.calls.map((c: number[]) => c[0])
+    );
+    expect(freqs.length).toBeGreaterThan(0);
+    expect(freqs).not.toContain(65);
 
     synth.setLowHp(false);
     vi.advanceTimersByTime(200);

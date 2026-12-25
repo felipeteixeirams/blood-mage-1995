@@ -8,7 +8,7 @@
  * - Deterministic lookahead step sequencer (zero audio drift, zero memory leaks).
  * - Multi-theme support: Catacombs (Gothic Cravo/Bass), Sanctuary (Ritual Drone), Boss Frenzy (Fast FM Doom Riff).
  * - Real-time audio muffle filter (low-pass smoothing when inventory or modal menus are open).
- * - Panic / Low-HP mode (increased tempo and intense heartbeat pulse below 25% HP).
+ * - Panic / Low-HP mode (increased tempo below 25% HP).
  */
 
 import { logger } from './logger';
@@ -389,11 +389,6 @@ export class BGMSynthesizer {
     if (theme.bellSteps.includes(kickStepIndex) && theme.bellNote) {
       this.playGothicBell(theme.bellNote, time);
     }
-
-    // 6. Low HP Heartbeat Tension Sound
-    if (this.isLowHp && step % 8 === 0) {
-      this.playHeartbeat(time);
-    }
   }
 
   // ==========================================
@@ -535,29 +530,6 @@ export class BGMSynthesizer {
 
     osc2.start(time);
     osc2.stop(time + 1.65);
-  }
-
-  /**
-   * 6. Low-HP Heartbeat Pulse (Low muffled double-thump)
-   */
-  private playHeartbeat(time: number) {
-    if (!this.ctx || !this.muffleFilter) return;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(65, time);
-    osc.frequency.exponentialRampToValueAtTime(35, time + 0.12);
-
-    gain.gain.setValueAtTime(0.35, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
-
-    osc.connect(gain);
-    gain.connect(this.muffleFilter);
-
-    osc.start(time);
-    osc.stop(time + 0.13);
   }
 }
 
