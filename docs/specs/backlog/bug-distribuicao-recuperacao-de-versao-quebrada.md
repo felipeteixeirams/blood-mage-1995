@@ -25,6 +25,7 @@ Reproduzido pela execução em Chromium (relato de 2026-12-25); não reproduzido
 2. O botão procura versão nova, ativa a que está em espera e recarrega; sem versão nova, só recarrega.
 3. O app avisa o script quando monta.
 4. Respeitar a CSP do `vercel.json` (sem relaxá-la; script em arquivo próprio se preciso, no precache).
+5. Publicação que mude só os cabeçalhos do `vercel.json` deve mudar a revisão do `index.html` no `sw.js` (ex.: injetar no `index.html`, no build, um hash do `vercel.json`), para o jogador receber o aviso de atualização.
 
 ## Fora de escopo
 Manifest, `runtimeCaching`, telemetria e redesenho da tela de erro.
@@ -37,9 +38,11 @@ Manifest, `runtimeCaching`, telemetria e redesenho da tela de erro.
 - **RC-2** Se o app não monta em 15 segundos, então a página deve oferecer "Atualizar".
 - **RC-3** Quando o jogador aciona "Atualizar" e há versão em espera, a página deve recarregar nela.
 - **RC-4** Quando o app monta, a recuperação não deve aparecer.
+- **RC-5** Quando só os cabeçalhos do `vercel.json` mudam, o build deve gerar revisão nova do `index.html` no `sw.js`.
 
 ## Plano de verificação
 | Critério | Como verificar |
 |---|---|
 | RC-1, RC-2, RC-4 | Playwright com bundle que falha |
 | RC-3 | `vite preview` com duas versões |
+| RC-5 | teste que compara o `sw.js` de dois builds |

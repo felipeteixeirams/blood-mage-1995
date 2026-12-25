@@ -22,7 +22,7 @@ Reproduzido pela execução em Chromium (relato de 2026-12-25); não reproduzido
 
 ## Escopo
 1. Ao iniciar uma partida, carregar todos os módulos carregados sob demanda usados nela (janelas e pausa).
-2. Incluir `jpg` no `globPatterns`.
+2. Incluir `jpg` e `gif` (retrato animado) no `globPatterns`.
 3. Tirar `woff2` de `dontCacheBustURLsMatching` para os arquivos de `fonts/`, mantendo o padrão para os assets com hash.
 
 ## Fora de escopo
@@ -34,7 +34,7 @@ Manifest, `runtimeCaching`, telemetria e redesenho da tela de erro.
 ## Critérios de aceite
 - **OF-1** Quando uma partida começa, o App deve carregar os módulos das janelas usadas nela.
 - **OF-2** Enquanto a partida está em andamento e o cache foi apagado, o App deve abrir as janelas sem erro.
-- **OF-3** O `sw.js` deve listar as texturas `.jpg` do jogo.
+- **OF-3** O `sw.js` deve listar as texturas `.jpg` e o retrato `.gif` do jogo.
 - **OF-4** Quando uma fonte muda, o `sw.js` deve registrar revisão nova para ela.
 
 ## Plano de verificação
