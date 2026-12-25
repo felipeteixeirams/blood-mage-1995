@@ -44,5 +44,7 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-ui-ajustes-menores-pos-entregas.md](backlog/bug-ui-ajustes-menores-pos-entregas.md) | Ajustes menores depois das entregas de HUD |
 | [backlog/feature-ui-menu-estilo-doom.md](backlog/feature-ui-menu-estilo-doom.md) | Menu principal no estilo Doom 2 |
 | [backlog/bug-distribuicao-precache-do-pwa-quebrado.md](backlog/bug-distribuicao-precache-do-pwa-quebrado.md) | Precache do PWA quebrado |
+| [backlog/bug-distribuicao-recuperacao-de-versao-quebrada.md](backlog/bug-distribuicao-recuperacao-de-versao-quebrada.md) | Recuperação quando a versão instalada quebra na abertura |
+| [backlog/bug-distribuicao-offline-duas-janelas-e-assets.md](backlog/bug-distribuicao-offline-duas-janelas-e-assets.md) | Offline: duas janelas, textura de pedra e fontes |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
