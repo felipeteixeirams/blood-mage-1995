@@ -10,5 +10,7 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [UI-08: menu "Grimório & Opções"](feature-ui-grimorio-e-opcoes.md) | Duas colunas, alvos 48 px, contraste; 3º. |
 | [UI-02: Ajustes em React](feature-ui-ajustes-em-react.md) | Rolagem, grupos, reset correto e opções sem UI; 4º. |
 | [UI-10: Recordes em React](feature-ui-recordes-em-react.md) | Tabela e Voltar em React; 5º. |
+| [Menu: clique precoce e A segurado na confirmação](bug-ui-menu-clique-precoce-e-a-segurado.md) | Dois defeitos achados pelos testes de menu. |
+| [Purificar, curativos e custo de magia desfeitos](bug-mundo-outros-servicos-desfeitos.md) | Demais ações que o jogo desfaz e teto da infecção. |
 
 Visão geral e ciclo de vida: [specs](../README.md).

@@ -46,5 +46,7 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/feature-ui-grimorio-e-opcoes.md](backlog/feature-ui-grimorio-e-opcoes.md) | UI-08: menu "Grimório & Opções" |
 | [backlog/feature-ui-ajustes-em-react.md](backlog/feature-ui-ajustes-em-react.md) | UI-02: Ajustes em React |
 | [backlog/feature-ui-recordes-em-react.md](backlog/feature-ui-recordes-em-react.md) | UI-10: Recordes em React |
+| [backlog/bug-ui-menu-clique-precoce-e-a-segurado.md](backlog/bug-ui-menu-clique-precoce-e-a-segurado.md) | Menu: clique precoce e A segurado na confirmação |
+| [backlog/bug-mundo-outros-servicos-desfeitos.md](backlog/bug-mundo-outros-servicos-desfeitos.md) | Purificar, curativos e custo de magia desfeitos |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
