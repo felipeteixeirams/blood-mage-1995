@@ -41,9 +41,9 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [defining/bug-ui-pwa-iphone-faixa-preta.md](defining/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
-| [backlog/bug-ui-ajustes-menores-pos-entregas.md](backlog/bug-ui-ajustes-menores-pos-entregas.md) | Ajustes menores depois das entregas de HUD |
 | [backlog/feature-ui-menu-estilo-doom.md](backlog/feature-ui-menu-estilo-doom.md) | Menu principal no estilo Doom 2 |
 | [backlog/bug-distribuicao-recuperacao-de-versao-quebrada.md](backlog/bug-distribuicao-recuperacao-de-versao-quebrada.md) | Recuperação quando a versão instalada quebra na abertura |
 | [backlog/bug-distribuicao-offline-duas-janelas-e-assets.md](backlog/bug-distribuicao-offline-duas-janelas-e-assets.md) | Offline: duas janelas, textura de pedra e fontes |
+| [backlog/bug-ui-hud-chave-do-stick-flutuante.md](backlog/bug-ui-hud-chave-do-stick-flutuante.md) | Chave do stick flutuante no painel rápido |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).

@@ -7,7 +7,7 @@ import type { ExplosiveBarrel } from '../objects/Traps';
 import { Collectible } from '../objects/Collectible';
 import { LootSprite } from '../objects/Loot';
 import { LootSystem } from '../systems/LootSystem';
-import { PlayerStats, WaveConfig, UpgradeOption, SpellConfig } from '../../types/game';
+import { PlayerStats, WaveConfig, UpgradeOption, SpellConfig, GameSettings } from '../../types/game';
 import { getMaelenDialogueTreeId } from '../../types/campaign';
 import wavesData from '../../data/waves.json';
 import upgradesData from '../../data/upgrades.json';
@@ -435,32 +435,17 @@ export class GameScene extends Phaser.Scene {
 
     // 4. Mobile / Touch Virtual Joystick (Canvas-Native, 60 FPS)
     const settings = useGameStore.getState().settings;
-    const stickScale = settings.virtualStickScale === 'small' ? 0.8 : settings.virtualStickScale === 'large' ? 1.25 : 1.0;
     const moveZone = settings.leftHandedMode ? 'right' : 'left';
     const aimZone = settings.leftHandedMode ? 'left' : 'right';
 
     this.virtualJoystick = new VirtualJoystickSystem(this, {
-      colorTheme: "red",
-      deadzone: settings.joystickDeadzone,
-      curve: settings.joystickCurve,
-      sensitivity: settings.touchSensitivity,
-      opacity: settings.virtualControlsOpacity,
-      scaleMultiplier: stickScale,
-      floatingStick: settings.floatingStick,
-      enabled: settings.controlsMode !== 'keyboard',
-      zone: moveZone,
+      ...this.joystickConfig(settings, moveZone),
+      colorTheme: 'red',
     });
     this.virtualJoystick.init();
 
     this.aimJoystick = new VirtualJoystickSystem(this, {
-      deadzone: settings.joystickDeadzone,
-      curve: settings.joystickCurve,
-      sensitivity: settings.touchSensitivity,
-      opacity: settings.virtualControlsOpacity,
-      scaleMultiplier: stickScale,
-      floatingStick: settings.floatingStick,
-      enabled: settings.controlsMode !== 'keyboard',
-      zone: aimZone,
+      ...this.joystickConfig(settings, aimZone),
       colorTheme: 'purple',
     });
     this.aimJoystick.init();
@@ -948,6 +933,21 @@ export class GameScene extends Phaser.Scene {
     // Level up choice applied — game keeps running (no pause)
   }
 
+  /** Configuração dos dois joysticks de toque, aplicada na criação e a cada frame. */
+  private joystickConfig(settings: GameSettings, zone: 'left' | 'right') {
+    return {
+      deadzone: settings.joystickDeadzone,
+      curve: settings.joystickCurve,
+      sensitivity: settings.touchSensitivity,
+      opacity: settings.virtualControlsOpacity,
+      scaleMultiplier: settings.virtualStickScale === 'small' ? 0.8 : settings.virtualStickScale === 'large' ? 1.25 : 1.0,
+      // Sem valor salvo vale o padrão da tela: flutuante.
+      floatingStick: settings.floatingStick ?? true,
+      enabled: settings.controlsMode !== 'keyboard',
+      zone,
+    };
+  }
+
   update(time: number, delta: number) {
     // Antes do retorno de pausa: o Start também precisa despausar.
     this.playerInput.pollPauseButton();
@@ -1282,19 +1282,8 @@ export class GameScene extends Phaser.Scene {
     keyboard.y = 0;
 
     if (this.virtualJoystick) {
-      const currentSettings = store.settings;
-      const stickScale = currentSettings.virtualStickScale === 'small' ? 0.8 : currentSettings.virtualStickScale === 'large' ? 1.25 : 1.0;
-      const moveZone = currentSettings.leftHandedMode ? 'right' : 'left';
-      this.virtualJoystick.updateConfig({
-        deadzone: currentSettings.joystickDeadzone,
-        curve: currentSettings.joystickCurve,
-        sensitivity: currentSettings.touchSensitivity,
-        opacity: currentSettings.virtualControlsOpacity,
-        scaleMultiplier: stickScale,
-        floatingStick: currentSettings.floatingStick,
-        enabled: currentSettings.controlsMode !== 'keyboard',
-        zone: moveZone,
-      });
+      const moveZone = store.settings.leftHandedMode ? 'right' : 'left';
+      this.virtualJoystick.updateConfig(this.joystickConfig(store.settings, moveZone));
       this.virtualJoystick.update(time, delta);
       if (this.virtualJoystick.isActive()) {
         const joyVec = this.virtualJoystick.getMovementVector();
@@ -1304,19 +1293,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (this.aimJoystick) {
-      const currentSettings = store.settings;
-      const stickScale = currentSettings.virtualStickScale === 'small' ? 0.8 : currentSettings.virtualStickScale === 'large' ? 1.25 : 1.0;
-      const aimZone = currentSettings.leftHandedMode ? 'left' : 'right';
-      this.aimJoystick.updateConfig({
-        deadzone: currentSettings.joystickDeadzone,
-        curve: currentSettings.joystickCurve,
-        sensitivity: currentSettings.touchSensitivity,
-        opacity: currentSettings.virtualControlsOpacity,
-        scaleMultiplier: stickScale,
-        floatingStick: currentSettings.floatingStick,
-        enabled: currentSettings.controlsMode !== 'keyboard',
-        zone: aimZone,
-      });
+      const aimZone = store.settings.leftHandedMode ? 'left' : 'right';
+      this.aimJoystick.updateConfig(this.joystickConfig(store.settings, aimZone));
       this.aimJoystick.update(time, delta);
     }
 

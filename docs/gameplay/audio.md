@@ -14,7 +14,7 @@ Todo o som é sintetizado em runtime com Web Audio; o jogo não carrega arquivo 
 |---|---|
 | `soundEngine` (singleton, `soundEngine.ts`) | SFX (30 métodos `play*`), BGM por delegação, efeitos de ameaça (estática espacial, tinnitus, drone de tensão), volume e mute. Cria o `AudioContext` sob demanda (`initCtx`, retoma se suspenso) |
 | `bgmSynthesizer` (singleton, `bgmSynthesizer.ts`) | Sequenciador de música procedural; reutiliza o `AudioContext` do `soundEngine` (`init(ctx)`) |
-| `public/audio_samples/*.wav` | 5 WAVs renderizados por `scripts/render_bgm_samples.cjs`; só `SoundTestModal` os referencia (`/audio_samples/...`). O jogo não os toca |
+| `public/audio_samples/*.wav` | 5 WAVs renderizados por `scripts/render_bgm_samples.cjs`; só `SoundTestModal` os referencia (`/audio_samples/...`). O jogo não os toca. `boss_panic_low_hp.wav` traz um batimento sintetizado só pelo script; o do jogo é o `soundEngine.playHeartbeat` |
 | `SoundTestModal` | Tela de teste: aba ao vivo (toca cada tema, liga muffle e low HP, volume, mute) e aba de amostras WAV. Aberta pelo `MainMenu` (`setSoundTestOpen`), carregada com `lazy` em `App.tsx` |
 
 ## Música por tema

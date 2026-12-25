@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { chromium, test, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
 import type { GameScene } from '../../src/game/scenes/GameScene';
+import { disableEnemies } from './helpers/enemies';
 
 type GameWindow = Window & {
   useGameStore: typeof useGameStore;
@@ -28,6 +29,7 @@ async function startArcade(page: Page): Promise<void> {
   await page.waitForFunction(() => Boolean((window as unknown as GameWindow).gameScene?.player?.body), null, {
     timeout: 60_000,
   });
+  await disableEnemies(page);
 }
 
 for (const { leftHanded, ...viewport } of [

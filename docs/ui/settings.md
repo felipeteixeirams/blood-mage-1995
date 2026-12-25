@@ -74,6 +74,7 @@ Padrão = `defaultSettings` em `src/utils/localStorage.ts`. Edição: **O** = Se
 ## Pontos suspeitos (o código faz isso hoje; nada foi corrigido)
 
 - `joystickDeadzone`, `joystickCurve` e `minimapAlpha` só mudam editando o `localStorage`: nenhuma UI os escreve (deadzone e curva ficam ocultas por decisão).
+- Com `floatingStick` ausente no salvo, a `GameScene` usa `true` (`joystickConfig`), como o `SettingsPanel` mostra; o painel rápido do HUD (`GameplayHUD`) mostra desmarcado.
 
 ## Onde fica no código
 

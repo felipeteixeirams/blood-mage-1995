@@ -7,7 +7,7 @@
 **Specs afetadas:** [bug-controles-joysticks-e-gamepad](../specs/defining/bug-controles-joysticks-e-gamepad.md), [discovery-distribuicao-canais-e-pacotes](../specs/defining/discovery-distribuicao-canais-e-pacotes.md), [feature-controles-mira-e-alvo-inteligente](../specs/defining/feature-controles-mira-e-alvo-inteligente.md), [feature-grafico-camera-e-escala-de-entidades](../specs/defining/feature-grafico-camera-e-escala-de-entidades.md), [feature-ui-hud-escala-e-personalizacao](../specs/defining/feature-ui-hud-escala-e-personalizacao.md)
 
 ## Contexto
-**Joystick.** O padrão atual é flutuante (a base aparece onde o dedo toca): `defaultSettings.floatingStick = true` em `src/utils/localStorage.ts:209`, com comentário explicando que o modo fixo impedia mover para a esquerda. Há inconsistências de padrão no código: o schema Zod usa `.catch(false)` para esse campo (`localStorage.ts:237`), então um valor salvo inválido vira modo **fixo**; `VirtualJoystickSystem` tem padrão interno `false` (`:51`), usado só se a config não passar o campo (a `GameScene` sempre passa, `GameScene.ts:521`, `:533`).
+**Joystick.** O padrão atual é flutuante (a base aparece onde o dedo toca): `defaultSettings.floatingStick = true` em `src/utils/localStorage.ts:209`, com comentário explicando que o modo fixo impedia mover para a esquerda. O schema Zod usa `.catch(true)` para esse campo (`localStorage.ts:237`), então um valor salvo inválido vira flutuante; `VirtualJoystickSystem` tem padrão interno `false` (`:51`), usado só se a config não passar o campo (a `GameScene` sempre passa, em `joystickConfig`, e usa `true` quando o campo não foi salvo).
 
 **Orientação.** O manifest PWA fixa `"orientation": "landscape"` (`public/manifest.webmanifest:8`); `tryLockLandscape()` tenta travar a orientação (`src/utils/orientation.ts`); `RotateDeviceOverlay` (montado em `App.tsx:265`) cobre a tela inteira com "ROTACIONE O DISPOSITIVO" sempre que `window.innerHeight > window.innerWidth`, **sem distinguir toque de desktop**, ou seja, uma janela de navegador em pé também é bloqueada. O comentário do componente diz que retrato "nunca foi tratado como alvo de suporte".
 
@@ -25,7 +25,7 @@ Existir no código não é decisão.
 | Afirmação | Fonte | Verificado em |
 |---|---|---|
 | Padrão `floatingStick: true` | `src/utils/localStorage.ts:209`; RESTAURAR PADRÕES usa o mesmo objeto (`src/utils/settingsReset.ts`, `buildResetSettings`) | 2026-12-25 |
-| Schema usa `.catch(false)` para `floatingStick` | `localStorage.ts:237` | 2026-10-10 |
+| Schema usa `.catch(true)` para `floatingStick` | `localStorage.ts:237` | 2026-12-25 |
 | Flutuante reposiciona a base no toque | `VirtualJoystickSystem.ts:326-329` | 2026-10-10 |
 | Manifest em paisagem | `public/manifest.webmanifest:8` | 2026-10-10 |
 | Overlay depende só de `innerHeight > innerWidth` | `RotateDeviceOverlay.tsx:21-39` | 2026-10-10 |
