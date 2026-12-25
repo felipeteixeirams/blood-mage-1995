@@ -33,7 +33,7 @@ Leitura estática do código (sem rodar o jogo). Traz valores, limites e o que o
 Teto efetivo de recarga em `Player.getEffectiveCooldownReduction`: 0.75 (stats + relíquias + selos).
 
 ## Contratos (`src/data/contracts.json`, 5 registros; `ContractSystem`)
-- No andar 1 (`DungeonFlowController`) `initRunContracts` zera os contadores e sorteia 3 dos 5 (embaralhamento por `sort` aleatório) para `activeContracts` da store. Não são persistidos. `ContractHUD` mostra a lista.
+- No andar 1 (`DungeonFlowController`) `initRunContracts` zera os contadores e sorteia 3 dos 5 (embaralhamento por `sort` aleatório) para `activeContracts` da store. Não são persistidos. `ContractHUD` mostra a lista dentro do menu de pausa.
 - Concluir (`triggerReward`): `completeContract`, `addBloodCrystals(bloodCrystals)` (passa pelo multiplicador de relíquias) e `player.addXp(xpBonus)`, com texto flutuante e `triggerLevelUp` se subir.
 
 | id | Condição | Cristais | XP | Gatilho |
@@ -56,7 +56,7 @@ Ativos em `gameStore.activeModifiers` (ids), alterados por `toggleModifier`/`cle
 
 ## Prestígio e dificuldades (valores)
 Conferido em `gameStore.ts`, `localStorage.ts` e `PrestigeModal.tsx`; valores são o que o código faz hoje, não balance ratificado (não validado: precisa de playtest humano):
-- `PrestigeModal.tsx` (lazy em `App.tsx`) abre pela tecla P ou pelo botão em `hud/ActionButtons.tsx`, sobre `ModalBase`. `canPrestige`: nível >= 10, ou `floorDepth` >= 3, ou 30 abates. O reset da instância viva usa o comando `prestigeResetRequested`, tratado em `PhaserGame.tsx` por `GameScene.applyPrestigeReset()`.
+- `PrestigeModal.tsx` (lazy em `App.tsx`) abre pela tecla P ou pelo botão no menu de pausa (`PauseMenu`), sobre `ModalBase`. `canPrestige`: nível >= 10, ou `floorDepth` >= 3, ou 30 abates. O reset da instância viva usa o comando `prestigeResetRequested`, tratado em `PhaserGame.tsx` por `GameScene.applyPrestigeReset()`.
 - `getPrestigeModifiers()` por ponto de selo: `carnage` dano x(1 + 0.03n); `dark_vitality` HP máx +8n; `runic_flow` recarga +0.025n; `deep_vampirism` vampirismo +0.005n; `macabre_fortune` drop x(1 + 0.06n). Teto 5 por selo (`allocateBloodSeal` retorna `false` acima). Uso em `Player.getEffective*` e `CombatEffectsSystem` (`dropMult`).
 - `performPrestige`: `level = min(10, level + 1)`; `unspentSealPoints + 1`; `totalSacrifices + 1`. O modal chama `performPrestige()` sem selo, então o ponto fica pendente para `allocateBloodSeal`. Zera só `playerStats` (nível 1, XP 0, `nextLevelXp` 100, HP/mana cheios, onda 1, andar 1, `pendingStatPoints` 0); equipamento, relíquias, talentos e Cristais não mudam.
 - Persistência: `bloodmage_1995_prestige`, Zod com `.catch`: `level` 0-10, `unspentSealPoints` 0-10 (acima de 10 o campo cai para 0 ao carregar), selos 0-5.
@@ -66,7 +66,7 @@ Conferido em `gameStore.ts`, `localStorage.ts` e `PrestigeModal.tsx`; valores s�
 ## Run stats, pontuação e recordes
 - `RunStats` (13 métricas, `bloodmage_1995_run_stats`) é persistido e **acumulado entre runs**; `resetRunStats` existe mas ninguém o chama. `incrementRunStat`/`setRunStat` checam `achievements.json` (16 conquistas com `metric`/`target`) e desbloqueiam.
 - Escritas hoje: `kills_total`, `kills_gargoyle`, `dismemberments_total`, `deaths_total`, `knockouts_total`, `hp_healed_magic`, `spells_unlocked_total`, `crystals_hoarded` (recebe o total de Cristais), `floor_depth_max` (recebe o andar atual ao descer). Sem escritor encontrado: `bloodless_floor`, `speedrun_f3`, `survival_time_run`; `mana_orbs_run` só sobe por orbes, que não são gerados.
-- Pontuação: `stats.score += config.scoreValue` do monstro em cada abate. `GameStats` mostra `PONTOS`; `GameOverModal` mostra a pontuação final.
+- Pontuação: `stats.score += config.scoreValue` do monstro em cada abate. o menu de pausa mostra `PONTOS`; `GameOverModal` mostra a pontuação final.
 - High scores: ao fim da run `App.handleGameOver` chama `addHighScore({score, kills, wave, timeSurvived "mm:ss", levelReached})`. `saveHighScore` ordena por `score` e guarda o top 10 em `bloodmage_1995_highscores` (Zod estrito, `score` até 10.000.000). Sem dado salvo, valem 2 recordes padrão (`defaultHighScores`).
 - Exibição: `HighScoresModal` (menu principal, `store.highScores`) e `hud/RecordsDisplay` ("Salão dos Recordes" do HUD: até 8, nomes `BRUXO #n`; lista `DEMO` só se vazia).
 

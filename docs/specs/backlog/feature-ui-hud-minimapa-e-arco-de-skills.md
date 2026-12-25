@@ -4,7 +4,7 @@
 **Estágio:** backlog
 **Aprovação do responsável:** aprovada por responsável em 2026-12-25
 **Classe:** A
-**Depende de:** [parte A](feature-ui-hud-menu-de-pausa-unico.md)
+**Depende de:** parte A (entregue)
 **Prioridade:** P2 (sugerida)
 **Esforço:** —
 
