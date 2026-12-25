@@ -43,7 +43,6 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
 }) => {
   const {
     playerStats: stats,
-    setPlayerStats,
     setActiveSkillTrigger: onSkillClick,
     setTouchMoveInput: onMoveUpdate,
     setTouchAimInput: onAimUpdate,
@@ -166,31 +165,8 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
     return () => clearInterval(timer);
   }, [getCooldownRemaining, activeCooldowns]);
 
-  // Skill click and dreno stats hook
+  // Só envia o comando: quem valida e cobra o custo em sangue é o Player.
   const handleSkillAction = (skillKey: 'nova' | 'syphon' | 'bone_shield' | 'crimson_scythe' | 'blood_ritual_circle' | 'hemomancy_beam') => {
-    let hpCost = 0;
-    let manaCost = 0;
-
-    switch(skillKey) {
-      case 'nova': hpCost = 15; break;
-      case 'bone_shield': manaCost = 20; break;
-      case 'syphon': manaCost = 15; break;
-      case 'crimson_scythe': hpCost = 10; break;
-    }
-
-    if (stats.hp <= hpCost && hpCost > 0) return;
-    if (stats.mana < manaCost && manaCost > 0) return;
-
-    // Drain and send back to game loop
-    const nextHp = Math.max(1, stats.hp - hpCost);
-    const nextMana = Math.max(0, stats.mana - manaCost);
-
-    setPlayerStats({
-      ...stats,
-      hp: nextHp,
-      mana: nextMana
-    });
-
     onSkillClick(skillKey);
   };
 

@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/data/spells.json`, `src/types/game.ts`, `src/components/hud/`, `src/components/hud/SkillsOverlay.tsx`
 
@@ -28,8 +28,8 @@ Outros campos: `projectileSpeed` (650 no blood_bolt, 0 nas demais), `gibPower`, 
 
 ## Custo e cooldown (Player.ts)
 
-- O custo cobrado é em **HP**, usando `bloodCost`: `round((bloodCost || manaCost [+ hpCost nas 4 últimas magias]) * (rune_famine ? 2 : 1) * (1 - relicMods.spellCostDiscount))`. Se `hp < custo`, o cast falha.
-- `manaCost` e `hpCost` só entram como fallback quando `bloodCost` é 0/ausente (todas as magias atuais têm `bloodCost`). `Player.castNova` etc. **não descontam mana**.
+- O custo é só em **HP**, cobrado uma vez por `Player.cast*`. Fórmula única em `getSpellBloodCost` (`src/utils/spellCost.ts`), usada também pelo `SkillsOverlay`: `round((bloodCost || manaCost) * (rune_famine ? 2 : 1) * (1 - spellCostDiscount))`, mínimo 0. Se `hp < custo`, o cast falha sem cobrar. Magia custa só sangue por decisão do responsável (2026-12-25).
+- `manaCost` só entra como fallback quando `bloodCost` é 0/ausente (as 8 magias pagas têm `bloodCost`; o blood_bolt é grátis); `hpCost` não é lido. Nenhum cast lê nem desconta mana.
 - Cooldown aplicado: `cooldownMs * (1 - getEffectiveCooldownReduction())`. A redução soma talentos + bônus de relíquia + prestígio, com teto de 0.75.
 - Cooldowns ficam em `Player.skillCooldowns[spellId]` (decrementados por delta no update); `getCooldownRemaining(spellId)` expõe o valor.
 - Dano: cada `execute*Effect` lê `baseDamage` do JSON e multiplica por `Player.getEffectiveDamageMultiplier()` (`stats.damageMultiplier` + relíquias, vezes prestígio; talentos entram em `stats.damageMultiplier`; ver talents.md).
@@ -60,11 +60,11 @@ Fontes de desbloqueio na campanha:
 
 - `skillPreset` (gameStore, `setSkillPreset`): padrão `['hellfire_nova','syphon_soul','bone_shield','crimson_scythe']`. Não é persistido em localStorage.
 - `SkillPresetEditor` (`src/components/hud/`): `MAX_SLOTS = 4`; lista todas as magias exceto `blood_bolt`; tocar alterna (remove se presente, adiciona se há vaga).
-- `SkillsOverlay` desenha os slots de `skillPreset` (preenche até 4 vazios) em arco; tamanho padrão `large` para o índice 0, `medium` para os demais; `settings.hudLayout[spellId]` (x, y, size) sobrepõe no modo de edição de HUD (`isEditingHUD`). Botão habilitado só se desbloqueada, sem cooldown, `mana >= manaCost` e `hp > hpCost`.
+- `SkillsOverlay` desenha os slots de `skillPreset` (preenche até 4 vazios) em arco; tamanho padrão `large` para o índice 0, `medium` para os demais; `settings.hudLayout[spellId]` (x, y, size) sobrepõe no modo de edição de HUD (`isEditingHUD`). Botão habilitado só se desbloqueada, sem cooldown e com `hp >= custo` (a mana não conta); o rótulo "-N HP" mostra esse custo.
 
 ## Onde fica no código
 
-- `src/data/spells.json`, `src/types/game.ts` (`SpellConfig`)
+- `src/data/spells.json`, `src/types/game.ts` (`SpellConfig`), `src/utils/spellCost.ts` (custo)
 - `src/game/systems/PlayerSkillSystem.ts` (`triggerSkill`, `execute*Effect`, `firePlayerBloodBolt`)
 - `src/game/objects/Player.ts` (`cast*`, `skillCooldowns`, `getEffectiveCooldownReduction`)
 - `src/store/gameStore.ts` (`skillPreset`, `unlockCampaignSpell`, `isCampaignSpellUnlocked`, `checkLevelSpellUnlocks`)
@@ -73,7 +73,6 @@ Fontes de desbloqueio na campanha:
 
 ## Inconsistências observadas
 
-- `SkillsOverlay.checkCanCast` exige mana, mas `Player.cast*` não gasta mana.
 - `GameScene.triggerSkill` tem tipo restrito a 6 skills; blood_tendrils e corpse_burst só disparam pelo HUD/`PlayerSkillSystem`, sem tecla.
 - O campo `hotkey` de blood_ritual_circle diz Shift, mas Shift é dash (ritual = C/5).
 

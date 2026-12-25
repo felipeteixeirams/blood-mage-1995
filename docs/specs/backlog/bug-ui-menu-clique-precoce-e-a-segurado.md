@@ -34,11 +34,12 @@ Cena do título, componente de confirmação da Campanha, navegação por gamepa
 ## Critérios de aceite
 - **MC-1** Quando o jogador clica um botão do menu logo após ele aparecer, o menu deve acionar somente esse botão.
 - **MC-2** Enquanto o A que abriu a confirmação segue pressionado, a confirmação deve permanecer aberta.
+- **MC-4** Enquanto o A que abriu os Talentos segue pressionado, o TalentsModal deve permanecer aberto.
 - **MC-3** Quando o jogador pressiona A de novo, a confirmação deve acionar a opção em foco.
 
 ## Plano de verificação
 | Critério | Como verificar |
 |---|---|
 | MC-1 | e2e da UI-09 |
-| MC-2, MC-3 | teste de gamepad da UI-09 |
+| MC-2 a MC-4 | teste de gamepad da UI-09 |
 | Controle físico | playtest humano |
