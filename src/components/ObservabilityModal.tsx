@@ -76,18 +76,18 @@ export const ObservabilityModal: React.FC<ObservabilityModalProps> = ({ onClose 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 pointer-events-auto"
+      className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 short:p-2 pointer-events-auto"
     >
-      <div className="bg-[#0f172a] border-4 border-slate-700 rounded-xl p-5 max-w-4xl w-full max-h-[92vh] flex flex-col text-slate-100 shadow-[0_0_40px_rgba(30,41,59,0.5)] font-mono">
+      <div className="bg-[#0f172a] border-4 border-slate-700 rounded-xl p-5 max-w-4xl w-full max-h-[92vh] short:p-2 short:overflow-y-auto short:max-h-[calc(100dvh-16px)] flex flex-col text-slate-100 shadow-[0_0_40px_rgba(30,41,59,0.5)] font-mono">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4 short:pb-1 short:mb-1">
           <div className="flex items-center gap-3">
             <Activity className="w-6 h-6 text-emerald-400 animate-pulse" />
             <div>
-              <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-xl short:text-sm font-bold text-slate-100 flex items-center gap-2">
                 PAINEL DE OBSERVABILIDADE & TELEMETRIA
               </h2>
-              <p className="text-xs text-slate-400">Sessão: <code className="text-emerald-400">{logger.getSessionId()}</code></p>
+              <p className="text-xs text-slate-400 short:hidden">Sessão: <code className="text-emerald-400">{logger.getSessionId()}</code></p>
             </div>
           </div>
           <button
@@ -99,35 +99,35 @@ export const ObservabilityModal: React.FC<ObservabilityModalProps> = ({ onClose 
         </div>
 
         {/* Metrics KPI Ribbon */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4">
-          <div className="bg-slate-900/90 border border-slate-800 p-2.5 rounded flex flex-col justify-between">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4 short:gap-1 short:mb-1">
+          <div className="bg-slate-900/90 border border-slate-800 p-2.5 short:p-1 rounded flex flex-col justify-between">
             <span className="text-[10px] text-slate-400 uppercase flex items-center gap-1"><Cpu className="w-3 h-3 text-emerald-400" /> Frame Rate</span>
             <span className="text-lg font-bold text-emerald-400">{metrics.fps} FPS <span className="text-xs text-slate-500">({metrics.frameTimeMs}ms)</span></span>
           </div>
 
-          <div className="bg-slate-900/90 border border-slate-800 p-2.5 rounded flex flex-col justify-between">
+          <div className="bg-slate-900/90 border border-slate-800 p-2.5 short:p-1 rounded flex flex-col justify-between">
             <span className="text-[10px] text-slate-400 uppercase flex items-center gap-1"><Activity className="w-3 h-3 text-blue-400" /> Entidades Ativas</span>
             <span className="text-lg font-bold text-blue-400">{metrics.entityCount} <span className="text-xs text-slate-500">sprites</span></span>
           </div>
 
-          <div className="bg-slate-900/90 border border-slate-800 p-2.5 rounded flex flex-col justify-between">
+          <div className="bg-slate-900/90 border border-slate-800 p-2.5 short:p-1 rounded flex flex-col justify-between">
             <span className="text-[10px] text-slate-400 uppercase flex items-center gap-1"><Clock className="w-3 h-3 text-purple-400" /> Duração Sessão</span>
             <span className="text-lg font-bold text-purple-300">{formatDuration(metrics.sessionDurationSec)}</span>
           </div>
 
-          <div className="bg-slate-900/90 border border-slate-800 p-2.5 rounded flex flex-col justify-between">
+          <div className="bg-slate-900/90 border border-slate-800 p-2.5 short:p-1 rounded flex flex-col justify-between">
             <span className="text-[10px] text-slate-400 uppercase flex items-center gap-1"><Terminal className="w-3 h-3 text-cyan-400" /> Buffer de Logs</span>
             <span className="text-lg font-bold text-cyan-300">{metrics.totalLogs} <span className="text-xs text-slate-500">entradas</span></span>
           </div>
 
-          <div className="bg-slate-900/90 border border-slate-800 p-2.5 rounded flex flex-col justify-between">
+          <div className="bg-slate-900/90 border border-slate-800 p-2.5 short:p-1 rounded flex flex-col justify-between">
             <span className="text-[10px] text-slate-400 uppercase flex items-center gap-1"><Bug className="w-3 h-3 text-red-400" /> Erros Capturados</span>
             <span className={`text-lg font-bold ${metrics.errorCount > 0 ? 'text-red-400 animate-pulse' : 'text-slate-400'}`}>{metrics.errorCount}</span>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-3 short:pb-1 short:mb-1">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('logs')}
@@ -174,9 +174,9 @@ export const ObservabilityModal: React.FC<ObservabilityModalProps> = ({ onClose 
 
         {/* Tab 1: Logs Viewer */}
         {activeTab === 'logs' && (
-          <div className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 flex flex-col min-h-0 short:flex-none">
             {/* Filter controls */}
-            <div className="flex flex-wrap items-center gap-2 mb-3">
+            <div className="flex flex-wrap items-center gap-2 mb-3 short:mb-1">
               <div className="relative flex-1 min-w-[200px]">
                 <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
                 <input
@@ -206,7 +206,7 @@ export const ObservabilityModal: React.FC<ObservabilityModalProps> = ({ onClose 
             </div>
 
             {/* Logs List Container */}
-            <div className="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded p-3 space-y-1.5 font-mono text-[11px] leading-relaxed">
+            <div className="flex-1 overflow-y-auto short:flex-none short:overflow-visible bg-slate-950 border border-slate-800 rounded p-3 space-y-1.5 font-mono text-[11px] leading-relaxed">
               {filteredLogs.length > 0 ? (
                 filteredLogs.map((entry) => (
                   <div
@@ -241,7 +241,7 @@ export const ObservabilityModal: React.FC<ObservabilityModalProps> = ({ onClose 
 
         {/* Tab 2: Telemetry Events */}
         {activeTab === 'telemetry' && (
-          <div className="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded p-4 space-y-2 text-xs">
+          <div className="flex-1 overflow-y-auto short:flex-none short:overflow-visible bg-slate-950 border border-slate-800 rounded p-4 space-y-2 text-xs">
             <h3 className="text-slate-400 text-xs font-bold border-b border-slate-800 pb-2 mb-3">HISTÓRICO DE EVENTOS DE GAMEPLAY DA SESSÃO</h3>
             {telemetry.getEventHistory().length > 0 ? (
               telemetry.getEventHistory().map((ev, i) => (
@@ -265,7 +265,7 @@ export const ObservabilityModal: React.FC<ObservabilityModalProps> = ({ onClose 
 
         {/* Tab 3: System Diagnostic */}
         {activeTab === 'system' && (
-          <div className="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded p-4 text-xs space-y-4">
+          <div className="flex-1 overflow-y-auto short:flex-none short:overflow-visible bg-slate-950 border border-slate-800 rounded p-4 text-xs space-y-4">
             <div className="p-3 bg-slate-900 rounded border border-slate-800">
               <h4 className="font-bold text-emerald-400 mb-2 flex items-center gap-1.5"><Cpu className="w-4 h-4" /> Informações de Runtime</h4>
               <div className="grid grid-cols-2 gap-2 text-slate-300 text-[11px]">
@@ -288,7 +288,7 @@ export const ObservabilityModal: React.FC<ObservabilityModalProps> = ({ onClose 
         )}
 
         {/* Footer */}
-        <div className="flex justify-between items-center pt-3 mt-3 border-t border-slate-800 text-[11px] text-slate-400">
+        <div className="flex justify-between items-center pt-3 mt-3 short:hidden border-t border-slate-800 text-[11px] text-slate-400">
           <span>Pressione <kbd className="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200">O</kbd> a qualquer momento no jogo para alternar a Observabilidade.</span>
           <button
             onClick={onClose}
