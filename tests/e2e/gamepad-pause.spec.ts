@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { chromium, test, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
 import type { GameScene } from '../../src/game/scenes/GameScene';
+import { disableEnemies } from './helpers/enemies';
 
 type GameWindow = Window & {
   useGameStore: typeof useGameStore;
@@ -40,6 +41,7 @@ async function startGame(page: Page): Promise<void> {
   await page.waitForFunction(() => Boolean((window as unknown as GameWindow).gameScene?.player?.body), null, {
     timeout: 60_000,
   });
+  await disableEnemies(page);
 }
 
 async function tapPad(page: Page, index: number): Promise<void> {
@@ -66,10 +68,22 @@ test('GP-1 analógico esquerdo move o jogador', async ({ page }) => {
   for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const start = await position();
     await page.evaluate((axes) => (window as unknown as GameWindow).__pad.axes.splice(0, 2, ...axes), [x, y]);
-    await page.waitForTimeout(1000);
-    const end = await position();
-    moved = Math.hypot(end.x - start.x, end.y - start.y);
-    if (moved > 20) break;
+    // Espera o deslocamento, não um tempo fixo: com poucos quadros por segundo o jogo anda devagar.
+    try {
+      await expect
+        .poll(
+          async () => {
+            const now = await position();
+            moved = Math.hypot(now.x - start.x, now.y - start.y);
+            return moved;
+          },
+          { timeout: 5_000 },
+        )
+        .toBeGreaterThan(20);
+      break;
+    } catch {
+      // parede deste lado: tenta a próxima direção
+    }
   }
   expect(moved).toBeGreaterThan(20);
 });

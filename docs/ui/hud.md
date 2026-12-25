@@ -38,8 +38,8 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 - Tamanhos, iguais em qualquer largura: `large` 96 px, `medium` 56 px, `small` 48 px, esquiva 64 px. Padrão: índice 0 do preset `large`, demais `medium` (slots vazios também).
 - Contêiner de 208 px encostado na base (`bottom-0` mais `safe-area-bottom`). Posições `(right, bottom)` em px: índice 0 `(0, 0)`; esquiva `(144, 16)`; índice 1 `(131, 84)`; índice 2 `(84, 131)`; índice 3 `(20, 148)`. Com `leftHandedMode`, o mesmo valor vira `(left, bottom)`.
 - Altura da tela até 359 px sem `hudLayout`: `scale(0.85)` a partir do canto inferior do lado das skills (a esquiva fica com cerca de 54 px). Com `hudLayout`, sem transform.
-- Posição salva (`hudLayout`): `position: fixed`; na exibição é limitada à tela, sem regravar.
-- Recarga da magia: leque proporcional ao maior tempo restante visto na recarga atual; segundos em 16 px no `large` e 11 px nos demais. `GameplayHUD` consulta as oito magias a cada 100 ms.
+- Posição salva (`hudLayout`): `position: fixed`; na exibição é limitada à tela, sem regravar. Magia sem layout grava o tamanho padrão dela ao ser movida (o ataque principal fica `large`).
+- Recarga da magia: leque proporcional ao maior tempo restante visto na recarga atual; segundos em 16 px no `large` e 11 px nos demais; a recarga da esquiva também usa 11 px. `GameplayHUD` consulta as oito magias a cada 100 ms.
 
 Painel de ajustes rápidos (`isQuickSettingsOpen` na store): sliders de volume BGM e opacidade dos controles, escala do joystick, toggles (CRT, tremor, flashes, atmosfera, danos de alto contraste, retrato animado, canhoto, joystick flutuante), paleta de sangue (`palettes.json`) e botão EDITAR do layout (`setEditingHUD(true)` e `setGameState('playing')`: ao salvar, a partida continua). Abre pela pausa.
 

@@ -13,7 +13,7 @@ Com `floatingStick: false` a base do stick fica fixa em `min(width * 0.12, 100)`
 ## Solução
 - `floatingStick: true` como default de settings (`localStorage.ts`, `SettingsScene.ts`: definição do toggle e reset); com isso a base nasce onde o dedo toca.
 - `dragToFollow` com default de classe `true` em `VirtualJoystickSystem.ts`, pois `GameScene` nunca o passa por `updateConfig`.
-- O default de classe de `floatingStick` continua `false`; o valor efetivo vem de `updateConfig` com a setting do jogador.
+- O default de classe de `floatingStick` continua `false`; o valor efetivo vem de `updateConfig` com a setting do jogador; sem valor salvo, `GameScene.joystickConfig` passa `true`.
 
 ## Como verificar
 ```bash

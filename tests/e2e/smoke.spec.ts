@@ -12,6 +12,7 @@ import { chromium, test as base, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
 import type { Enemy } from '../../src/game/objects/Enemy';
 import type { GameScene } from '../../src/game/scenes/GameScene';
+import { disableEnemies } from './helpers/enemies';
 import { clickMenu, openMainMenu, startScreen } from './helpers/menu';
 
 type GameWindow = Window & {
@@ -372,6 +373,7 @@ test.describe('fumaça de uma partida', () => {
     test.setTimeout(240_000);
     await startMatch(page, 'CAMPANHA');
     await descendAndRender(page);
+    await disableEnemies(page);
     await descendAndRender(page);
     await page.evaluate(() => {
       const w = window as unknown as GameWindow;
@@ -380,6 +382,7 @@ test.describe('fumaça de uma partida', () => {
       const enemy = (w.gameScene!.enemiesGroup.getChildren() as Enemy[]).find((e) => e.active)!;
       player.setPosition(enemy.x, enemy.y);
     });
+    await disableEnemies(page);
     await trackMatch(page);
     await killPlayer(page);
     const respawn = page.getByRole('button', { name: /RENASCER NA VILA/ });
@@ -422,6 +425,7 @@ test.describe('fumaça de uma partida', () => {
     const depth = await readFloorDepth(page);
     await descendFloor(page);
     await expect.poll(async () => (await readRun()).zone, { timeout: 30_000 }).toBe('fosso_chagas');
+    await disableEnemies(page);
     await expectFramesAdvancing(page, 10);
     expect(await readFloorDepth(page)).toBe(depth);
     const back = await readRun();

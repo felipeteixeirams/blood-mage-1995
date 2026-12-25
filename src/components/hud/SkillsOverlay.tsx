@@ -131,9 +131,12 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
     return true;
   };
 
-  const setButtonSize = (spellId: string, size: 'small' | 'medium' | 'large') => {
+  // Padrão: o primeiro do preset (ataque principal) é grande, os demais médios.
+  const defaultSize = (spellId: string): ButtonSize => (skillPreset.indexOf(spellId) === 0 ? 'large' : 'medium');
+
+  const setButtonSize = (spellId: string, size: ButtonSize) => {
     const currentLayout = settings.hudLayout || {};
-    const currentItem = currentLayout[spellId] || { x: window.innerWidth - 120, y: window.innerHeight - 120, size: 'medium' };
+    const currentItem = currentLayout[spellId] || { x: window.innerWidth - 120, y: window.innerHeight - 120, size: defaultSize(spellId) };
     updateSettings({
       ...settings,
       hudLayout: {
@@ -166,7 +169,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
     const y = e.clientY - d.offsetY;
 
     const currentLayout = settings.hudLayout || {};
-    const currentItem = currentLayout[spellId] || { x, y, size: 'medium' };
+    const currentItem = currentLayout[spellId] || { x, y, size: defaultSize(spellId) };
 
     updateSettings({
       ...settings,
@@ -212,8 +215,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
     // Find index in preset to determine default arc position
     const presetIndex = skillPreset.indexOf(spellId);
 
-    // Default: o primeiro do preset (ataque principal) é grande, os demais médios
-    const size: ButtonSize = layout?.size ?? (presetIndex === 0 ? 'large' : 'medium');
+    const size: ButtonSize = layout?.size ?? defaultSize(spellId);
     const { px, button: sizeClasses, icon: iconSize, cooldownText } = SIZE_STYLE[size];
 
     const arcSlot = ARC_SLOTS[presetIndex];
@@ -419,7 +421,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
                 background: `conic-gradient(rgba(0,0,0,0.78) ${progress * 360}deg, transparent ${progress * 360}deg)`,
               }}
             />
-            <span className="absolute inset-0 flex items-center justify-center font-pixel text-[9px] text-[#e8c76a] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">
+            <span className="absolute inset-0 flex items-center justify-center font-pixel text-[11px] text-[#e8c76a] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">
               {(dashCooldownMs / 1000).toFixed(1)}s
             </span>
           </>

@@ -59,7 +59,7 @@ Com `horizontalGridColumns` > 1 o hook navega em grade (usado por `LevelUpModal`
 |---|---|---|
 | Raios | knob até 52 px; base segue o dedo além de 62 px | `maxRadius` 75, `baseRadius` 66 (x escala); com `dragToFollow` (padrão `true`) a base desliza 28 % do excesso |
 | Zona | metade da largura (`left-0` ou `right-0`, `w-1/2`), de `top-1/3` até a base | `left`: x < 48 % e y > 20 %; `right`: x > 52 % e y > 20 % |
-| Flutuante | sempre nasce onde toca | só com `floatingStick`; senão base fixa (x = min(12 % da largura, 100), y = altura - min(20 %, 100)) |
+| Flutuante | sempre nasce onde toca | com `floatingStick` (ausente vale `true`); com `false`, base fixa (x = min(12 % da largura, 100), y = altura - min(20 %, 100)) |
 | Multi-toque | um ponteiro por vez (`activePointerId`) | um `pointerId` por instância; `GameScene` ignora esses ponteiros na mira por mouse/toque |
 | Resposta | `applyJoystickResponse` | idem |
 

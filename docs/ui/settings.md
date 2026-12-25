@@ -2,7 +2,7 @@
 
 **Mestre:** [ui](README.md)
 **Status:** verificado
-**Verificado em:** 2026-10-11
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/utils/localStorage.ts`, `src/App.tsx`, `src/components/GameplayHUD.tsx`, `src/components/SettingsModal.tsx`
 
@@ -65,6 +65,7 @@ Padrão = `defaultSettings` em `src/utils/localStorage.ts`. Edição: **O** = Se
 
 - RESTAURAR monta um objeto de 14 campos, com `sfxVolume` 1,0, `bgmVolume` 1,0 e `virtualControlsOpacity` 0,5, diferentes de `defaultSettings` (0,8, 0,3 e 0,7). O objeto não tem `language`, `joystickDeadzone`, `joystickCurve`, `screenShakeEnabled`, `flashesEnabled`, `contentIntensity`, `hudLayout`, `activePaletteId` etc., e substitui `settings` na store por ele (campos ausentes ficam `undefined` em memória; no próximo `saveSettings` o schema repõe os padrões do `catch`).
 - O schema usa `floatingStick: z.boolean().catch(false)`, enquanto `defaultSettings.floatingStick` é `true`: valor inválido salvo vira `false`.
+- Com `floatingStick` ausente no salvo, a `GameScene` usa `true` (`joystickConfig`), como a `SettingsScene` mostra; o painel rápido do HUD (`!!settings.floatingStick`) mostra desmarcado.
 - Rótulo CRT fixo em português no código (`SettingsScene.toggleDefs`); idem títulos, botões e dicas da cena (ver [i18n.md](i18n.md)).
 - `controlsMode`, `joystickDeadzone`, `joystickCurve`, `minimapVisible`, `minimapAlpha`, `lowPerformanceParticles` e `postProcessingEnabled` só mudam editando o `localStorage`: nenhuma UI os escreve.
 - Gravação no `localStorage` a cada `pointermove` de slider (chamada a `updateSettings`).

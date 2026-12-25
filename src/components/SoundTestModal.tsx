@@ -101,7 +101,7 @@ const WAV_SAMPLES = [
     name: 'Modo Pânico (<25% HP)',
     url: '/audio_samples/boss_panic_low_hp.wav',
     duration: '7.6s loop',
-    desc: 'Cadência acelerada (+12%) com batimentos cardíacos sombrios.',
+    desc: 'Cadência acelerada (+12%).',
   },
 ];
 
@@ -416,7 +416,7 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
                         <Flame className="w-3.5 h-3.5 text-red-400" /> Modo Pânico (&lt;25% HP)
                       </div>
                       <div className="text-[10px] text-[#a89060]">
-                        Acelera o andamento (+12% BPM) e adiciona pulso de batimento cardíaco tenso.
+                        Acelera o andamento da trilha (+12% BPM). O batimento do alarme de vida baixa toca só durante a partida.
                       </div>
                     </div>
                     <span
