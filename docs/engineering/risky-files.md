@@ -73,7 +73,7 @@ O raycast real está em `DungeonGenerator.hasLineOfSight()` (abaixo); `GameScene
 | Escala `Phaser.Scale.RESIZE` com `autoCenter: CENTER_BOTH` | linhas 61-64 |
 | Física `arcade`, gravidade `{ x: 0, y: 0 }`, `debug: false` | linhas 65-71 |
 | `input.activePointers: 3`, `audio.noAudio: true` | linhas 55-60 |
-| `TitleScene`, `SettingsScene` e `RecordsScene` não entram nessa instância: cada uma roda em instância própria de `Phaser.Game`, criada em `MainMenu.tsx` (linha 44), `SettingsModal.tsx` (25) e `HighScoresModal.tsx` (20) | |
+| `TitleScene`, `SettingsScene` e `RecordsScene` não entram nessa instância: cada uma roda em instância própria de `Phaser.Game`, criada em `MainMenu.tsx` (linha 69), `SettingsModal.tsx` (25) e `HighScoresModal.tsx` (34), linhas conferidas em 2026-12-25 | |
 
 ## Nível 3: monitorar
 

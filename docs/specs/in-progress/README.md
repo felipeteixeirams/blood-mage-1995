@@ -4,6 +4,6 @@ Specs que estão sendo implementadas agora, com critérios [EARS](../ears.md) e 
 
 | Spec | Resumo |
 |---|---|
-| [Faixa preta no PWA do iPhone](bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: falta validar FP-3 em aparelho. |
+| — | Nenhuma spec em andamento. |
 
 Visão geral e ciclo de vida: [specs](../README.md).

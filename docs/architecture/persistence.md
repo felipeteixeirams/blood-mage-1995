@@ -2,7 +2,7 @@
 
 **Mestre:** [architecture](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/utils/SaveMigration.ts`, `src/utils/localStorage.ts`, `src/`, `src/hooks/usePWA.ts`
 
@@ -70,7 +70,7 @@ Como o jogo guarda dados no navegador hoje. Tudo é `localStorage`, sem conta e 
 Os demais usos em `src/` são testes e comentários. A regra do CLAUDE.md ("todo acesso passa por `localStorage.ts`") não vale para esses dois.
 
 ## Quem chama
-`src/store/gameStore.ts` carrega tudo na criação da store e salva nas ações. `AchievementSystem.ts` usa `loadAchievementProgress`/`saveAchievementProgress`. `RecordsScene.ts` e `RecordsDisplay.tsx` usam `loadHighScores`.
+`src/store/gameStore.ts` carrega tudo na criação da store e salva nas ações. `AchievementSystem.ts` usa `loadAchievementProgress`/`saveAchievementProgress`. `utils/recordEntries.ts` (linhas do `HighScoresModal`) e `RecordsDisplay.tsx` usam `loadHighScores`.
 
 ## Suspeitos (descritos, não corrigidos)
 - `.strict()` em dado já gravado: chave a mais (de versão futura ou antiga) faz o objeto inteiro voltar ao padrão; um `saveX` seguinte sobrescreve o salvo.

@@ -47,7 +47,7 @@ Movimento: `PlayerInputSystem`. `handleGamepadInput`: direito mira (só aplica s
 | Pausa (`PauseMenu`) e suas janelas do HUD (Recordes, Ajustes Rápidos, Skills no HUD) | Esc continua a partida; nas janelas, fecha e volta à pausa | foco inicial em CONTINUAR; A clica; na pausa, Start continua a partida e B não age; nas janelas, B fecha e Start não age |
 | Tela inicial | qualquer tecla abre o menu, sem outra ação (exceto Shift, Ctrl, Alt, Meta, CapsLock, F1 a F12, repetição e combinações com Ctrl/Alt/Meta) | A, Y ou Select: abre o menu; Start: Campanha; X: Arcade; D-Pad e B: nada |
 | Menu do título | setas movem o foco em ciclo; Enter ou Espaço aciona; C: Continuar; P: Campanha; O ou Esc volta à tela inicial; M: Teste de Áudio (atalho global) | D-Pad move o foco (inicial: CAMPANHA); A/Start aciona; B/Select volta; X e Y: nada |
-| Título com janela aberta | ignorado (a janela trata o Esc) | ignorado, exceto B, que fecha Teste de Áudio, Recordes ou Ajustes; as demais tratam o próprio B |
+| Título com janela aberta | ignorado (a janela trata o Esc) | ignorado, exceto B, que fecha Teste de Áudio ou Ajustes; as demais (Recordes inclusive) tratam o próprio B |
 
 No título e em `useGamepadUINavigation`, um botão já segurado quando a tela ou janela aparece só vale depois de solto. No menu, O não abre a Observabilidade (`App.tsx`).
 
