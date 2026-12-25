@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu` e `records` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 126 testes em 18 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 128 testes em 19 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -33,7 +33,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 
 | Arquivo | Testes | O que cobre |
 |---|---|---|
-| `smoke.spec.ts` | 8 | Fumaça de uma partida: Arcade abre e o jogador se move, troca de andar (10 andares no Arcade e as zonas da Campanha, sem acúmulo de objetos), ataque básico, morte e volta ao menu, inventário; qualquer `pageerror` reprova. Executado em 2026-12-24 com o Chromium pré-instalado |
+| `smoke.spec.ts` | 16 | Fumaça de uma partida: Arcade abre e o jogador se move, troca de andar (10 andares no Arcade e as zonas da Campanha, sem acúmulo de objetos), ataque básico, morte e volta ao menu, inventário; qualquer `pageerror` reprova. Executado em 2026-12-24 com o Chromium pré-instalado |
 | `game-over-mobile.spec.ts` | 3 | Tela de morte em 667x375 e 844x390 (botões visíveis) e leiaute em 1280x720 |
 | `main-menu.spec.ts` | 9 | Splash, tela inicial, menu principal e botões por nome |
 | `gameplay.spec.ts` | 1 | Congela o relógio, aciona `ARCADE` no menu e espera `#phaser-container canvas` |
