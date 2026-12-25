@@ -96,6 +96,8 @@ interface GameStore {
   setEditingHUD: (isEditing: boolean) => void;
   isQuickSettingsOpen: boolean;
   setQuickSettingsOpen: (isOpen: boolean) => void;
+  isSkillEditorOpen: boolean;
+  setSkillEditorOpen: (isOpen: boolean) => void;
   gamepadConnected: boolean;
   setGamepadConnected: (connected: boolean) => void;
   activeContracts: { id: string; label: string; description: string; progress: number; target: number; completed: boolean }[];
@@ -693,6 +695,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setEditingHUD: (isEditing) => set({ isEditingHUD: isEditing }),
   isQuickSettingsOpen: false,
   setQuickSettingsOpen: (isOpen) => set({ isQuickSettingsOpen: isOpen }),
+  isSkillEditorOpen: false,
+  setSkillEditorOpen: (isOpen) => set({ isSkillEditorOpen: isOpen }),
   gamepadConnected: false,
   setGamepadConnected: (connected) => set({ gamepadConnected: connected }),
   activeModifiers: [],

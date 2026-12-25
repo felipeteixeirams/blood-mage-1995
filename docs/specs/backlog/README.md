@@ -5,11 +5,9 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | Spec | Resumo |
 |---|---|
 | [Bug: dano por contato passivo de inimigos](bug-combate-dano-por-contato-passivo.md) | O overlay jogador×inimigos causa 40% do dano e status por contato, contra a regra de ataque só via FSM telegrafada; proposta de remover. |
-| [UI-01: ESC fecha "Skills no HUD"](bug-ui-esc-fecha-skills-no-hud.md) | O painel usa estado local; o ESC pausa em vez de fechá-lo. |
 | [UI-03: Ajustes Rápidos sem rolagem](bug-ui-ajustes-rapidos-sem-rolagem.md) | Em 814x414 o título e "FECHAR CONFIGS" ficam fora da tela. |
 | [UI-05: dica e conquista cobrem janelas](bug-ui-dica-e-conquista-cobrem-janelas.md) | Ocultar a dica e adiar o aviso enquanto há janela aberta. |
 | [UI-06: pouco conteúdo em tela baixa](bug-ui-pouco-conteudo-em-tela-baixa.md) | Compactar Talentos, Prestígio, Áudio e Observabilidade até 500 px de altura. |
-| [TEC-32: faixa preta no PWA do iPhone](bug-ui-pwa-iphone-faixa-preta.md) | Altura do quadro por `100lvh` no app instalado; validar em aparelho real. |
 | [Vila: cura e armadura desfeitas](bug-mundo-servicos-da-vila-desfeitos.md) | A `GameScene` sobrescreve os serviços; reproduzir com teste e aplicar no Player vivo. |
 | [HUD: máximo de HP efetivo](bug-ui-hud-hp-maximo-efetivo.md) | Exibir relíquia do catálogo e prestígio no máximo de HP. |
 | [UI-09: testes de menu antes da migração](bug-ui-testes-de-menu-por-nome-e-gamepad.md) | E2E por nome e gamepad; 1º da migração. |

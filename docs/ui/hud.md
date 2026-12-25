@@ -2,7 +2,7 @@
 
 **Mestre:** [ui](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/App.tsx`, `src/components/GameplayHUD.tsx`, `src/components/hud/`, `src/game/scenes/GameScene.ts`
 
@@ -24,7 +24,7 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 | `QuestTracker` | quests `active` de `campaignState.quests` com objetivos (definições de `campaignQuests.json`); colapsável, some sem quest ativa | `campaignState.quests` | `GameplayHUD` |
 | `ContractHUD` | painel retrátil "CONTRATOS (feitos/total)" com progresso de cada contrato da run; some sem contratos | `activeContracts` | `GameplayHUD` |
 | `SkillsOverlay` | botões das magias do `skillPreset` (mín. 4 slots), custo, recarga (`getCooldownRemaining`), cadeado em magia não desbloqueada na campanha (`isCampaignSpellUnlocked`), arrastar para mirar (`setDragAim` start/move/end), botão ESQUIVA de 64 px na base do cluster com anel de recarga (`dashCooldownMs`/`dashCooldownMaxMs`), modo edição (arrastar, S/M/L em `settings.hudLayout`) | `skillPreset`, `isEditingHUD`, `settings`, `updateSettings`; props `stats`, `onSkillClick`, `getCooldownRemaining` | `GameplayHUD` (canto inferior; lado oposto com `leftHandedMode`) |
-| `SkillPresetEditor` | engrenagem que abre seletor de magias do preset (máx. 4; exclui `blood_bolt`) | `skillPreset`, `setSkillPreset` | `SkillsOverlay` (fora do modo edição) |
+| `SkillPresetEditor` | engrenagem que abre seletor de magias do preset (máx. 4; exclui `blood_bolt`) | `skillPreset`, `setSkillPreset`, `isSkillEditorOpen`, `setSkillEditorOpen` | `SkillsOverlay` (fora do modo edição) |
 | `JoystickVisual` | desenha base e knob do joystick ativo (`variant` move ou aim) | props `state` (`FloatingJoystickState`), `opacity` | `GameplayHUD` (só variante move) |
 | `TargetFrame` | barra de HP do alvo atual (destaque para boss); limpa alvo parado há mais de 5 s | `currentTarget`, `clearStaleTarget` (a cada 1 s) | `GameplayHUD` |
 | `LootLog` | toast de 3 s "ITEM COLETADO" com cor por raridade (epic, rare, resto comum) | `lastLootPickup` | `GameplayHUD` |

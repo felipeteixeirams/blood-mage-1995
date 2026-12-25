@@ -2,7 +2,7 @@
 
 **Mestre:** [ui](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/game/systems/InputManager.ts`, `src/utils/haptics.ts`, `src/utils/joystickResponse.ts`, `src/components/GameplayHUD.tsx`, `src/components/LandscapeHost.tsx`
 
@@ -43,7 +43,7 @@ Movimento: `PlayerInputSystem`. `handleGamepadInput`: direito mira (só aplica s
 
 | Contexto | Teclado | Gamepad |
 |---|---|---|
-| Menus React (`useGamepadUINavigation`) | Esc fecha (`ModalBase`; em jogo, `closeTopWindow`, e sem janela alterna a pausa) | D-Pad ou analógico esq. (limiar 0,5, passo 220 ms) move; A ou Start clica; B chama `onClose`; usa o primeiro dos 4 primeiros slots conectado; `playButtonClick` a cada passo |
+| Menus React (`useGamepadUINavigation`) | Esc fecha (`ModalBase`; em jogo, `closeTopWindow`, que também fecha o painel "Skills no HUD" (`isSkillEditorOpen`), e sem janela alterna a pausa) | D-Pad ou analógico esq. (limiar 0,5, passo 220 ms) move; A ou Start clica; B chama `onClose`; usa o primeiro dos 4 primeiros slots conectado; `playButtonClick` a cada passo |
 | Título, menu fechado | Espaço, Enter ou P: `onStartGame`; C: `onContinueGame` | A ou Start: `onStartCampaign`; X: `onStartArcade`; Y ou Select: abre menu |
 | Título, menu aberto | setas cima/baixo, Enter ou Espaço, Esc fecha; O alterna | D-Pad cima/baixo, A/Start executa, B/Select fecha |
 
