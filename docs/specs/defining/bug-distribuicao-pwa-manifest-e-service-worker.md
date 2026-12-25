@@ -20,6 +20,8 @@ Ver [pwa](../../operations/pwa.md) e [telemetria e logs](../../operations/teleme
 - **Versão do log.** `exportLogsJson` (`logger.ts` l.203) grava `version: '1.5.0'`; `package.json` tem `"version": "0.0.0"`.
 - Não verificado (exige build): nome real do SW gerado e se o plugin gera manifest próprio (a opção `manifest` não está definida).
 
+**Decidido em 2026-12-25:** as decisões 3 e 4 (PW-3 a PW-5) passaram para DIS-01 (entregue, ver docs/operations/pwa.md).
+
 ## Objetivo
 **Proposta:** o manifest só referencia arquivos e rotas existentes; há um único registro de SW com atualização coerente com `registerType`; o que não é usado sai ou é montado; a versão exportada vem de uma fonte única.
 

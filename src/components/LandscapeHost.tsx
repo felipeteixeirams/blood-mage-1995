@@ -15,6 +15,16 @@ export function getFrameUrl(href: string): string {
   return url.href;
 }
 
+/** Recarrega a página inteira: dentro do quadro, a hospedeira também. */
+export function reloadWholePage(): void {
+  try {
+    (window.top ?? window).location.reload();
+  } catch {
+    // Jogo embutido em página de outra origem: só o próprio documento pode recarregar.
+    window.location.reload();
+  }
+}
+
 /**
  * Janela principal em aparelho de toque: mostra o jogo num iframe da mesma
  * origem que o CSS (`.landscape-host`) gira em retrato. O giro é só CSS para

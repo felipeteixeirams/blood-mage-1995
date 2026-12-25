@@ -91,6 +91,11 @@ export const enUS: TranslationDictionary = {
     contentIntensityFull: 'GORE: FULL',
     contentIntensityReduced: 'GORE: REDUCED',
     resetDefaults: 'RESET DEFAULTS',
+    apply: 'APPLY',
+    exit: 'EXIT',
+    defaultsRestored: 'DEFAULTS RESTORED',
+    groupImage: 'Image',
+    minimapVisible: 'Show Minimap',
   },
 
   // Gameplay HUD

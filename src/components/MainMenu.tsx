@@ -23,12 +23,12 @@ interface MainMenuProps {
   isCampaignConfirmOpen: boolean;
 }
 
-/** B fecha as janelas que não tratam gamepad; as demais (Recordes inclusive) tratam o próprio B. */
+// B fecha as janelas que não tratam gamepad.
+// As demais (Recordes e Ajustes inclusive) tratam o próprio B.
 function closeWindowWithoutGamepad(): void {
   const store = useGameStore.getState();
-  if (store.isSoundTestOpen) store.setSoundTestOpen(false);
-  else if (store.isSettingsOpen) store.setSettingsOpen(false);
-  else return;
+  if (!store.isSoundTestOpen) return;
+  store.setSoundTestOpen(false);
   soundEngine.playButtonClick();
 }
 

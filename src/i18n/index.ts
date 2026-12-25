@@ -8,6 +8,9 @@ const translations: Record<Language, TranslationDictionary> = {
   'en-US': enUS,
 };
 
+/** Idiomas disponíveis, na ordem do seletor. */
+export const languages = Object.keys(translations) as Language[];
+
 /**
  * Resolves a dot-separated key path (e.g., 'common.back' or 'hud.levelShort')
  * from the dictionary for the specified or current language.

@@ -234,7 +234,7 @@ const SettingsSchema = z.object({
   joystickCurve: z.number().min(0.5).max(3.0).catch(1.8).optional(),
   virtualStickScale: z.enum(['small', 'medium', 'large']).catch('medium').optional(),
   leftHandedMode: z.boolean().catch(false).optional(),
-  floatingStick: z.boolean().catch(false).optional(),
+  floatingStick: z.boolean().catch(true).optional(),
   screenShakeEnabled: z.boolean().catch(true),
   flashesEnabled: z.boolean().catch(true),
   fearDistortionEnabled: z.boolean().catch(true).optional(),

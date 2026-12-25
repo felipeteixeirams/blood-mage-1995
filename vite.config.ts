@@ -28,8 +28,6 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           // Não fazer cache-bust para assets imutáveis
           dontCacheBustURLsMatching: /\.(js|css|woff2)$/,
-          skipWaiting: true,
-          clientsClaim: true,
         },
       }),
     ],

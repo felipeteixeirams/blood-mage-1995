@@ -89,6 +89,11 @@ export const ptBR = {
     contentIntensityFull: 'GORE: COMPLETO',
     contentIntensityReduced: 'GORE: REDUZIDO',
     resetDefaults: 'RESTAURAR PADRÕES',
+    apply: 'APLICAR',
+    exit: 'SAIR',
+    defaultsRestored: 'PADRÕES RESTAURADOS',
+    groupImage: 'Imagem',
+    minimapVisible: 'Mostrar Minimapa',
   },
 
   // Gameplay HUD

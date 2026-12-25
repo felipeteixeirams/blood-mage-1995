@@ -18,9 +18,11 @@ vi.mock('../../game/scenes/RecordsScene', () => ({ RecordsScene: class {}, BASE_
 
 import { useGamepadUINavigation } from '../../hooks/useGamepadUINavigation';
 import { useGameStore } from '../../store/gameStore';
+import { defaultSettings } from '../../utils/localStorage';
 import { soundEngine } from '../../utils/soundEngine';
 import { HighScoresModal } from '../HighScoresModal';
 import { MainMenu } from '../MainMenu';
+import { SettingsPanel } from '../SettingsPanel';
 
 const A = 0, B = 1, X = 2, Y = 3, SELECT = 8, START = 9, UP = 12, DOWN = 13;
 
@@ -389,25 +391,59 @@ describe('com janela aberta', () => {
     await expectIgnored(true);
   });
 
-  it.each(['isSoundTestOpen', 'isSettingsOpen'] as const)(
-    'TI-9 B fecha %s e o menu continua, com o foco de volta',
-    async (flag) => {
-      await openMenu();
-      await patch({ [flag]: true });
-      await frame();
-      (document.activeElement as HTMLElement).blur();
+  it('TI-9 B fecha isSoundTestOpen e o menu continua, com o foco de volta', async () => {
+    await openMenu();
+    await patch({ isSoundTestOpen: true });
+    await frame();
+    (document.activeElement as HTMLElement).blur();
 
-      await press(B);
-      expect(useGameStore.getState()[flag]).toBe(false);
-      await frame();
-      await release(B);
-      expect(isMenu()).toBe(true);
-      expect(focused()).toBe('CAMPANHA');
+    await press(B);
+    expect(useGameStore.getState().isSoundTestOpen).toBe(false);
+    await frame();
+    await release(B);
+    expect(isMenu()).toBe(true);
+    expect(focused()).toBe('CAMPANHA');
 
-      await tap(B);
-      expect(isMenu()).toBe(false);
-    },
-  );
+    await tap(B);
+    expect(isMenu()).toBe(false);
+  });
+
+  it('TI-9 B nos Ajustes é tratado só pelo painel: um fechamento, um clique', async () => {
+    // O jsdom não calcula leiaute nem tem scrollIntoView; o hook do painel precisa dos dois.
+    const offsetParent = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
+    HTMLElement.prototype.scrollIntoView = () => {};
+    const click = vi.spyOn(soundEngine, 'playButtonClick').mockImplementation(() => {});
+    const onClose = vi.fn(() => useGameStore.setState({ isSettingsOpen: false }));
+    function WithSettings() {
+      const isOpen = useGameStore((s) => s.isSettingsOpen);
+      return (
+        <>
+          <MainMenu {...actions} isMuted={false} isCampaignConfirmOpen={false} />
+          {isOpen && <SettingsPanel settings={defaultSettings} onUpdateSettings={vi.fn()} onClose={onClose} />}
+        </>
+      );
+    }
+    await act(async () => root.render(<WithSettings />));
+    await openMenu();
+    await patch({ isSettingsOpen: true });
+    await frame();
+    (document.activeElement as HTMLElement).blur();
+    click.mockClear();
+
+    await press(B);
+    await frame();
+    await release(B);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(useGameStore.getState().isSettingsOpen).toBe(false);
+    expect(isMenu()).toBe(true);
+    expect(focused()).toBe('CAMPANHA');
+
+    await tap(B);
+    expect(isMenu()).toBe(false);
+    click.mockRestore();
+    offsetParent.mockRestore();
+  });
 
   it('R-1 B nos Recordes é tratado só pelo modal: um fechamento, um clique', async () => {
     // O jsdom não calcula leiaute nem tem scrollIntoView; o hook do modal precisa dos dois.

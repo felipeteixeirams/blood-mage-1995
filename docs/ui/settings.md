@@ -4,30 +4,40 @@
 **Status:** verificado
 **Verificado em:** 2026-12-25
 **Método:** estático
-**Fonte:** `src/utils/localStorage.ts`, `src/App.tsx`, `src/components/GameplayHUD.tsx`, `src/components/SettingsModal.tsx`
+**Fonte:** `src/utils/localStorage.ts`, `src/App.tsx`, `src/components/GameplayHUD.tsx`, `src/components/SettingsModal.tsx`, `src/components/SettingsPanel.tsx`
 
-A tela de opções (`SettingsModal` + `SettingsScene`), o painel rápido do HUD, cada campo de `GameSettings` (chave, padrão, onde é lido) e a persistência. Leitura estática; nada foi executado.
+A tela de opções (`SettingsModal` + `SettingsPanel`, com a arte da `SettingsScene`), o painel rápido do HUD, cada campo de `GameSettings` (chave, padrão, onde é lido) e a persistência. Leitura estática; a tela de opções também foi executada em `SettingsPanel.test.tsx` e `tests/e2e/settings.spec.ts`.
 
 ## Telas e fluxo
 
 | Item | Como é hoje |
 |---|---|
 | Abertura | `App.tsx` monta `SettingsModal` quando `isSettingsOpen`; aberto pelo menu principal (`onOpenSettings`) e pelo botão CONFIG do overlay de pausa |
-| `SettingsModal` | cria um `Phaser.Game` próprio (960x540, `noAudio`, `Scale.FIT`) com a cena `settings` e passa por `game.registry`: `settings`, `onUpdateSettings` (= `updateSettings` da store), `onClose`. Reenvia o registry a cada mudança de props; destrói o jogo ao fechar |
-| `SettingsScene` | estado local `settingsState` copiado de `registry.get('settings')` (se vazio, usa um objeto fixo de 12 campos). Cada slider, toggle ou seletor muda `settingsState` e chama `onUpdateSettings` na hora (nos sliders, a cada `pointermove`), então tudo é gravado ao vivo |
-| Botões | APLICAR: chama `onUpdateSettings` e fecha. SAIR: só fecha (alterações já aplicadas; `savedState` é gravado mas nunca lido). RESTAURAR: veja Pontos suspeitos |
+| `SettingsModal` | caixa 16:9 que cabe na tela; ao fundo, um `Phaser.Game` próprio (960x540, `noAudio`, `Scale.FIT`, sem eventos de ponteiro) com a cena `settings`; por cima, o `SettingsPanel`. Só `crtFilter` passa por `game.registry`; destrói o jogo ao fechar |
+| `SettingsScene` | só arte: fundo, moldura, cantoneiras, placa, brilho e scanline (opacidade 0,16 ou 0, conforme `crtFilter`, lido em `update`) |
+| `SettingsPanel` | toda a UI em React: título, Voltar fixo no canto, lista rolável em grupos e barra fixa inferior. Chaves e seletores gravam na hora (`onUpdateSettings` = `updateSettings` da store); sliders gravam ao soltar (`pointerup` do mesmo ponteiro, `keyup` ou ao desmontar), se o valor mudou; em `pointercancel` (o gesto virou rolagem) voltam ao valor anterior, sem gravar; e os volumes são ouvidos durante o arrasto. Campo ausente mostra o valor de `defaultSettings` |
+| Botões | APLICAR: grava e fecha. Voltar, SAIR, B do gamepad e Esc: só fecham (as alterações já foram gravadas). RESTAURAR PADRÕES: grava `buildResetSettings` (`src/utils/settingsReset.ts`), ou seja, `defaultSettings` inteiro, preservando `language`, `hudLayout` e `activePaletteId`; não fecha e mostra um aviso por 2,5 s |
+| Gamepad | `useGamepadUINavigation`: A aciona, B fecha; sliders não são ajustáveis por gamepad |
 | Painel rápido | `GameplayHUD` (estado local `isQuickSettingsOpen`); descrito em [hud.md](hud.md) |
 
-Controles da `SettingsScene` (ordem de tela): sliders `sfxVolume` (0 a 1), `bgmVolume` (0 a 1), `virtualControlsOpacity` (0,2 a 1), `touchSensitivity` (0,5 a 2); toggles `crtFilter`, `fearDistortionEnabled`, `tinnitusEnabled`, `leftHandedMode`, `floatingStick`; seletores cíclicos de idioma (`pt-BR`/`en-US`), escala do stick (`small`, `medium`, `large`) e `contentIntensity` (`full`/`reduced`). Só `crtFilter` tem efeito local na própria cena (opacidade das scanlines 0,16 ou 0).
+Opções do `SettingsPanel`, na ordem da tela (uma por linha de pelo menos 48 px):
+
+| Grupo | Opções |
+|---|---|
+| Áudio | sliders `sfxVolume` e `bgmVolume` (0 a 1); chave `tinnitusEnabled` |
+| Controles | seletor `controlsMode`; sliders `touchSensitivity` (0,5 a 2) e `virtualControlsOpacity` (0,2 a 1); seletor `virtualStickScale`; chaves `floatingStick` e `leftHandedMode` |
+| Imagem | seletores `language` e `contentIntensity`; chaves `crtFilter`, `fearDistortionEnabled`, `postProcessingEnabled`, `lowPerformanceParticles` e `minimapVisible` |
+
+O percentual do slider é a posição na faixa do campo (sensibilidade 1,0 aparece como 33%). `postProcessingEnabled` só é lido ao criar a partida: a mudança vale na próxima.
 
 ## Campos de `GameSettings`
 
-Padrão = `defaultSettings` em `src/utils/localStorage.ts`. Edição: **O** = SettingsScene, **H** = painel rápido do HUD, **-** = nenhuma UI.
+Padrão = `defaultSettings` em `src/utils/localStorage.ts`. Edição: **O** = SettingsPanel, **H** = painel rápido do HUD, **-** = nenhuma UI.
 
 | Chave | Padrão | Edição | Onde é lida |
 |---|---|---|---|
-| `language` | `pt-BR` | O | `src/i18n/index.ts` (`t`, `useTranslation`), `SettingsScene` |
-| `minimapVisible` | `true` | - | `hud/Minimap.tsx` |
+| `language` | `pt-BR` | O | `src/i18n/index.ts` (`t`, `useTranslation`), `SettingsPanel` |
+| `minimapVisible` | `true` | O | `hud/Minimap.tsx` |
 | `minimapAlpha` | 0,65 | - | `hud/Minimap.tsx` |
 | `animatedPortrait` | `true` | H | `hud/PlayerStatus.tsx` |
 | `crtFilter` | `true` | O, H | `App.tsx` (overlay), `PostFXSystem` |
@@ -35,7 +45,7 @@ Padrão = `defaultSettings` em `src/utils/localStorage.ts`. Edição: **O** = Se
 | `bgmVolume` | 0,3 | O, H, `SoundTestModal` | `soundEngine.setVolumes` |
 | `touchSensitivity` | 1,0 | O | `GameScene` (joysticks), `GameplayHUD` (`useFloatingJoystick`) |
 | `virtualControlsOpacity` | 0,7 | O, H | `GameScene`, `GameplayHUD` |
-| `controlsMode` (`auto`/`touch`/`keyboard`) | `auto` | - | `GameScene` (joysticks `enabled` se diferente de `keyboard`), `GameplayHUD` (`showTouchControls`) |
+| `controlsMode` (`auto`/`touch`/`keyboard`) | `auto` | O | `GameScene` (joysticks `enabled` se diferente de `keyboard`), `GameplayHUD` (`showTouchControls`) |
 | `joystickDeadzone` | 0,08 | - | `GameScene`, `GameplayHUD` |
 | `joystickCurve` | 1,8 | - | `GameScene`, `GameplayHUD` |
 | `virtualStickScale` | `medium` | O, H | `GameScene` (0,8 / 1,0 / 1,25) |
@@ -46,9 +56,9 @@ Padrão = `defaultSettings` em `src/utils/localStorage.ts`. Edição: **O** = Se
 | `fearDistortionEnabled` | `true` | O | `PostFXSystem` (`?? true`) |
 | `tinnitusEnabled` | `true` | O | `soundEngine` (`?? true`) |
 | `atmosphereEffectsEnabled` | `true` | H | `GameScene` (`!== false`) |
-| `lowPerformanceParticles` | `false` | - | `AdvancedParticles`, `AtmosphereSystem`, `LightingPolish` |
+| `lowPerformanceParticles` | `false` | O | `AdvancedParticles`, `AtmosphereSystem`, `LightingPolish` |
 | `highContrastDamageTexts` | `false` | H | `CombatEffectsSystem` |
-| `postProcessingEnabled` | `true` | - | `GameScene`, `PostFXSystem`, `AtmosphereSystem`, `EnemyTelegraphSystem`, `LightingPolish` |
+| `postProcessingEnabled` | `true` | O | `GameScene`, `PostFXSystem`, `AtmosphereSystem`, `EnemyTelegraphSystem`, `LightingPolish` |
 | `contentIntensity` | `full` | O | `DismembermentSystem`, `BloodSplatterSystem` (`reduced` altera gore) |
 | `hudLayout` | sem padrão | modo EDITAR do HUD (`SkillsOverlay`, `GameplayHUD`) | `SkillsOverlay` |
 | `activePaletteId` | sem padrão (lido como `crimson`) | H | `Player.ts` |
@@ -63,16 +73,12 @@ Padrão = `defaultSettings` em `src/utils/localStorage.ts`. Edição: **O** = Se
 
 ## Pontos suspeitos (o código faz isso hoje; nada foi corrigido)
 
-- RESTAURAR monta um objeto de 14 campos, com `sfxVolume` 1,0, `bgmVolume` 1,0 e `virtualControlsOpacity` 0,5, diferentes de `defaultSettings` (0,8, 0,3 e 0,7). O objeto não tem `language`, `joystickDeadzone`, `joystickCurve`, `screenShakeEnabled`, `flashesEnabled`, `contentIntensity`, `hudLayout`, `activePaletteId` etc., e substitui `settings` na store por ele (campos ausentes ficam `undefined` em memória; no próximo `saveSettings` o schema repõe os padrões do `catch`).
-- O schema usa `floatingStick: z.boolean().catch(false)`, enquanto `defaultSettings.floatingStick` é `true`: valor inválido salvo vira `false`.
-- Com `floatingStick` ausente no salvo, a `GameScene` usa `true` (`joystickConfig`), como a `SettingsScene` mostra; o painel rápido do HUD (`!!settings.floatingStick`) mostra desmarcado.
-- Rótulo CRT fixo em português no código (`SettingsScene.toggleDefs`); idem títulos, botões e dicas da cena (ver [i18n.md](i18n.md)).
-- `controlsMode`, `joystickDeadzone`, `joystickCurve`, `minimapVisible`, `minimapAlpha`, `lowPerformanceParticles` e `postProcessingEnabled` só mudam editando o `localStorage`: nenhuma UI os escreve.
-- Gravação no `localStorage` a cada `pointermove` de slider (chamada a `updateSettings`).
+- `joystickDeadzone`, `joystickCurve` e `minimapAlpha` só mudam editando o `localStorage`: nenhuma UI os escreve (deadzone e curva ficam ocultas por decisão).
+- Com `floatingStick` ausente no salvo, a `GameScene` usa `true` (`joystickConfig`), como o `SettingsPanel` mostra; o painel rápido do HUD (`GameplayHUD`) mostra desmarcado.
 
 ## Onde fica no código
 
-- `src/components/SettingsModal.tsx` (`SettingsModal`), `src/game/scenes/SettingsScene.ts` (`SettingsScene`, `getSliderDefs`, `toggleDefs`, `buildButtons`, `BASE_W`/`BASE_H`).
+- `src/components/SettingsModal.tsx` (`SettingsModal`), `src/components/SettingsPanel.tsx` (`SettingsPanel`, `GROUPS`), `src/utils/settingsReset.ts` (`buildResetSettings`), `src/game/scenes/SettingsScene.ts` (`SettingsScene`, `BASE_W`/`BASE_H`).
 - `src/types/game.ts` (`GameSettings`, `Language`), `src/utils/localStorage.ts` (`defaultSettings`, `SettingsSchema`, `loadSettings`, `saveSettings`), `src/store/gameStore.ts` (`settings`, `updateSettings`).
 - `src/components/GameplayHUD.tsx` (painel rápido), `src/App.tsx` (abertura e `crtFilter`).
 

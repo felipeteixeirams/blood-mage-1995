@@ -34,7 +34,7 @@ Não há `rewrites` em `vercel.json`. Qualquer recurso externo novo (CDN, API) p
 
 ## PWA
 
-- Gerado em build por `vite-plugin-pwa` (`registerType: 'prompt'`, `generateSW`, cache de até 5 MB por arquivo, `skipWaiting` e `clientsClaim`). Detalhes: [pwa.md](pwa.md).
+- Gerado em build por `vite-plugin-pwa` (`registerType: 'prompt'`, `generateSW`, cache de até 5 MB por arquivo; a versão nova espera a confirmação do jogador). Detalhes: [pwa.md](pwa.md).
 - `scripts/build-pwa.sh`: `npx tsc -p tsconfig.json --noEmit`, `npm run build`, avisa se `dist/sw.js` não existir, falha se `dist/manifest.webmanifest` não existir. Usa `npm`/`npx`, não `pnpm`; a Vercel não o chama (usa `vercel.json`).
 - Chunks separados: `phaser` e `vendor` (`manualChunks`).
 

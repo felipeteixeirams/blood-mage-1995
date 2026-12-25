@@ -112,6 +112,19 @@ describe('localStorage persistence', () => {
       expect(loaded.contentIntensity).toBe('full');
     });
 
+    it('SO-3 floatingStick inválido volta ao padrão true', () => {
+      localStorage.setItem('bloodmage_1995_settings', JSON.stringify({ ...defaultSettings, floatingStick: 'x' }));
+      expect(loadSettings().floatingStick).toBe(true);
+    });
+
+    it('SO-3 save antigo continua valendo: floatingStick false é mantido e ausente segue ausente', () => {
+      const { floatingStick: _omitted, ...withoutStick } = defaultSettings;
+      localStorage.setItem('bloodmage_1995_settings', JSON.stringify({ ...defaultSettings, floatingStick: false }));
+      expect(loadSettings().floatingStick).toBe(false);
+      localStorage.setItem('bloodmage_1995_settings', JSON.stringify({ ...withoutStick, sfxVolume: 0.1 }));
+      expect(loadSettings()).toEqual({ ...withoutStick, sfxVolume: 0.1 });
+    });
+
     it('sanitizes out-of-range volume to its default', () => {
       localStorage.setItem('bloodmage_1995_settings', JSON.stringify({ ...defaultSettings, sfxVolume: 5 }));
       const loaded = loadSettings();

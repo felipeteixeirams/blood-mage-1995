@@ -8,6 +8,8 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, 'src'),
       '@assets': path.resolve(__dirname, 'attached_assets'),
+      // Módulo virtual do VitePWA, que não roda nos testes.
+      'virtual:pwa-register': path.resolve(__dirname, 'node_modules/vite-plugin-pwa/dist/client/dev/register.js'),
     },
   },
   test: {
