@@ -2,7 +2,7 @@
 
 **Mestre:** [operations](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `.claude/skills/spritecook-integration/SKILL.md`, `.husky/pre-commit`, `public/audio_samples/`, `scripts/`
 
@@ -19,7 +19,6 @@ Scripts de `scripts/` que geram ou importam assets. Todos são manuais, exceto `
 | `fetch-spritecook-sprite.cjs` | Gera sprite no SpriteCook e baixa o PNG (buffer binário) | `--prompt`, `--output`, `--type` (padrão `sprite`); `https://api.spritecook.ai/v1/api/generate-sync` | Arquivo em `--output` (ex.: `public/assets/sprites/enemies/...`) | Manual; citado em `.claude/skills/spritecook-integration/SKILL.md` | Sim (skill do repositório); execução não verificada | Variável `SPRITECOOK_API_KEY`; consome créditos |
 | `generate_chest_assets.cjs` | Desenha o baú proceduralmente (48x48): um mestre e 8 direções | Nenhuma (dep. `pngjs`) | `public/assets/sprites/items/chest.png` e `items/chest/<direção>.png` (8 arquivos) | Manual | Sem referência fora do arquivo; não verificado se os PNGs atuais vêm dele | Sobrescreve os PNGs do baú; usa `process.cwd()` |
 | `generate-icons.cjs` | Gera os 7 PNGs de ícone com o busto do mago | `public/assets/sprites/player/bloodmage.png` (dep. `pngjs`) | `public/icon-*.png`, `apple-touch-icon.png`, `favicon.png` | Manual | Sim: `appIcons.test.ts` | Sobrescreve os ícones |
-| `generate_pwa_icons.cjs` | Desenha ícones PWA proceduralmente | Nenhuma (dep. `pngjs`) | `public/icon-192.png`, `public/icon-512.png`, `public/icon-512-maskable.png` | Manual | Os ícones existem em `public/`; não verificado se vêm do script | Sobrescreve os ícones; usa `process.cwd()` **Antigo: se rodado, sobrescreve ícones novos com a arte antiga.** |
 | `generate_animated_gifs.cjs` | Gera o retrato animado `bloodmage_showcase.gif` (68x68) a partir do spritesheet oficial | `public/assets/sprites/player/bloodmage.png` | `public/assets/sprites/player/animated/bloodmage_showcase.gif` | Manual | Sim: `showcaseGif.test.ts` compara os bytes com a saída do gerador | Sobrescreve o GIF; usa `pngjs` e `omggif` |
 | `render_bgm_samples.cjs` | Renderiza offline as trilhas procedurais em WAV 16 bits, 44,1 kHz | Nenhuma | `public/audio_samples/`: `catacombs_floor1.wav`, `sanctuary_floor3.wav`, `boss_plutonia.wav`, `catacombs_muffled_inventory.wav`, `boss_panic_low_hp.wav` | `package.json` (`audio:render`) | Sim (`package.json`); os 5 WAVs existem | Sobrescreve os WAVs. O comentário do cabeçalho cita `catacombs_muffled.wav`, mas o `id` no código é `catacombs_muffled_inventory.wav` |
 
@@ -28,7 +27,7 @@ Scripts de `scripts/` que geram ou importam assets. Todos são manuais, exceto `
 - Os três geradores de `bloodmage.png` escrevem no mesmo caminho; `verify-assets.cjs` valida magic bytes e dimensões IHDR de todo PNG e o grid contra `frameWidth`/`frameHeight` do manifesto, mas não sabe qual script gerou o arquivo (ver [build-scripts.md](build-scripts.md)).
 - `generate_animated_gifs.cjs` depende de `bloodmage.png`: depois de refazer o spritesheet, rode-o de novo.
 - `sprites_importados/` é gitignored e hoje ausente; `pixellab_client.cjs download` recria a pasta (comentário em `.gitignore`).
-- `generate_chest_assets.cjs`, `generate_pwa_icons.cjs` e `stitch_pixellab_bloodmage.cjs` usam `process.cwd()` e `pngjs` (em `package.json`): rodar da raiz do repositório.
+- `generate_chest_assets.cjs` e `stitch_pixellab_bloodmage.cjs` usam `process.cwd()` e `pngjs` (em `package.json`): rodar da raiz do repositório.
 
 ## Onde fica no código
 
