@@ -5,7 +5,6 @@ import {
 } from "../../utils/uiTextures";
 import { generateUITextures } from "../../utils/textureGenerator";
 import { logger } from "../../utils/logger";
-import { loadHighScores } from "../../utils/localStorage";
 
 // Hybrid asset architecture (AGENTS.md): try the real physical asset first;
 // create() falls back to the procedural generator only for keys that fail.
@@ -16,39 +15,7 @@ import plaqueUrl from "../../assets/ui/ui-plaque.png";
 export const BASE_W = 960;
 export const BASE_H = 540;
 
-export type RecordEntry = { name: string; score: number; level: number };
-
-const DEMO: RecordEntry[] = [
-  { name: "VORTHAK", score: 98450, level: 12 },
-  { name: "MORWENNA", score: 87120, level: 11 },
-  { name: "GRIMHOLD", score: 74300, level: 10 },
-  { name: "SELVARA", score: 61980, level: 8 },
-  { name: "DRAKKEN", score: 53040, level: 7 },
-  { name: "ISOLDE", score: 41220, level: 6 },
-  { name: "KHARN", score: 32770, level: 5 },
-  { name: "NYX", score: 21050, level: 4 },
-];
-
-// Auditoria de 27/08: esta função lia direto
-// de duas chaves de localStorage ("bloodmage_1995_high_scores" e
-// "bloodmage.records") que nunca eram escritas em lugar nenhum — os recordes
-// reais são salvos por `saveHighScore`/`loadHighScores` (utils/localStorage.ts,
-// validado com Zod, chave `bloodmage_1995_highscores`) e chegam aqui via
-// `scene.registry.get("scores")` (ver `HighScoresModal.tsx`). O fallback abaixo
-// agora usa `loadHighScores()` em vez da chave morta, então mesmo se a cena for
-// aberta sem passar pelo registry, ele mostra os recordes reais do jogador.
-function loadRecords(scene: Phaser.Scene): RecordEntry[] {
-  const reg = scene.registry.get("scores");
-  const source = Array.isArray(reg) && reg.length > 0 ? reg : loadHighScores();
-  if (Array.isArray(source) && source.length > 0) {
-    return source.map((item: any, idx: number) => ({
-      name: item.name || `BRUXO #${idx + 1}`,
-      score: item.score || 0,
-      level: item.levelReached || item.wave || 1,
-    })).sort((a, b) => b.score - a.score).slice(0, 8);
-  }
-  return DEMO;
-}
+export type { RecordEntry } from "../../utils/recordEntries";
 
 function flicker(t: number, seed: number) {
   return (
@@ -82,7 +49,6 @@ export class RecordsScene extends Phaser.Scene {
   private t0 = 0;
   private lit: Phaser.GameObjects.Image[] = [];
   private plaqueGlow!: Phaser.GameObjects.Image;
-  private rowGlows: Phaser.GameObjects.Image[] = [];
 
   constructor() {
     super("records");
@@ -116,8 +82,6 @@ export class RecordsScene extends Phaser.Scene {
     this.buildBackdrop();
     this.buildFrame();
     this.buildHeader();
-    this.buildList();
-    this.buildButtons();
     this.buildOverlays();
   }
 
@@ -165,146 +129,6 @@ export class RecordsScene extends Phaser.Scene {
     const trophy = this.add.graphics().setDepth(5);
     drawTrophy(trophy, cx - 186, trophyY, 1.35);
     drawTrophy(trophy, cx + 186, trophyY, 1.35);
-
-    this.add
-      .text(cx, trophyY, "SALÃO DOS RECORDES", {
-        fontFamily: "Georgia, 'Times New Roman', serif",
-        fontSize: "28px",
-        color: "#e8c25e",
-        fontStyle: "bold",
-        stroke: "#2a1608",
-        strokeThickness: 5,
-      })
-      .setOrigin(0.5)
-      .setDepth(5)
-      .setShadow(0, 3, "#000000", 5);
-  }
-
-  private buildList() {
-    const records = loadRecords(this);
-    const cx = BASE_W / 2;
-    const w = 660;
-    const startY = 176;
-    const gap = 38;
-
-    const head = (label: string, x: number, origin: number) =>
-      this.add
-        .text(x, startY - 22, label, {
-          fontFamily: "monospace",
-          fontSize: "13px",
-          color: "#8f8a76",
-          fontStyle: "bold",
-        })
-        .setOrigin(origin, 0.5)
-        .setDepth(6);
-    head("#", cx - w / 2 + 18, 0);
-    head("BRUXO", cx - w / 2 + 64, 0);
-    head("NÍVEL", cx + w / 2 - 150, 0.5);
-    head("PONTOS", cx + w / 2 - 18, 1);
-
-    records.forEach((r, i) => {
-      const y = startY + i * gap;
-      const top = i < 3;
-      const row = this.add.graphics().setDepth(5);
-      row.fillStyle(top ? 0x1c1218 : 0x101116, i % 2 ? 0.9 : 0.72);
-      row.fillRoundedRect(cx - w / 2, y - 15, w, 30, 4);
-      row.lineStyle(1, top ? 0x7a1420 : 0x2a2c33, 1);
-      row.strokeRoundedRect(cx - w / 2, y - 15, w, 30, 4);
-
-      if (top) {
-        const glow = this.add
-          .image(cx - w / 2 + 30, y, "logoGlow")
-          .setDisplaySize(120, 70)
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setAlpha(0.25)
-          .setDepth(5);
-        this.rowGlows.push(glow);
-        const g = this.add.graphics().setDepth(7);
-        drawTrophy(g, cx - w / 2 + 30, y - 2, 0.62);
-      }
-
-      const color = top ? "#f0d8a8" : "#b9b1a0";
-      this.add
-        .text(cx - w / 2 + 18, y, `${i + 1}`, {
-          fontFamily: "monospace",
-          fontSize: "15px",
-          color: top ? "#e0b34a" : "#7f7a6c",
-          fontStyle: "bold",
-        })
-        .setOrigin(0, 0.5)
-        .setDepth(7);
-      this.add
-        .text(cx - w / 2 + 64, y, r.name, {
-          fontFamily: "monospace",
-          fontSize: "16px",
-          color,
-          fontStyle: "bold",
-        })
-        .setOrigin(0, 0.5)
-        .setDepth(7);
-      this.add
-        .text(cx + w / 2 - 150, y, `${r.level}`, {
-          fontFamily: "monospace",
-          fontSize: "15px",
-          color,
-        })
-        .setOrigin(0.5)
-        .setDepth(7);
-      this.add
-        .text(cx + w / 2 - 18, y, r.score.toLocaleString("pt-BR"), {
-          fontFamily: "monospace",
-          fontSize: "16px",
-          color: top ? "#ffdf9a" : "#c9a227",
-          fontStyle: "bold",
-        })
-        .setOrigin(1, 0.5)
-        .setDepth(7);
-    });
-  }
-
-  private buildButtons() {
-    const y = BASE_H - 30;
-    const w = 220;
-    const x = BASE_W / 2;
-    const g = this.add.graphics().setDepth(6);
-    const draw = (hover: boolean) => {
-      g.clear();
-      g.fillStyle(hover ? 0x2a2b33 : 0x1a1b21, 1).fillRoundedRect(x - w / 2, y - 20, w, 40, 5);
-      g.lineStyle(3, hover ? 0xe0c25a : 0x767a86, 1).strokeRoundedRect(x - w / 2, y - 20, w, 40, 5);
-      g.lineStyle(1, 0x0a0a0c, 1).strokeRoundedRect(x - w / 2 + 6, y - 14, w - 12, 28, 3);
-    };
-    draw(false);
-    const label = this.add
-      .text(x, y, "VOLTAR", {
-        fontFamily: "monospace",
-        fontSize: "19px",
-        color: "#ddd0a6",
-        fontStyle: "bold",
-      })
-      .setOrigin(0.5)
-      .setDepth(7)
-      .setShadow(0, 2, "#000000", 2);
-
-    this.add
-      .zone(x, y, w, 44)
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerover", () => {
-        draw(true);
-        label.setColor("#ffeec0");
-      })
-      .on("pointerout", () => {
-        draw(false);
-        label.setColor("#ddd0a6");
-      })
-      .on("pointerdown", () => {
-        const onClose = this.registry.get("onClose") as (() => void) | undefined;
-        if (onClose) {
-          onClose();
-        } else if (this.scene.manager.getScene("title")) {
-          this.scene.start("title");
-        }
-      });
   }
 
   private buildOverlays() {
@@ -326,9 +150,5 @@ export class RecordsScene extends Phaser.Scene {
       Math.round(132 + 46 * n),
     );
     this.lit.forEach((o) => o.setTint(tint));
-    this.rowGlows.forEach((glowObj, i) => {
-      const p = (flicker(t * 0.8, i * 3.1 + 2) + 1) / 2;
-      glowObj.setAlpha(0.18 + 0.16 * p);
-    });
   }
 }

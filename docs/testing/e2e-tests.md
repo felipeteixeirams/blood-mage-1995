@@ -14,7 +14,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 
 | Comando | Efeito | Validado |
 |---|---|---|
-| `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke` e `main-menu` |
+| `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu` e `records` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
 | `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 126 testes em 18 arquivos |
 
@@ -43,6 +43,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `pause-menu.spec.ts` | 4 | HUD em 800x414 e 568x320: botão "Pausar" de 48x48, topo direito fora do painel de vida, pausa dentro da tela e "SKILLS NO HUD" por toque |
 | `hud-arc.spec.ts` | 6 | HUD em 800x414, 568x320 e 568x320 canhoto: arco de skills sem cobrir o minimapa fechado nem a pausa; minimapa amplia para 200 px no toque e fecha |
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |
+| `records.spec.ts` | 2 | UI-10 (RC-4): Recordes em 568x320 e 1280x720 com VOLTAR visível sem rolagem, tabela acima dele, e fechamento |
 | `spec10-validation.spec.ts` | 2 | Entra no jogo via `window.useGameStore` e `window.gameScene`, captura imagens dos 8 inimigos e do ambiente em `tests/e2e/screenshots/` |
 | `safe-house-animations.spec.ts` | 11 | Canvas sem tela preta, boot da `GameScene`, bioma Safe House (`/?biome=safe_house`), Maelen, lareira, portal, baú, props, limpeza no shutdown, FPS e ausência de erros de console |
 
@@ -69,7 +70,7 @@ A tela inicial e o menu são React (`src/components/menu/`). Os auxiliares de `t
 
 ## Não validado
 
-- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `gamepad-pause`, `pause-menu`, `hud-overlays`, `hud-arc`, `quick-settings-mobile` e `dash-touch`).
+- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `gamepad-pause`, `pause-menu`, `hud-overlays`, `hud-arc`, `quick-settings-mobile`, `dash-touch` e `records`).
 - `dash-touch.spec.ts` é instável: um nível ganho durante o teste congela a recarga da esquiva e o teste estoura o tempo (visto em 2026-12-25, também na `main` em 145add3, antes do arco novo).
 - Que os baselines `win32` vêm do ambiente do responsável (inferido só pelo nome do arquivo).
 - Que `spec10-validation.spec.ts` funciona; só foi lida a estrutura.
