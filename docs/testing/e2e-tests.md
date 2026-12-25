@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `settings` e `records` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 145 testes em 20 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 147 testes em 21 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -45,6 +45,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `hud-arc.spec.ts` | 6 | HUD em 800x414, 568x320 e 568x320 canhoto: arco de skills sem cobrir o minimapa fechado nem a pausa; minimapa amplia para 200 px no toque e fecha |
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |
 | `records.spec.ts` | 2 | UI-10 (RC-4): Recordes em 568x320 e 1280x720 com VOLTAR visível sem rolagem, tabela acima dele, e fechamento |
+| `pwa-offline.spec.ts` | 2 | DIS-02 (PC-2, PC-3): menu e fontes com o servidor desligado; sobe o próprio `preview` na porta 4183 |
 | `spec10-validation.spec.ts` | 2 | Entra no jogo via `window.useGameStore` e `window.gameScene`, captura imagens dos 8 inimigos e do ambiente em `tests/e2e/screenshots/` |
 | `safe-house-animations.spec.ts` | 11 | Canvas sem tela preta, boot da `GameScene`, bioma Safe House (`/?biome=safe_house`), Maelen, lareira, portal, baú, props, limpeza no shutdown, FPS e ausência de erros de console |
 

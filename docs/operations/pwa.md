@@ -13,8 +13,8 @@ Estado do PWA hoje. Service worker, atualização e precache conferidos com buil
 |---|---|
 | Plugin | `VitePWA` de `vite-plugin-pwa ^1.3.0` (`vite.config.ts`, `package.json`) |
 | `registerType` / `strategies` | `prompt` / `generateSW` |
-| `includeAssets` | `favicon.png`, `apple-touch-icon.png`, `icon-*.png`, `robots.txt`, `fonts/*.woff2`, `audio_samples/*.mp3` |
-| Workbox `globPatterns` | `**/*.{js,css,html,woff2,png,svg}` (mp3 só entra via `includeAssets`) |
+| `includeAssets` | `robots.txt`, `audio_samples/*.mp3` (hoje não há mp3 ali). Só entra o que o `globPatterns` não pega: arquivo nos dois sai duplicado no `sw.js` e, com revisões diferentes, o Workbox aborta o precache inteiro |
+| Workbox `globPatterns` | `**/*.{js,css,html,woff2,ttf,png,svg}` (o ttf é a Press Start 2P, a que o `index.css` usa) |
 | Limite por arquivo | 5 MB (`maximumFileSizeToCacheInBytes`) |
 | `skipWaiting` / `clientsClaim` | não definidos: o SW novo espera a confirmação |
 | Opção `manifest` do plugin | não definida em `vite.config.ts`: o plugin gera um manifest mínimo (`name` `@workspace/bloodmage`, sem ícones nem `orientation`) que **substitui** o de `public/` em `dist/` |
@@ -64,9 +64,23 @@ Os ícones vêm de `scripts/generate-icons.cjs`. `index.html` usa `favicon.png` 
 - Nenhum arquivo, fora testes e eles mesmos, importa `usePWA` ou `PWAInstallBanner` (grep): não estão montados e o banner não aparece.
 
 ## Offline
-**O precache não funciona hoje** (verificado em 2026-12-25: nenhum arquivo em cache). As fontes entram duas vezes no `sw.js`, com revisões diferentes (`includeAssets` e `globPatterns`), e o Workbox aborta com `add-to-cache-list-conflicting-entries`. O service worker instala, mas tudo vem da rede: o app não abre offline, e recarregar ou reabrir já traz a versão publicada, mesmo sem confirmar.
+O precache guarda 72 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HTML, fontes, PNG, SVG, `robots.txt` e o manifest. Depois da primeira visita completa, o jogo abre sem rede até o menu e inicia uma partida no modo Arcade.
 
-Pela configuração, o precache cobriria JS, CSS, HTML, fontes, PNG e SVG do build. Não verificado: se o áudio de `audio_samples/` e os sprites de `public/assets/` ficam em cache offline, e como o jogo se comporta sem rede. `/api/log` falha em silêncio offline (o logger reenfileira, ver [telemetria e logs](telemetry-and-logging.md)).
+| Fica fora do precache | Efeito sem rede |
+|---|---|
+| `rock-tile` e `stone-tile` (`.jpg`) | menu, recordes e ajustes sem a textura de pedra |
+| retrato animado do HUD e do inventário (`.gif`) | imagem quebrada |
+| `audio_samples/*.wav` | amostras da tela de teste de áudio não tocam |
+| `/api/log` | falha em silêncio; o logger reenfileira (ver [telemetria e logs](telemetry-and-logging.md)) |
+
+**Fontes:** woff2 entra sem revisão (`dontCacheBustURLsMatching`). Trocar o conteúdo de uma fonte exige mudar o nome do arquivo; com o mesmo nome, quem já instalou continua com a antiga.
+
+Testes: `src/pwaPrecache.test.ts` (build e `sw.js` sem duplicata) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado).
+
+### Limites conhecidos
+Reproduzidos em Chromium em 2026-12-25, sem correção:
+- **Outra janela em partida:** quando uma janela confirma a versão nova, o cache antigo é apagado. A janela que ficou na versão antiga cai em "ERRO CRÍTICO" e perde a partida ao abrir uma tela ainda não carregada (ex.: inventário), se o servidor já não tiver o arquivo antigo.
+- **Versão que quebra antes de o app montar:** não há aviso, e recarregar mantém a versão quebrada mesmo com a correção publicada. A correção é baixada e fica em espera; só entra depois de fechar todas as janelas e reabrir.
 
 ## Onde fica no código
 `vite.config.ts` (`VitePWA`), `public/manifest.webmanifest`, `index.html`, `src/App.tsx`, `src/components/LandscapeHost.tsx`, `src/virtual-pwa-register.d.ts`, `src/hooks/usePWA.ts`, `src/components/ui/PWAInstallBanner.tsx`.
