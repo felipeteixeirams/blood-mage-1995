@@ -4,7 +4,7 @@
 **Status:** verificado
 **Verificado em:** 2026-12-25
 **Método:** estático
-**Fonte:** `src/game/systems/InputManager.ts`, `src/utils/haptics.ts`, `src/utils/joystickResponse.ts`, `src/components/GameplayHUD.tsx`, `src/components/LandscapeHost.tsx`
+**Fonte:** `src/game/systems/InputManager.ts`, `src/utils/haptics.ts`, `src/utils/joystickResponse.ts`, `src/components/GameplayHUD.tsx`, `src/components/LandscapeHost.tsx`, `src/components/menu/useTitleInput.ts`
 
 Como a entrada do jogador chega ao jogo: teclado, gamepad, toque (joystick) e haptics. O mapa de teclas do HUD e a lista de botões estão em [hud.md](hud.md); aqui ficam as camadas de entrada e o que não está lá. Leitura estática; feeling de controle touch/gamepad: não validado, precisa de playtest humano.
 
@@ -18,7 +18,7 @@ Como a entrada do jogador chega ao jogo: teclado, gamepad, toque (joystick) e ha
 | Joystick Phaser | `VirtualJoystickSystem` (2 instâncias em `GameScene`: `virtualJoystick`, `aimJoystick`) | Joystick desenhado no canvas |
 | Joystick React | `useFloatingJoystick` em `GameplayHUD` | Zona de toque React; alimenta `setTouchMoveInput`/`setTouchAimInput` |
 | Menus por gamepad | `useGamepadUINavigation` | Foco e clique em modais |
-| Título | `TitleScene.update` e listeners de teclado | Teclado e gamepad próprios (abaixo) |
+| Título | `useTitleInput` (`src/components/menu/`) | Teclado (captura em `window`) e gamepad (`navigator.getGamepads()[0]`) da tela inicial e do menu (abaixo) |
 
 ## Toque no quadro girado
 
@@ -44,8 +44,11 @@ Movimento: `PlayerInputSystem`. `handleGamepadInput`: direito mira (só aplica s
 | Contexto | Teclado | Gamepad |
 |---|---|---|
 | Menus React (`useGamepadUINavigation`) | Esc fecha (`ModalBase`; em jogo, `closeTopWindow`, que também fecha o painel "Skills no HUD" (`isSkillEditorOpen`), e sem janela alterna a pausa) | D-Pad ou analógico esq. (limiar 0,5, passo 220 ms) move; A ou Start clica; B chama `onClose`; usa o primeiro dos 4 primeiros slots conectado; `playButtonClick` a cada passo |
-| Título, menu fechado | Espaço, Enter ou P: `onStartGame`; C: `onContinueGame` | A ou Start: `onStartCampaign`; X: `onStartArcade`; Y ou Select: abre menu |
-| Título, menu aberto | setas cima/baixo, Enter ou Espaço, Esc fecha; O alterna | D-Pad cima/baixo, A/Start executa, B/Select fecha |
+| Tela inicial | qualquer tecla abre o menu, sem outra ação (exceto Shift, Ctrl, Alt, Meta, CapsLock, F1 a F12, repetição e combinações com Ctrl/Alt/Meta) | A, Y ou Select: abre o menu; Start: Campanha; X: Arcade; D-Pad e B: nada |
+| Menu do título | setas movem o foco em ciclo; Enter ou Espaço aciona; C: Continuar; P: Campanha; O ou Esc volta à tela inicial; M: Teste de Áudio (atalho global) | D-Pad move o foco (inicial: CAMPANHA); A/Start aciona; B/Select volta; X e Y: nada |
+| Título com janela aberta | ignorado (a janela trata o Esc) | ignorado, exceto B, que fecha Teste de Áudio, Recordes ou Ajustes; as demais tratam o próprio B |
+
+No título e em `useGamepadUINavigation`, um botão já segurado quando a tela ou janela aparece só vale depois de solto. No menu, O não abre a Observabilidade (`App.tsx`).
 
 Com `horizontalGridColumns` > 1 o hook navega em grade (usado por `LevelUpModal`, 3 colunas). Foco marcado com `data-gamepad-focused`.
 
@@ -85,7 +88,7 @@ Nenhum campo de `GameSettings` desliga a vibração.
 ## Onde fica no código
 
 - `src/game/systems/InputManager.ts` (`InputManager`), `VirtualJoystickSystem.ts` (`VirtualJoystickSystem`, `updateConfig`, `handlePointerDown/Move/Up`).
-- `src/game/systems/PlayerSkillSystem.ts` (`handleGamepadInput`), `src/game/scenes/GameScene.ts` (criação e `update` dos joysticks, teclas, `setTouchInputs`), `src/game/scenes/TitleScene.ts`.
+- `src/game/systems/PlayerSkillSystem.ts` (`handleGamepadInput`), `src/game/scenes/GameScene.ts` (criação e `update` dos joysticks, teclas, `setTouchInputs`), `src/components/menu/useTitleInput.ts`.
 - `src/hooks/useFloatingJoystick.ts`, `useJoystick.ts`, `useGamepadUINavigation.ts`; `src/utils/joystickResponse.ts`, `src/utils/haptics.ts`; `src/components/GameplayHUD.tsx` (`showTouchControls`), `src/components/hud/JoystickVisual.tsx`.
 
 Relacionados: [hud.md](hud.md), [settings.md](settings.md), [accessibility.md](accessibility.md), [../architecture/README.md](../architecture/README.md), [../engineering/risky-files.md](../engineering/risky-files.md).

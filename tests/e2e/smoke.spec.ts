@@ -12,7 +12,7 @@ import { chromium, test as base, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
 import type { Enemy } from '../../src/game/objects/Enemy';
 import type { GameScene } from '../../src/game/scenes/GameScene';
-import { clickMenu, openMainMenu } from './helpers/menu';
+import { clickMenu, openMainMenu, startScreen } from './helpers/menu';
 
 type GameWindow = Window & {
   useGameStore: typeof useGameStore;
@@ -152,7 +152,7 @@ function readFloorObjects(page: Page) {
 async function exitToMenu(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'SAIR' }).click({ timeout: 15_000 });
-  await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
+  await expect(startScreen(page)).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('canvas')).toHaveCount(1);
 }
 
@@ -345,7 +345,7 @@ test.describe('fumaça de uma partida', () => {
     await mainMenu.click();
 
     await expect(newMatch).toBeHidden();
-    await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
+    await expect(startScreen(page)).toBeVisible({ timeout: 30_000 });
     expect(await readGameState(page)).toBe('menu');
   });
 

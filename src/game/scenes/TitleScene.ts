@@ -6,7 +6,6 @@ import {
   createSpiralTexture,
 } from "../../utils/uiTextures";
 import { generateUITextures } from "../../utils/textureGenerator";
-import InputManager from "../systems/InputManager";
 import { logger } from "../../utils/logger";
 
 // Hybrid asset architecture (AGENTS.md): always try the real physical asset
@@ -48,22 +47,6 @@ type Torch = {
 
 type Tintable = { setTint: (c: number) => unknown };
 
-/** Small 16-bit golden chalice drawn with primitives. */
-function drawTitleTrophy(g: Phaser.GameObjects.Graphics, x: number, y: number, s: number) {
-  g.fillStyle(0x7a5312, 1);
-  g.fillRect(x - 9 * s, y + 9 * s, 18 * s, 3 * s);
-  g.fillRect(x - 6 * s, y + 6 * s, 12 * s, 3 * s);
-  g.fillStyle(0xe0b34a, 1);
-  g.fillRect(x - 2 * s, y + 1 * s, 4 * s, 6 * s);
-  g.fillRect(x - 8 * s, y - 10 * s, 16 * s, 7 * s);
-  g.fillRect(x - 6 * s, y - 3 * s, 12 * s, 3 * s);
-  g.fillRect(x - 4 * s, y, 8 * s, 2 * s);
-  g.fillRect(x - 12 * s, y - 9 * s, 3 * s, 6 * s);
-  g.fillRect(x + 9 * s, y - 9 * s, 3 * s, 6 * s);
-  g.fillStyle(0xffe9a8, 1);
-  g.fillRect(x - 6 * s, y - 9 * s, 3 * s, 5 * s);
-}
-
 /** Blend two warm stone colours by a 0..1 light level. */
 function warmTint(dark: number, bright: number, level: number) {
   const d = Phaser.Display.Color.IntegerToRGB(dark);
@@ -76,6 +59,7 @@ function warmTint(dark: number, bright: number, level: number) {
   );
 }
 
+/** Só a arte do título. Textos, botões e input: `src/components/menu/`. */
 export class TitleScene extends Phaser.Scene {
   private time0 = 0;
   private spiralA!: Phaser.GameObjects.Image;
@@ -83,12 +67,9 @@ export class TitleScene extends Phaser.Scene {
   private portalHaze!: Phaser.GameObjects.Image;
   private logo!: Phaser.GameObjects.Image;
   private logoGlow!: Phaser.GameObjects.Image;
-  private prompt!: Phaser.GameObjects.Text;
   private torches: Torch[] = [];
   private litProps: Phaser.GameObjects.Image[] = [];
   private sideLit: Tintable[][] = [];
-  private badges: Phaser.GameObjects.Container[] = [];
-  private badgeActions: (() => void)[] = [];
 
   constructor() {
     super("title");
@@ -143,50 +124,7 @@ export class TitleScene extends Phaser.Scene {
     this.buildFrame();
     this.buildTitle();
     this.buildTorches();
-    this.buildHud();
-    this.buildMenu();
     this.buildOverlays();
-
-    InputManager.init();
-
-    // Input listener to trigger game start when clicking main arena
-    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      // If clicking near center/prompt/altar area
-      if (pointer.y > 380 && pointer.y < 500 && pointer.x > 280 && pointer.x < 680) {
-        if (!this.menuOpen) {
-          const onStart = this.registry.get("onStartGame") as (() => void) | undefined;
-          if (onStart) onStart();
-        }
-      }
-    });
-
-    this.input.keyboard?.on('keydown-SPACE', () => {
-      if (!this.menuOpen) {
-        const onStart = this.registry.get("onStartGame") as (() => void) | undefined;
-        if (onStart) onStart();
-      }
-    });
-
-    this.input.keyboard?.on('keydown-ENTER', () => {
-      if (!this.menuOpen) {
-        const onStart = this.registry.get("onStartGame") as (() => void) | undefined;
-        if (onStart) onStart();
-      }
-    });
-
-    this.input.keyboard?.on('keydown-C', () => {
-      if (!this.menuOpen) {
-        const onContinue = this.registry.get("onContinueGame") as (() => void) | undefined;
-        if (onContinue) onContinue();
-      }
-    });
-
-    this.input.keyboard?.on('keydown-P', () => {
-      if (!this.menuOpen) {
-        const onStart = this.registry.get("onStartGame") as (() => void) | undefined;
-        if (onStart) onStart();
-      }
-    });
   }
 
   /* ---------------------------------------------------------------- layers */
@@ -373,313 +311,6 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
-  private buildHud() {
-    const mkBadge = (x: number, y: number, key: string, label: string, onClick?: () => void) => {
-      const c = this.add.container(x, y);
-      const w = 150;
-      const g = this.add.graphics();
-      g.fillStyle(0x14120f, 0.88).fillRoundedRect(-w / 2, -18, w, 36, 6);
-      g.lineStyle(2, 0x8c8578, 1).strokeRoundedRect(-w / 2, -18, w, 36, 6);
-
-      const badge = this.add.graphics();
-      badge.fillStyle(0xc98a2b, 1).fillCircle(-w / 2 + 20, 0, 11);
-      badge.lineStyle(2, 0x5a3c11, 1).strokeCircle(-w / 2 + 20, 0, 11);
-
-      const k = this.add
-        .text(-w / 2 + 20, 0, key, {
-          fontFamily: "monospace",
-          fontSize: "13px",
-          color: "#20160a",
-          fontStyle: "bold",
-        })
-        .setOrigin(0.5);
-
-      const l = this.add
-        .text(-w / 2 + 38, 0, label, {
-          fontFamily: "monospace",
-          fontSize: "14px",
-          color: "#e8e2d4",
-          fontStyle: "bold",
-        })
-        .setOrigin(0, 0.5);
-
-      c.add([g, badge, k, l]);
-      c.setAlpha(0.95).setDepth(30);
-
-      if (onClick) {
-        c.setSize(w, 36)
-          .setInteractive({ useHandCursor: true })
-          .on("pointerover", () => c.setAlpha(1))
-          .on("pointerout", () => c.setAlpha(0.95))
-          .on("pointerdown", onClick);
-      }
-      return c;
-    };
-
-    // Bottom badges for HUD options
-    const continueAction = () => {
-      const fn = this.registry.get("onContinueGame") as (() => void) | undefined;
-      if (fn) fn();
-    };
-    const continueBadge = mkBadge(148, BASE_H - 62, "C", "CONTINUAR", continueAction);
-    this.badges.push(continueBadge);
-    this.badgeActions.push(continueAction);
-
-    const startCampaignAction = () => {
-      const fn = this.registry.get("onStartCampaign") as (() => void) | undefined;
-      if (fn) fn();
-    };
-    const startCampaignBadge = mkBadge(BASE_W / 2 - 120, BASE_H - 62, "P", "CAMPANHA", startCampaignAction);
-    this.badges.push(startCampaignBadge);
-    this.badgeActions.push(startCampaignAction);
-
-    const startArcadeAction = () => {
-      const fn = this.registry.get("onStartArcade") as (() => void) | undefined;
-      if (fn) fn();
-    };
-    const startArcadeBadge = mkBadge(BASE_W / 2 + 120, BASE_H - 62, "A", "ARCADE", startArcadeAction);
-    this.badges.push(startArcadeBadge);
-    this.badgeActions.push(startArcadeAction);
-
-    const settingsAction = () => {
-      this.toggleMenu();
-    };
-    const settingsBadge = mkBadge(BASE_W - 148, BASE_H - 62, "O", "OPÇÕES", settingsAction);
-    this.badges.push(settingsBadge);
-    this.badgeActions.push(settingsAction);
-
-    const trophyButton = this.add.container(BASE_W - 76, 76).setDepth(31);
-    const plate = this.add.graphics();
-    const drawPlate = (hover: boolean) => {
-      plate.clear();
-      plate.fillStyle(hover ? 0x241f17 : 0x14120f, 0.92).fillRoundedRect(-28, -28, 56, 56, 10);
-      plate.lineStyle(2, hover ? 0xe0c25a : 0x8c8578, 1).strokeRoundedRect(-28, -28, 56, 56, 10);
-    };
-    drawPlate(false);
-
-    const cup = this.add.graphics();
-    drawTitleTrophy(cup, 0, 2, 1.35);
-
-    const glow = this.add
-      .image(0, 0, "torchGlow")
-      .setDisplaySize(120, 120)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.25);
-
-    trophyButton.add([glow, plate, cup]);
-    trophyButton
-      .setSize(56, 56)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerover", () => drawPlate(true))
-      .on("pointerout", () => drawPlate(false))
-      .on("pointerdown", () => {
-        const fn = this.registry.get("onOpenHighScores") as (() => void) | undefined;
-        if (fn) fn();
-      });
-
-    this.add
-      .text(BASE_W - 76, 110, "RECORDES", {
-        fontFamily: "monospace",
-        fontSize: "12px",
-        color: "#d9c79a",
-        fontStyle: "bold",
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 2, "#000000", 3)
-      .setDepth(31);
-
-    this.prompt = this.add
-      .text(BASE_W / 2, BASE_H - 110, "PRESSIONE PARA INICIAR", {
-        fontFamily: "monospace",
-        fontSize: "22px",
-        color: "#f0d8a8",
-        fontStyle: "bold",
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 3, "#2a0808", 0, true, true)
-      .setDepth(30)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", () => {
-        const fn = this.registry.get("onStartGame") as (() => void) | undefined;
-        if (fn) fn();
-      });
-  }
-
-  /* ------------------------------------------------------------- menu */
-
-  private menu?: Phaser.GameObjects.Container;
-  private menuOpen = false;
-  private menuIndex = 0;
-  private menuItems: {
-    label: string;
-    text: Phaser.GameObjects.Text;
-    marker: Phaser.GameObjects.Graphics;
-    action: () => void;
-  }[] = [];
-
-  private buildMenu() {
-    const cx = BASE_W / 2;
-    const cy = BASE_H / 2 + 6;
-    const w = 400;
-    const h = 340;
-
-    const c = this.add.container(cx, cy).setDepth(60).setVisible(false).setAlpha(0);
-
-    const veil = this.add.graphics();
-    veil.fillStyle(0x05040a, 0.72).fillRect(-cx, -cy, BASE_W, BASE_H);
-    veil.setInteractive(new Phaser.Geom.Rectangle(-cx, -cy, BASE_W, BASE_H), Phaser.Geom.Rectangle.Contains);
-
-    const panel = this.add.graphics();
-    panel.fillStyle(0x0e0b10, 0.96).fillRoundedRect(-w / 2, -h / 2, w, h, 8);
-    panel.lineStyle(3, 0x6b5a3a, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
-    panel.lineStyle(1, 0x2a1d12, 1).strokeRoundedRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14, 5);
-
-    panel.fillStyle(0x8c1f22, 1);
-    panel.fillRect(-w / 2 + 26, -h / 2 + 46, w - 52, 2);
-
-    const glow = this.add
-      .image(0, -h / 2 + 26, "logoGlow")
-      .setDisplaySize(360, 140)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setAlpha(0.2);
-
-    const heading = this.add
-      .text(0, -h / 2 + 26, "GRIMÓRIO & OPÇÕES", {
-        fontFamily: "Georgia, 'Times New Roman', serif",
-        fontSize: "22px",
-        color: "#e8c25e",
-        fontStyle: "bold",
-        stroke: "#2a1608",
-        strokeThickness: 4,
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 3, "#000000", 4);
-
-    c.add([veil, glow, panel, heading]);
-
-    const entries: { label: string; action: () => void }[] = [
-      {
-        label: "ÁRVORE DE TALENTOS",
-        action: () => {
-          this.closeMenu();
-          const fn = this.registry.get("onOpenTalents") as (() => void) | undefined;
-          if (fn) fn();
-        },
-      },
-      {
-        label: "BESTIÁRIO & LORE",
-        action: () => {
-          this.closeMenu();
-          const fn = this.registry.get("onOpenBestiary") as (() => void) | undefined;
-          if (fn) fn();
-        },
-      },
-      {
-        label: "CONQUISTAS",
-        action: () => {
-          this.closeMenu();
-          const fn = this.registry.get("onOpenAchievements") as (() => void) | undefined;
-          if (fn) fn();
-        },
-      },
-      {
-        label: "RECORDES",
-        action: () => {
-          this.closeMenu();
-          const fn = this.registry.get("onOpenHighScores") as (() => void) | undefined;
-          if (fn) fn();
-        },
-      },
-      {
-        label: "AJUSTES",
-        action: () => {
-          this.closeMenu();
-          const fn = this.registry.get("onOpenSettings") as (() => void) | undefined;
-          if (fn) fn();
-        },
-      },
-      { label: "VOLTAR", action: () => this.closeMenu() },
-    ];
-
-    entries.forEach((e, i) => {
-      const y = -h / 2 + 76 + i * 48;
-      const marker = this.add.graphics();
-      drawTitleTrophy(marker, -w / 2 + 46, y, 0.55);
-      marker.setVisible(false);
-
-      const text = this.add
-        .text(-w / 2 + 78, y, e.label, {
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          fontSize: "20px",
-          color: "#8f2b2b",
-          fontStyle: "bold",
-        })
-        .setOrigin(0, 0.5)
-        .setShadow(0, 3, "#000000", 3);
-
-      const zone = this.add
-        .zone(0, y, w - 40, 42)
-        .setOrigin(0.5)
-        .setInteractive({ useHandCursor: true })
-        .on("pointerover", () => this.highlight(i))
-        .on("pointerdown", () => {
-          this.highlight(i);
-          e.action();
-        });
-
-      c.add([marker, text, zone]);
-      this.menuItems.push({ label: e.label, text, marker, action: e.action });
-    });
-
-    this.menu = c;
-    this.highlight(0);
-
-    this.input.keyboard?.on("keydown", (ev: KeyboardEvent) => {
-      if (ev.key === "o" || ev.key === "O") {
-        this.toggleMenu();
-        return;
-      }
-      if (!this.menuOpen) return;
-      if (ev.key === "ArrowDown") this.highlight((this.menuIndex + 1) % this.menuItems.length);
-      else if (ev.key === "ArrowUp")
-        this.highlight((this.menuIndex - 1 + this.menuItems.length) % this.menuItems.length);
-      else if (ev.key === "Enter" || ev.key === " ") this.menuItems[this.menuIndex]?.action();
-      else if (ev.key === "Escape") this.closeMenu();
-    });
-  }
-
-  private highlight(i: number) {
-    this.menuIndex = i;
-    this.menuItems.forEach((item, k) => {
-      item.marker.setVisible(k === i);
-      item.text.setColor(k === i ? "#f0d8a8" : "#8f2b2b");
-    });
-  }
-
-  private toggleMenu() {
-    if (this.menuOpen) this.closeMenu();
-    else this.openMenu();
-  }
-
-  private openMenu() {
-    if (!this.menu) return;
-    this.menuOpen = true;
-    this.highlight(0);
-    this.menu.setVisible(true);
-    this.tweens.add({ targets: this.menu, alpha: 1, duration: 160, ease: "Quad.easeOut" });
-  }
-
-  private closeMenu() {
-    if (!this.menu) return;
-    this.menuOpen = false;
-    this.tweens.add({
-      targets: this.menu,
-      alpha: 0,
-      duration: 140,
-      onComplete: () => this.menu?.setVisible(false),
-    });
-  }
-
   private buildOverlays() {
     const scan = this.add
       .tileSprite(0, 0, BASE_W, BASE_H, "scanline")
@@ -734,32 +365,5 @@ export class TitleScene extends Phaser.Scene {
 
     this.logo.y = 226 + Math.sin(t * 1.1) * 3;
     this.logoGlow.setAlpha(0.22 + 0.12 * ((a + 1) / 2) + 0.05 * Math.sin(t * 2.2));
-
-    this.prompt.setAlpha(0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3.2)));
-
-    // Gamepad Navigation no Menu Principal
-    if (InputManager.isGamepadConnected()) {
-      if (!this.menuOpen) {
-        if (InputManager.wasButtonPressed("a") || InputManager.wasButtonPressed("start")) {
-          const fn = this.registry.get("onStartCampaign") as (() => void) | undefined;
-          if (fn) fn();
-        } else if (InputManager.wasButtonPressed("x")) {
-          const fn = this.registry.get("onStartArcade") as (() => void) | undefined;
-          if (fn) fn();
-        } else if (InputManager.wasButtonPressed("y") || InputManager.wasButtonPressed("select")) {
-          this.openMenu();
-        }
-      } else {
-        if (InputManager.wasButtonPressed("dpadDown")) {
-          this.highlight((this.menuIndex + 1) % this.menuItems.length);
-        } else if (InputManager.wasButtonPressed("dpadUp")) {
-          this.highlight((this.menuIndex - 1 + this.menuItems.length) % this.menuItems.length);
-        } else if (InputManager.wasButtonPressed("a") || InputManager.wasButtonPressed("start")) {
-          this.menuItems[this.menuIndex]?.action();
-        } else if (InputManager.wasButtonPressed("b") || InputManager.wasButtonPressed("select")) {
-          this.closeMenu();
-        }
-      }
-    }
   }
 }

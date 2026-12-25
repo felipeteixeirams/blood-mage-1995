@@ -20,9 +20,10 @@ export function useGamepadUINavigation({
 }: UseGamepadUINavigationOptions) {
   const [focusedIndex, setFocusedIndex] = useState<number>(defaultIndex);
   const lastNavTimeRef = useRef<number>(0);
-  const prevButtonAPressedRef = useRef<boolean>(false);
-  const prevButtonBPressedRef = useRef<boolean>(false);
-  const prevButtonStartPressedRef = useRef<boolean>(false);
+  // `true`: um botão já segurado na abertura só vale depois de solto.
+  const prevButtonAPressedRef = useRef<boolean>(true);
+  const prevButtonBPressedRef = useRef<boolean>(true);
+  const prevButtonStartPressedRef = useRef<boolean>(true);
 
   const getFocusableElements = useCallback((): HTMLElement[] => {
     if (!containerRef.current) return [];
@@ -78,6 +79,14 @@ export function useGamepadUINavigation({
       elements.forEach((el) => el.removeAttribute('data-gamepad-focused'));
     };
   }, [isActive, defaultIndex, getFocusableElements, updateVisualFocus]);
+
+  // Antes do polling: ao reativar, os botões voltam a contar como segurados.
+  useEffect(() => {
+    if (!isActive) return;
+    prevButtonAPressedRef.current = true;
+    prevButtonBPressedRef.current = true;
+    prevButtonStartPressedRef.current = true;
+  }, [isActive]);
 
   // Loop de polling do Gamepad para navegação na interface
   useEffect(() => {

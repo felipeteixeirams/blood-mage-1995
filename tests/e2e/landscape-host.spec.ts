@@ -1,6 +1,7 @@
 /** Jogo sempre em paisagem (TEC-30, ADR 0016): quadro girado em aparelho de toque. */
 import { devices, expect, test, type Frame, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
+import { ensureMenuOpen } from './helpers/menu';
 import type { GameScene } from '../../src/game/scenes/GameScene';
 
 type GameWindow = Window & {
@@ -91,7 +92,9 @@ test.describe('iPhone 13 em retrato', () => {
     const frame = await openGame(page);
     const isMuted = () => frame.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().isMuted);
     const before = await isMuted();
-    const inner = await frame.getByTitle('Alternar Áudio').evaluate((element) => {
+    await ensureMenuOpen(frame);
+    const inner = await frame.getByRole('button', { name: 'Alternar Áudio' }).evaluate((element) => {
+      element.scrollIntoView();
       const rect = element.getBoundingClientRect();
       return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     });

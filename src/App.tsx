@@ -149,7 +149,8 @@ export default function App() {
   // Keyboard hotkeys for modals
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'o' || e.key === 'O') {
+      // No menu, O é do título (`useTitleInput`).
+      if ((e.key === 'o' || e.key === 'O') && gameState !== 'menu') {
         soundEngine.playButtonClick();
         setObservabilityOpen(!useGameStore.getState().isObservabilityOpen);
       } else if (e.key === 'm' || e.key === 'M') {
@@ -315,6 +316,7 @@ export default function App() {
           onOpenTalents={() => setTalentsOpen(true)}
           isMuted={isMuted}
           onToggleMute={toggleMute}
+          isCampaignConfirmOpen={showCampaignConfirm}
         />
       )}
 

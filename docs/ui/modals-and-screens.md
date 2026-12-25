@@ -14,14 +14,16 @@ Inventário das telas e modais fora do HUD de jogo: `src/components/*.tsx` e `sr
 - Com qualquer um aberto, `soundEngine.setBGMMuffled(true)` abafa a trilha.
 - `ModalBase` (`ui/ModalBase.tsx`): moldura gótica (`role="dialog"`, `aria-modal`), props `title`, `subtitle?`, `onClose`, `children`; fecha com Esc ou botão X; chama `useGamepadUINavigation` (B fecha); bloqueia `pointerdown` (`stopPropagation` + `stopImmediatePropagation`) para não vazar ao jogo. Só 4 consumidores: `AchievementsModal`, `CodexModal`, `PrestigeModal` e o aviso "Recomeçar Campanha" de `App.tsx`. Os demais modais têm moldura própria.
 - Tela baixa (até 500px de altura, variante `short:` de `src/index.css`): `ModalBase`, `TalentsModal`, `SoundTestModal` e `ObservabilityModal` compactam a moldura; somem os subtítulos (no de Observabilidade, a linha da sessão) e os rodapés de Teste de Áudio e Observabilidade (o X do cabeçalho fecha). Na Observabilidade o painel inteiro rola. Testado em `tests/e2e/short-screen-modals.spec.ts`; legibilidade em aparelho real não validada.
-- Modais cujo conteúdo é uma cena Phaser própria (instância extra de `Phaser.Game`): `MainMenu` (`TitleScene`), `SettingsModal` (`SettingsScene`), `HighScoresModal` (`RecordsScene`); eles recebem dados/callbacks por `game.registry`.
+- Modais cujo conteúdo é uma cena Phaser própria (instância extra de `Phaser.Game`): `MainMenu` (`TitleScene`), `SettingsModal` (`SettingsScene`), `HighScoresModal` (`RecordsScene`); os dois modais recebem dados/callbacks por `game.registry`; a `TitleScene` só desenha a arte.
 
 ## Componentes
 
 | Componente | Papel | Store/ações usadas | Onde é montado |
 |---|---|---|---|
 | `SplashScreen` | boot falso (6 linhas de log a cada 250 ms, depois fade de 800 ms); qualquer tecla ou toque pula e tenta travar paisagem | nenhuma; `onComplete` | `App.tsx` (`isBooting`) |
-| `MainMenu` | hospeda `TitleScene` (menu desenhado em Phaser: continuar, campanha, arcade, recordes, talentos, bestiário, conquistas, config); em React só o botão de Teste de Som e o de mudo | `setBestiaryOpen`, `setTalentsOpen`, `setSoundTestOpen`; props `onStart*`, `onOpen*`, `isMuted`, `onToggleMute` | `App.tsx` (`gameState === 'menu'` sem `gameOverStats`) |
+| `MainMenu` | hospeda `TitleScene` (só arte) e, por cima, a tela inicial ou o menu (estado local `screen`, sempre `start` ao montar); calcula se há janela aberta e fecha com B Teste de Áudio, Recordes e Ajustes, que não tratam gamepad | flags `is*Open`, `setBestiaryOpen`, `setTalentsOpen`, `setSoundTestOpen`; props `onStart*`, `onOpen*`, `isMuted`, `onToggleMute`, `isCampaignConfirmOpen` | `App.tsx` (`gameState === 'menu'` sem `gameOverStats`) |
+| `menu/StartScreen` | tela inicial: um botão de tela inteira, "PRESSIONE PARA INICIAR"; só abre o menu se o gesto começou nele (o que pula o Splash não conta) | nenhuma; props | `MainMenu` |
+| `menu/TitleMenu` | menu "Grimório & Opções": coluna única com rolagem, itens de 48 px ou mais (Continuar, Campanha, Arcade, Talentos, Bestiário, Conquistas, Recordes, Ajustes, Teste de Áudio, Som) e o X; `inert` com janela aberta | nenhuma; props | `MainMenu` |
 | `LandscapeHost` | em aparelho com `(pointer: coarse)`, a janela principal não inicia o jogo: mostra um iframe da mesma origem (`?frame=0`) que o CSS `.landscape-host-frame` (`src/index.css`) gira 90° em retrato, descontando as `safe-area`; a altura vem de `100dvh` na aba do navegador e de `100lvh` no app instalado (`display-mode: standalone`, contra a faixa preta no iOS; não validado em aparelho real); girar o aparelho não recarrega ([ADR 0016](../decisions/0016-paisagem-forcada-por-quadro-girado.md)) | nenhuma | `main.tsx` (`shouldHostLandscape`), no lugar de `App` |
 | `SettingsModal` | hospeda `SettingsScene`: sliders (sfxVolume, bgmVolume, virtualControlsOpacity, touchSensitivity), toggles (CRT, fearDistortion, tinnitus, leftHandedMode, floatingStick), idioma, escala do stick, intensidade de conteúdo, botões APLICAR / RESTAURAR / SAIR | props `settings`, `onUpdateSettings` (-> `updateSettings`) | `App.tsx` (`isSettingsOpen`; também pelo botão CONFIG da pausa) |
 | `HighScoresModal` | hospeda `RecordsScene` com a lista `highScores` (`HighScoreRecord`: score, kills, wave, timeSurvived, levelReached) | prop `scores` | `App.tsx` |
@@ -49,11 +51,10 @@ Overlays de `App.tsx` sem componente próprio: aviso "Atualização disponível"
 
 ## Onde fica no código
 
-- `src/App.tsx` (montagem e flags), `src/components/*.tsx`, `src/components/ui/ModalBase.tsx`.
-- Cenas Phaser dos modais: `src/game/scenes/TitleScene.ts`, `SettingsScene.ts`, `RecordsScene.ts`.
+- `src/App.tsx` (montagem e flags), `src/components/*.tsx`, `src/components/menu/` (tela inicial, menu e `useTitleInput`), `src/components/ui/ModalBase.tsx`.
+- Cenas Phaser do título e dos modais: `src/game/scenes/TitleScene.ts`, `SettingsScene.ts`, `RecordsScene.ts`.
 - Dados: `src/data/talents.json`, `relics.json`, `upgrades.json`; estado em `src/store/gameStore.ts` (`talentLevels`, `prestige`, `equipment`, `unlockedRelics`, `settings`, `highScores`).
 
 ## Pontos a verificar
 
-- `TitleScene` registra callbacks `onStartGame` em alguns caminhos (teclado/atalhos), mas `MainMenu` só define `onStartCampaign`/`onStartArcade`/`onContinueGame`; esses caminhos de `onStartGame` ficam sem efeito (não conferido o gatilho exato).
-- `SettingsScene` e `TitleScene` desenham UI dentro do Phaser, em contraste com a regra "UI só em React" do projeto (fato do código).
+- `SettingsScene` e `RecordsScene` desenham UI dentro do Phaser, em contraste com a regra "UI só em React" do projeto (fato do código).

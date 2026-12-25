@@ -1,34 +1,22 @@
-/**
- * Menu principal por nome. O menu é desenhado no canvas (sem nome acessível):
- * este é o único lugar com as coordenadas da TitleScene (960x540).
- */
-import { expect, type Page } from '@playwright/test';
+/** Menu principal por nome: tela inicial e menu são botões React com nome acessível. */
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { useGameStore } from '../../../src/store/gameStore';
 
 type GameWindow = Window & { useGameStore: typeof useGameStore };
 type StoreState = ReturnType<typeof useGameStore.getState>;
 
-/** Cópia de `BASE_W`/`BASE_H` da TitleScene (importá-la traria o Phaser para o Node). */
-const TITLE_SIZE = { width: 960, height: 540 };
-
-const BUTTONS = {
-  CONTINUAR: { x: 148, y: 478 },
-  CAMPANHA: { x: 360, y: 478 },
-  ARCADE: { x: 600, y: 478 },
-  'OPÇÕES': { x: 812, y: 478 },
-  RECORDES: { x: 884, y: 76 },
-};
-
-/** Itens do submenu: `clickMenu` abre `OPÇÕES` antes de clicar neles. */
-const SUBMENU = {
-  'ÁRVORE DE TALENTOS': { x: 480, y: 182 },
-  'BESTIÁRIO & LORE': { x: 480, y: 230 },
-  CONQUISTAS: { x: 480, y: 278 },
-  AJUSTES: { x: 480, y: 374 },
-  VOLTAR: { x: 480, y: 422 },
-};
-
-export type MenuName = keyof typeof BUTTONS | keyof typeof SUBMENU;
+export type MenuName =
+  | 'CONTINUAR'
+  | 'CAMPANHA'
+  | 'ARCADE'
+  | 'ÁRVORE DE TALENTOS'
+  | 'BESTIÁRIO & LORE'
+  | 'CONQUISTAS'
+  | 'RECORDES'
+  | 'AJUSTES'
+  | 'TESTE DE ÁUDIO'
+  | 'Alternar Áudio'
+  | 'Fechar';
 
 const readStore = <T>(page: Page, select: (state: StoreState) => T): Promise<T> =>
   page.evaluate(
@@ -42,7 +30,12 @@ const readStore = <T>(page: Page, select: (state: StoreState) => T): Promise<T> 
 const isPlaying = async (page: Page) => (await readStore(page, (s) => s.gameState)) === 'playing';
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name });
 
-/** Efeito observável de cada ação. `OPÇÕES` e `VOLTAR` só mudam o canvas. */
+type Root = Pick<Page, 'getByRole'>;
+
+export const startScreen = (root: Root): Locator => root.getByRole('button', { name: 'PRESSIONE PARA INICIAR' });
+export const titleMenu = (root: Root): Locator => root.getByRole('dialog', { name: 'Grimório & Opções' });
+
+/** Efeito observável de cada ação. */
 const EFFECTS: Partial<Record<MenuName, (page: Page) => Promise<boolean>>> = {
   CONTINUAR: isPlaying,
   ARCADE: isPlaying,
@@ -53,68 +46,35 @@ const EFFECTS: Partial<Record<MenuName, (page: Page) => Promise<boolean>>> = {
   'ÁRVORE DE TALENTOS': (page) => readStore(page, (s) => s.isTalentsOpen),
   'BESTIÁRIO & LORE': (page) => readStore(page, (s) => s.isBestiaryOpen),
   CONQUISTAS: (page) => readStore(page, (s) => s.isAchievementsOpen),
+  'TESTE DE ÁUDIO': (page) => readStore(page, (s) => s.isSoundTestOpen),
+  Fechar: (page) => startScreen(page).isVisible(),
 };
 
-/** Carrega o jogo e espera a splash sair e o canvas do menu aparecer. */
-export async function openMainMenu(page: Page): Promise<void> {
+/** Carrega o jogo e espera a splash sair e a tela inicial aparecer. */
+export async function openStartScreen(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByTitle('Alternar Áudio')).toBeVisible({ timeout: 30_000 });
+  await expect(startScreen(page)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('DOS.V 6.66')).toBeHidden({ timeout: 30_000 });
   await expect(page.locator('canvas')).toBeVisible();
 }
 
-/** Ponto da página onde está uma coordenada da TitleScene. */
-async function pagePoint(page: Page, { x, y }: { x: number; y: number }): Promise<{ x: number; y: number }> {
-  const box = await page.locator('canvas').boundingBox();
-  if (!box) throw new Error('canvas do menu sem caixa');
-  return { x: box.x + (x / TITLE_SIZE.width) * box.width, y: box.y + (y / TITLE_SIZE.height) * box.height };
+/** Da tela inicial (ou do menu já aberto) ao menu. */
+export async function ensureMenuOpen(root: Root): Promise<void> {
+  await expect(startScreen(root).or(titleMenu(root))).toBeVisible({ timeout: 30_000 });
+  if (await startScreen(root).isVisible()) await startScreen(root).click();
+  await expect(titleMenu(root)).toBeVisible();
 }
 
-async function clickCanvas(page: Page, target: { x: number; y: number }): Promise<void> {
-  const { x, y } = await pagePoint(page, target);
-  await page.mouse.click(x, y);
+/** Carrega o jogo e abre o menu. */
+export async function openMainMenu(page: Page): Promise<void> {
+  await openStartScreen(page);
+  await ensureMenuOpen(page);
 }
 
-/**
- * Espera o menu aceitar o ponteiro no lugar certo. Logo depois de o canvas aparecer, o Phaser
- * ainda usa a posição antiga dele e um clique em um botão aciona outro. O cursor de mão sobre o
- * troféu (sem efeito colateral) prova que os botões existem e que o mapeamento está certo.
- */
-async function waitMenuReady(page: Page): Promise<void> {
-  await expect(async () => {
-    await page.mouse.move(1, 1);
-    const { x, y } = await pagePoint(page, BUTTONS.RECORDES);
-    await page.mouse.move(x, y);
-    const cursor = await page.locator('canvas').evaluate((canvas) => canvas.style.cursor, undefined, { timeout: 1_000 });
-    expect(cursor).toBe('pointer');
-  }).toPass({ timeout: 30_000 });
-}
-
-/**
- * Aciona um botão do menu pelo nome e repete o clique até o efeito aparecer
- * (o botão só existe depois do `create()` da TitleScene).
- * `OPÇÕES` e `VOLTAR` não têm efeito observável: um clique, sem confirmação.
- */
+/** Aciona um botão do menu pelo nome, com um clique só, e espera o efeito aparecer. */
 export async function clickMenu(page: Page, name: MenuName): Promise<void> {
-  const click = async () => {
-    if (name in SUBMENU) {
-      // Com o submenu já aberto, o véu engole este clique (não o fecha).
-      await clickCanvas(page, BUTTONS['OPÇÕES']);
-      await page.waitForTimeout(300);
-      await clickCanvas(page, SUBMENU[name as keyof typeof SUBMENU]);
-    } else {
-      await clickCanvas(page, BUTTONS[name as keyof typeof BUTTONS]);
-    }
-  };
-
-  // `VOLTAR` supõe o submenu possivelmente aberto, que encobre o troféu.
-  if (name !== 'VOLTAR') await waitMenuReady(page);
-
+  await ensureMenuOpen(page);
+  await titleMenu(page).getByRole('button', { name, exact: true }).click();
   const effect = EFFECTS[name];
-  if (!effect) return click();
-
-  await expect(async () => {
-    if (!(await effect(page))) await click();
-    await expect.poll(() => effect(page), { timeout: 3_000 }).toBe(true);
-  }).toPass({ timeout: 30_000 });
+  if (effect) await expect.poll(() => effect(page), { timeout: 30_000 }).toBe(true);
 }

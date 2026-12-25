@@ -1,8 +1,8 @@
-/** UI-09: gamepad no menu principal (GM-1 a GM-5). A=0, B=1, X=2, Y=3, Select=8, Start=9. */
+/** UI-09 e UI-07: gamepad na tela inicial e no menu (GM-1 a GM-5). A=0, B=1, X=2, Y=3, Select=8, Start=9, D-pad baixo=13. */
 import { existsSync } from 'node:fs';
 import { chromium, test, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
-import { clickMenu, openMainMenu } from './helpers/menu';
+import { clickMenu, openStartScreen, startScreen, titleMenu } from './helpers/menu';
 
 type GameWindow = Window & {
   useGameStore: typeof useGameStore;
@@ -14,7 +14,7 @@ if (!existsSync(chromium.executablePath()) && existsSync(SYSTEM_CHROMIUM)) {
   test.use({ launchOptions: { executablePath: SYSTEM_CHROMIUM } });
 }
 
-const BUTTON = { A: 0, B: 1, X: 2, Y: 3, SELECT: 8, START: 9 } as const;
+const BUTTON = { A: 0, B: 1, X: 2, Y: 3, SELECT: 8, START: 9, DOWN: 13 } as const;
 
 const readRun = (page: Page) =>
   page.evaluate(() => {
@@ -22,8 +22,8 @@ const readRun = (page: Page) =>
     return { gameState, gameMode, isTalentsOpen };
   });
 
-/** Abre o menu com o gamepad falso e espera a TitleScene pronta. */
-async function openMenuWithPad(page: Page): Promise<void> {
+/** Carrega o jogo com o gamepad falso, até a tela inicial. */
+async function openStartWithPad(page: Page): Promise<void> {
   // O Chromium headless não tem gamepad.
   await page.addInitScript(() => {
     const pad = {
@@ -35,12 +35,7 @@ async function openMenuWithPad(page: Page): Promise<void> {
     (window as unknown as GameWindow).__pad = pad;
     navigator.getGamepads = () => [pad as unknown as Gamepad];
   });
-  await openMainMenu(page);
-
-  // Um toque antes do `create()` da cena se perde: abrir um diálogo prova que ela está pronta.
-  await clickMenu(page, 'RECORDES');
-  await page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().setHighScoresOpen(false));
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await openStartScreen(page);
 }
 
 const setButton = (page: Page, button: keyof typeof BUTTON, pressed: boolean) =>
@@ -56,66 +51,97 @@ async function tap(page: Page, button: keyof typeof BUTTON): Promise<void> {
   await page.waitForTimeout(300);
 }
 
-for (const button of ['A', 'START'] as const) {
-  test(`GM-1 ${button} inicia a Campanha`, async ({ page }) => {
-    await openMenuWithPad(page);
+test('GM-1 A abre o menu, segurado não aciona nada, e outro A inicia a Campanha', async ({ page }) => {
+  await openStartWithPad(page);
 
-    await tap(page, button);
+  await setButton(page, 'A', true);
+  await expect(titleMenu(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  expect((await readRun(page)).gameState).toBe('menu');
+  await setButton(page, 'A', false);
+  await page.waitForTimeout(300);
+  await tap(page, 'A');
 
-    await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'playing', gameMode: 'campaign' });
-  });
-}
+  await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'playing', gameMode: 'campaign' });
+});
 
-test('GM-2 X inicia o Arcade', async ({ page }) => {
-  await openMenuWithPad(page);
+test('GM-1 START na tela inicial inicia a Campanha', async ({ page }) => {
+  await openStartWithPad(page);
+
+  await tap(page, 'START');
+
+  await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'playing', gameMode: 'campaign' });
+});
+
+test('GM-2 X na tela inicial inicia o Arcade', async ({ page }) => {
+  await openStartWithPad(page);
 
   await tap(page, 'X');
 
   await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'playing', gameMode: 'arcade' });
 });
 
-test('GM-3 Y e depois A abrem os Talentos', async ({ page }) => {
-  await openMenuWithPad(page);
+test('GM-3 Y e depois A acionam CAMPANHA', async ({ page }) => {
+  await openStartWithPad(page);
 
   await tap(page, 'Y');
-  // Solta A no mesmo instante em que os Talentos entram no DOM: segurado, o próprio A os fecha.
-  // Soltar pelo Node chega tarde, então quem solta é um observador dentro da página.
-  await page.evaluate((index) => {
-    const observer = new MutationObserver(() => {
-      const titles = [...document.querySelectorAll('h2')].map((h2) => h2.textContent);
-      if (!titles.includes('ÁRVORE DE TALENTOS')) return;
-      (window as unknown as GameWindow).__pad.buttons[index].pressed = false;
-      observer.disconnect();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-  }, BUTTON.A);
+  await expect(titleMenu(page).getByRole('button', { name: 'CAMPANHA' })).toBeFocused();
+  await tap(page, 'A');
+
+  await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'playing', gameMode: 'campaign' });
+});
+
+test('GM-3 A segurado abre os Talentos e não os fecha', async ({ page }) => {
+  await openStartWithPad(page);
+
+  await tap(page, 'Y');
+  await tap(page, 'DOWN');
+  await tap(page, 'DOWN');
+  await expect(titleMenu(page).getByRole('button', { name: 'ÁRVORE DE TALENTOS' })).toBeFocused();
   await setButton(page, 'A', true);
+  await expect(page.getByRole('heading', { name: 'Árvore de Talentos' })).toBeVisible();
+  await page.waitForTimeout(1_000);
+
+  expect(await readRun(page)).toMatchObject({ gameState: 'menu', isTalentsOpen: true });
+  await expect(page.getByRole('heading', { name: 'Árvore de Talentos' })).toBeVisible();
+});
+
+test('GM-3 B fecha os Talentos e o menu continua aberto', async ({ page }) => {
+  await openStartWithPad(page);
+  await clickMenu(page, 'ÁRVORE DE TALENTOS');
   await expect(page.getByRole('heading', { name: 'Árvore de Talentos' })).toBeVisible();
   await page.waitForTimeout(300);
 
-  await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'menu', isTalentsOpen: true });
+  await tap(page, 'B');
+
+  await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'menu', isTalentsOpen: false });
+  await expect(titleMenu(page)).toBeVisible();
 });
 
-test('GM-4 Select, B e X: B fecha o submenu e o Arcade começa', async ({ page }) => {
-  await openMenuWithPad(page);
+test('GM-4 Select abre o menu, X não inicia nada, B volta e o Arcade começa', async ({ page }) => {
+  await openStartWithPad(page);
 
   await tap(page, 'SELECT');
-  // Controle: com o submenu aberto, X não inicia nada.
+  await expect(titleMenu(page)).toBeVisible();
+  // Controle: com o menu aberto, X não inicia nada.
   await tap(page, 'X');
   expect((await readRun(page)).gameState).toBe('menu');
   await tap(page, 'B');
+  await expect(startScreen(page)).toBeVisible();
   await tap(page, 'X');
 
   await expect.poll(() => readRun(page)).toMatchObject({ gameState: 'playing', gameMode: 'arcade' });
 });
 
-test('GM-5 com progresso de Campanha, A pede confirmação', async ({ page }) => {
-  await openMenuWithPad(page);
+test('GM-5 TI-10 com progresso de Campanha, Start segurado pede confirmação e não a fecha', async ({ page }) => {
+  await openStartWithPad(page);
   await page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().setCampaignZone('gloomy_woods'));
 
-  // Solta A assim que a janela aparece: segurado, o próprio A a fecha (defeito fora do UI-09).
-  await setButton(page, 'A', true);
-  await expect(page.getByRole('heading', { name: 'Recomeçar Campanha' })).toBeVisible();
-  await setButton(page, 'A', false);
+  await setButton(page, 'START', true);
+  const heading = page.getByRole('heading', { name: 'Recomeçar Campanha' });
+  await expect(heading).toBeVisible();
+  await page.waitForTimeout(1_000);
+  await expect(heading).toBeVisible();
+  await setButton(page, 'START', false);
   expect((await readRun(page)).gameState).toBe('menu');
 });
