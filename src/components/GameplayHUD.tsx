@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { PlayerStatus } from './hud/PlayerStatus';
+import { LowHpAlarm } from './hud/LowHpAlarm';
 import { GameStats } from './hud/GameStats';
 import { ActionButtons } from './hud/ActionButtons';
 import { LootLog } from './hud/LootLog';
@@ -216,6 +217,8 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
           </div>
         </div>
       )}
+
+      <LowHpAlarm />
 
       {/* ── Status Vignette Overlays (Poison Green, Bleeding Crimson, Infection Purple) ── */}
       {!stats.isUnconscious && (

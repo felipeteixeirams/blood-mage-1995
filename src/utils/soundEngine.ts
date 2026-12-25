@@ -576,6 +576,36 @@ class SoundEngine {
     osc.stop(now + 0.04);
   }
 
+  /** Batimento duplo do alarme de vida baixa. */
+  public playHeartbeat() {
+    if (this.isMuted || this.sfxVolume <= 0) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const thumps = [
+      { at: now, from: 130, to: 55, gain: 0.6 },
+      { at: now + 0.18, from: 110, to: 50, gain: 0.4 },
+    ];
+    for (const thump of thumps) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(thump.from, thump.at);
+      osc.frequency.exponentialRampToValueAtTime(thump.to, thump.at + 0.12);
+
+      gain.gain.setValueAtTime(this.sfxVolume * thump.gain, thump.at);
+      gain.gain.exponentialRampToValueAtTime(0.001, thump.at + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(thump.at);
+      osc.stop(thump.at + 0.12);
+    }
+  }
+
   public playChestOpen() {
     if (this.isMuted || this.sfxVolume <= 0) return;
     this.initCtx();

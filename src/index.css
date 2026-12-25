@@ -296,3 +296,9 @@ body {
     transform: translateX(var(--host-width)) rotate(90deg);
   }
 }
+
+/* Borda do alarme de vida baixa (LowHpAlarm). */
+@keyframes lowHpPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}

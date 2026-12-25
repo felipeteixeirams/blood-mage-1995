@@ -85,7 +85,7 @@ export class CombatFeel {
   /**
    * Specific vibration patterns from spec
    */
-  public static triggerVibration(type: 'damage_taken' | 'dodge_success' | 'level_up' | 'execution' | 'cooldown_warning' | 'critical_hit' | 'bleeding_tick' | 'explosion') {
+  public static triggerVibration(type: 'damage_taken' | 'dodge_success' | 'level_up' | 'execution' | 'cooldown_warning' | 'critical_hit' | 'bleeding_tick' | 'explosion' | 'low_hp') {
     switch (type) {
       case 'damage_taken':
         this.triggerHapticFeedback(50);
@@ -110,6 +110,9 @@ export class CombatFeel {
         break;
       case 'explosion':
         this.triggerHapticFeedback([50, 40, 80, 20, 150]); // Tremor forte
+        break;
+      case 'low_hp':
+        this.triggerHapticFeedback([60, 80, 60]); // Batimento do alarme de vida baixa
         break;
     }
   }

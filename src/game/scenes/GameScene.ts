@@ -1187,7 +1187,7 @@ export class GameScene extends Phaser.Scene {
 
         // Dynamic low-HP heartbeat / tension synth
         if (this.player.stats) {
-          const isLowHp = (this.player.stats.hp / Math.max(1, this.player.stats.maxHp)) <= 0.25;
+          const isLowHp = (this.player.stats.hp / this.player.getEffectiveMaxHp()) <= 0.25;
           soundEngine.setBGMLowHp(isLowHp);
         }
       }

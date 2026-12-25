@@ -97,6 +97,7 @@ export const PlayerStatus: React.FC<PlayerStatusProps> = ({ stats }) => {
   const hpPercent = Math.max(0, Math.min(100, (stats.hp / maxHp) * 100));
   const xpPercent = Math.max(0, Math.min(100, (stats.currentXp / stats.nextLevelXp) * 100));
   const isCriticalHp = hpPercent > 0 && hpPercent <= 25;
+  const criticalPulse = isCriticalHp && settings.flashesEnabled !== false ? 'animate-pulse' : '';
 
   const activeCurativeSlots = CURATIVE_SLOTS.filter(
     (slot) => stats.statusConditions?.[slot.condition]
@@ -151,7 +152,7 @@ export const PlayerStatus: React.FC<PlayerStatusProps> = ({ stats }) => {
           <div
             className={`w-full h-4 bg-black border border-[#2a221d] relative overflow-hidden transition-shadow duration-300 ${
               isCriticalHp
-                ? 'shadow-[inset_1px_1px_2px_rgba(0,0,0,0.9),0_0_12px_rgba(239,68,68,1),0_0_20px_rgba(153,0,0,0.6)] animate-pulse'
+                ? `shadow-[inset_1px_1px_2px_rgba(0,0,0,0.9),0_0_12px_rgba(239,68,68,1),0_0_20px_rgba(153,0,0,0.6)] ${criticalPulse}`
                 : 'shadow-[inset_1px_1px_2px_rgba(0,0,0,0.9),0_0_6px_rgba(220,38,38,0.4)]'
             }`}
             style={FORGED_METAL_TEXTURE}
@@ -159,9 +160,7 @@ export const PlayerStatus: React.FC<PlayerStatusProps> = ({ stats }) => {
           >
             {/* Liquid crimson blood fill with pulsing animation */}
             <div
-              className={`h-full bg-gradient-to-r from-[#880000] via-[#dc2626] to-[#ef4444] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] transition-all duration-150 ${
-                isCriticalHp ? 'animate-pulse' : ''
-              }`}
+              className={`h-full bg-gradient-to-r from-[#880000] via-[#dc2626] to-[#ef4444] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] transition-all duration-150 ${criticalPulse}`}
               style={{ width: `${hpPercent}%` }}
             />
             {/* Inner chiseled highlight */}
@@ -193,6 +192,15 @@ export const PlayerStatus: React.FC<PlayerStatusProps> = ({ stats }) => {
           </div>
         </div>
       </div>
+
+      {isCriticalHp && !stats.isUnconscious && (
+        <span
+          data-testid="low-hp-number"
+          className="font-pixel text-[22px] leading-none text-[#ff6b6b] self-start pl-1 [text-shadow:0_0_6px_#000,0_2px_0_#000]"
+        >
+          {Math.ceil(stats.hp)}
+        </span>
+      )}
 
       {/* ── Contextual Afflictions & Curatives Tray (Hades / Modern ARPG Style) ── */}
       {(hasAffliction || isCriticalHp) && (
