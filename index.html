@@ -23,6 +23,122 @@
         overscroll-behavior: none;
       }
     </style>
+    <!--
+      Recuperação da abertura (docs/operations/pwa.md). Embutida, e não em arquivo próprio: chega
+      sempre junto do index.html e funciona mesmo que nenhum outro arquivo da versão carregue.
+      Só recarrega por toque do jogador, então nunca entra em loop.
+    -->
+    <script>
+      (function () {
+        var MOUNT_LIMIT_MS = 15000;
+        var CHECK_LIMIT_MS = 10000;
+        var DOWNLOAD_LIMIT_MS = 120000;
+        var ACTIVATE_LIMIT_MS = 10000;
+        var mounted = false;
+        var activating = false;
+        var panel = null;
+
+        function show() {
+          if (mounted || panel) return;
+          if (!document.body) {
+            document.addEventListener('DOMContentLoaded', show, { once: true });
+            return;
+          }
+          panel = document.createElement('div');
+          panel.setAttribute('role', 'alert');
+          panel.setAttribute('data-boot-recovery', '');
+          panel.style.cssText =
+            'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;' +
+            'justify-content:center;gap:24px;padding:24px;background:#0d0709;color:#e5e7eb;' +
+            'font:18px/1.4 monospace;text-align:center';
+          var text = document.createElement('p');
+          text.textContent = 'Não foi possível abrir o jogo';
+          text.style.cssText = 'margin:0';
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Atualizar';
+          button.style.cssText =
+            'min-width:180px;min-height:48px;padding:12px 24px;border:2px solid #dc2626;background:#7f1d1d;' +
+            'color:#fff;font:inherit;cursor:pointer;touch-action:manipulation';
+          button.addEventListener('click', function () {
+            button.disabled = true;
+            button.textContent = 'Atualizando...';
+            activateNewVersion().catch(function () {}).then(reload);
+          });
+          panel.append(text, button);
+          document.body.appendChild(panel);
+        }
+
+        // Aparelho lento: o app que monta depois do limite tira o aviso e segue normalmente.
+        function hide() {
+          mounted = true;
+          clearTimeout(timer);
+          if (panel) panel.remove();
+        }
+
+        function reload() {
+          // O app montou durante a espera: recarregar derrubaria o jogador. Já com a versão nova
+          // ativando, os arquivos desta saem do cache e recarregar é obrigatório.
+          if (mounted && !activating) return;
+          try {
+            // Dentro do quadro em paisagem, a hospedeira também recarrega.
+            window.top.location.reload();
+          } catch (error) {
+            window.location.reload();
+          }
+        }
+
+        function limit(promise, ms) {
+          return Promise.race([
+            promise,
+            new Promise(function (resolve) {
+              setTimeout(resolve, ms);
+            }),
+          ]);
+        }
+
+        function reaches(worker, states) {
+          return new Promise(function (resolve) {
+            function check() {
+              if (states.indexOf(worker.state) >= 0) resolve();
+            }
+            worker.addEventListener('statechange', check);
+            check();
+          });
+        }
+
+        async function activateNewVersion() {
+          if (!navigator.serviceWorker) return;
+          var registration = await limit(navigator.serviceWorker.getRegistration(), CHECK_LIMIT_MS);
+          if (!registration) return;
+          // Sem rede, a versão já em espera ainda serve.
+          await limit(registration.update(), CHECK_LIMIT_MS).catch(function () {});
+          if (registration.installing) {
+            await limit(
+              reaches(registration.installing, ['installed', 'activating', 'activated', 'redundant']),
+              DOWNLOAD_LIMIT_MS,
+            );
+          }
+          var waiting = registration.waiting;
+          if (!waiting || mounted) return;
+          activating = true;
+          waiting.postMessage({ type: 'SKIP_WAITING' });
+          await limit(reaches(waiting, ['activated', 'redundant']), ACTIVATE_LIMIT_MS);
+        }
+
+        var timer = setTimeout(show, MOUNT_LIMIT_MS);
+        window.addEventListener(
+          'error',
+          function (event) {
+            // Na captura chegam também falhas de recurso; das que não são script, o app não depende para montar.
+            if (event.target === window || event.target instanceof HTMLScriptElement) show();
+          },
+          true,
+        );
+        window.addEventListener('unhandledrejection', show);
+        window.bootRecovery = { mounted: hide, failed: show };
+      })();
+    </script>
   </head>
   <body class="bg-black text-gray-200 select-none overflow-hidden touch-none font-mono">
     <div id="root"></div>

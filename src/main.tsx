@@ -1,8 +1,15 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Sentry from '@sentry/react';
 import App from './App';
 import { LandscapeHost, shouldHostLandscape } from './components/LandscapeHost';
+
+declare global {
+  interface Window {
+    /** Script embutido do `index.html`; ausente nos testes sem ele. */
+    bootRecovery?: { mounted: () => void; failed: () => void };
+  }
+}
 
 // Em aparelho de toque esta janela só hospeda o quadro; o jogo (e o service
 // worker, registrado em App.tsx) inicia dentro dele, com ?frame=0.
@@ -61,10 +68,21 @@ if (SENTRY_DSN) {
   });
 }
 
+/** Avisa o `index.html` que o app abriu. */
+function BootSignal() {
+  useEffect(() => {
+    // Se um efeito da abertura lançar, o ErrorBoundary desmonta isto antes do aviso.
+    const timer = setTimeout(() => window.bootRecovery?.mounted());
+    return () => clearTimeout(timer);
+  }, []);
+  return null;
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Sentry.ErrorBoundary fallback={<SentryErrorFallback />}>
+    <Sentry.ErrorBoundary fallback={<SentryErrorFallback />} onError={() => window.bootRecovery?.failed()}>
       {isLandscapeHost ? <LandscapeHost /> : <App />}
+      <BootSignal />
     </Sentry.ErrorBoundary>
   </StrictMode>,
 );
