@@ -80,6 +80,7 @@ Campo `Prioridade` no cabeçalho de cada spec: P1 quebra a Campanha, o save ou a
 | Spec | Resumo |
 |---|---|
 | [bug-ui-fora-do-react-e-codigo-morto](bug-ui-fora-do-react-e-codigo-morto.md) | UI desenhada em cenas Phaser contra a regra "UI só em React", `onRestart` ignorado, componentes e código morto, `framer-motion` solto, textos sem i18n. |
+| [bug-ui-pwa-iphone-faixa-preta](bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone; correção por `lvh` reprovada no aparelho e revertida. |
 | [feature-ui-hud-escala-e-personalizacao](feature-ui-hud-escala-e-personalizacao.md) | Escala global, opacidade, tamanho de botões e margens de safe area do HUD mobile, persistidos em `localStorage.ts` |
 | [feature-ui-idioma-espanhol](feature-ui-idioma-espanhol.md) | Terceiro idioma (espanhol) com dicionário de 147 chaves, registro no i18n, schema e seletor de idioma |
 | [feature-ui-modais-secundarios-e-gamepad](feature-ui-modais-secundarios-e-gamepad.md) | Modais secundários: maioria padronizada via `ModalBase` e gamepad integrado; faltam `HighScoresModal` com visual padrão, estilos de foco e ornamentos/halo nos retratos. |
