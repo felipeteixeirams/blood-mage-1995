@@ -41,5 +41,10 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [backlog/bug-ui-settingsscene-restaurar-e-opcoes.md](backlog/bug-ui-settingsscene-restaurar-e-opcoes.md) | Reset de opções pela SettingsScene e lacunas de opções |
+| [backlog/bug-ui-esc-fecha-skills-no-hud.md](backlog/bug-ui-esc-fecha-skills-no-hud.md) | UI-01: ESC fecha "Skills no HUD" |
+| [backlog/bug-ui-ajustes-rapidos-sem-rolagem.md](backlog/bug-ui-ajustes-rapidos-sem-rolagem.md) | UI-03: Ajustes Rápidos sem rolagem |
+| [backlog/bug-ui-dica-e-conquista-cobrem-janelas.md](backlog/bug-ui-dica-e-conquista-cobrem-janelas.md) | UI-05: dica e conquista cobrem janelas |
+| [backlog/bug-ui-pouco-conteudo-em-tela-baixa.md](backlog/bug-ui-pouco-conteudo-em-tela-baixa.md) | UI-06: pouco conteúdo em tela baixa |
+| [backlog/bug-ui-pwa-iphone-faixa-preta.md](backlog/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
