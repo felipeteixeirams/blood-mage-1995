@@ -8,5 +8,6 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [Ajustes menores depois das entregas de HUD](bug-ui-ajustes-menores-pos-entregas.md) | Editor, joystick, texto e testes intermitentes. |
 | [Atualização do jogo só com confirmação](bug-distribuicao-atualizacao-so-com-confirmacao.md) | Versão nova só entra com confirmação, no menu. |
 | [Menu principal no estilo Doom 2](feature-ui-menu-estilo-doom.md) | Lista única sobre a arte do título ([prévia](assets/menu-doom-mockup.png)). |
+| [Precache do PWA quebrado](bug-distribuicao-precache-do-pwa-quebrado.md) | Cache offline e confirmação de versão. |
 
 Visão geral e ciclo de vida: [specs](../README.md).
