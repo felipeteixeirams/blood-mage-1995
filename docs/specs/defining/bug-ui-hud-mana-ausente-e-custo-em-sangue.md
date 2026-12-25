@@ -29,7 +29,7 @@ O HUD mostra o recurso que de fato paga a magia e apaga o botão quando ele falt
 | 1 | O que paga a magia | A) sangue, como hoje: sem barra de mana; rótulo mostra o custo em sangue e o botão apaga com `hp < custo`; B) mana (`manaCost`) no lugar do sangue: barra sob a de vida e botão apagado sem mana; C) os dois | **A**: corrige o HUD sem mudar balance. **B** é o caminho se a intenção aprovada é ter mana como recurso (muda balance e a identidade "custo em sangue") |
 
 ## Relação com outras specs
-- [Purificar, curativos e custo de magia](../backlog/bug-mundo-outros-servicos-desfeitos.md) (backlog), OS-3: manda debitar HP **e mana** do HUD no `player.stats`. Implementada assim, só Sifão e Escudo passariam a gastar mana. Decidir esta antes do item de magia daquela.
+- [Purificar, curativos e custo de magia](../in-progress/bug-mundo-outros-servicos-desfeitos.md) (backlog), OS-3: manda debitar HP **e mana** do HUD no `player.stats`. Implementada assim, só Sifão e Escudo passariam a gastar mana. Decidir esta antes do item de magia daquela.
 - [Custo de skill duplicado](bug-combate-custo-de-skill-duplicado.md): mesma decisão (item 2 dela).
 
 ## Pendências para promover a backlog

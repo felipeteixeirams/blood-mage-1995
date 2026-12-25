@@ -15,7 +15,7 @@ Em `Player.updatePlayer` dois mecanismos rodam juntos a cada frame:
 |---|---|---|---|
 | bleeding | 2% do `maxHp`/s só andando | 3 HP / 1500 ms | velocidade x0.8; gotas no chão |
 | poison | 1.5% do `maxHp`/s | 4 HP / 2000 ms | regen de mana 2/s (normal 4/s) |
-| infection | teto de HP em 80% do `maxHp` | 2 HP / 3000 ms | dano recebido x1.2; regen em nocaute de 1% do HP máx/s; antibiótico usável no desmaio |
+| infection | teto de HP em 80% do HP máximo efetivo | 2 HP / 3000 ms | dano recebido x1.2; regen em nocaute de 1% do HP máx/s; antibiótico usável no desmaio |
 
 Curas: Z (atadura), X (antídoto), V (antibiótico) => `GameScene.useCurativeItem` => `ScavengingSystem`. Os ticks fixos passam por `takeDamage` e concedem 800 ms de i-frames.
 `statusEffectOnHit` em `src/data/monsters.json` está em 8 monstros (sangramento, infecção, veneno). `CollisionHandlers.playerHitByEnemy` rola a chance e chama `setStatusCondition`, só se a condição não estiver ativa e o jogador não estiver inconsciente nem morto. `applyStatusDamage` (ticks percentuais) é separado de `takeDamage`, sem frames de invulnerabilidade, e reaproveita o fluxo de desmaio e morte. A cura usa `useCurative` no `gameStore` (atalhos Z/X/V em `components/hud/PlayerStatus.tsx`); o Clérigo em `GameplayHUD.tsx` limpa as 3 condições por 15 Cristais.
@@ -46,6 +46,8 @@ Em `CombatEffectsSystem.handleEnemyDeath`: score, combo (janela 2500 ms, texto a
 ## Serviços da vila
 
 "Restaurar HP & Mana" (até o HP máximo efetivo), "Upgrade de Armadura" (+20 `maxHp` e `hp`) e "Upgrade de Arma" (+0,10 em `damageMultiplier`) são aplicados no `Player` vivo por `systems/VillageServices.ts`, via `villageServiceRequest`. Com infecção, o teto de 80% do status continua valendo.
+
+Purificar aflições e comprar curativo no clérigo também chegam ao `Player` vivo por `VillageServices` (`purify` e `curatives`).
 
 ## Onde fica no código
 

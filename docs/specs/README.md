@@ -47,7 +47,7 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/feature-ui-ajustes-em-react.md](backlog/feature-ui-ajustes-em-react.md) | UI-02: Ajustes em React |
 | [backlog/feature-ui-recordes-em-react.md](backlog/feature-ui-recordes-em-react.md) | UI-10: Recordes em React |
 | [backlog/bug-ui-menu-clique-precoce-e-a-segurado.md](backlog/bug-ui-menu-clique-precoce-e-a-segurado.md) | Menu: clique precoce e A segurado na confirmação |
-| [backlog/bug-mundo-outros-servicos-desfeitos.md](backlog/bug-mundo-outros-servicos-desfeitos.md) | Purificar, curativos e custo de magia desfeitos |
+| [in-progress/bug-mundo-outros-servicos-desfeitos.md](in-progress/bug-mundo-outros-servicos-desfeitos.md) | Purificar, curativos e custo de magia desfeitos |
 | [backlog/feature-ui-hud-alarme-vida-baixa.md](backlog/feature-ui-hud-alarme-vida-baixa.md) | HUD: alarme de vida baixa (rodada 1) |
 | [backlog/feature-ui-hud-menu-de-pausa-unico.md](backlog/feature-ui-hud-menu-de-pausa-unico.md) | HUD: topo limpo e botão único de pausa (rodada 2A) |
 | [backlog/feature-ui-hud-minimapa-e-arco-de-skills.md](backlog/feature-ui-hud-minimapa-e-arco-de-skills.md) | HUD: minimapa compacto e arco de skills (rodada 2B) |

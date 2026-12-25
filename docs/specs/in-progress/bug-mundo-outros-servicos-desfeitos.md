@@ -1,7 +1,7 @@
 # Purificar, curativos e custo de magia desfeitos
 
 **Mestre:** [specs](README.md)
-**Estágio:** backlog
+**Estágio:** in-progress (OS-1, OS-2 e OS-4 entregues; OS-3 suspensa pelo responsável até a decisão sobre mana)
 **Aprovação do responsável:** aprovada por responsável em 2026-12-25
 **Classe:** A
 **Depende de:** nenhum
