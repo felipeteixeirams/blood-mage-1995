@@ -7,6 +7,5 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [Bug: dano por contato passivo de inimigos](bug-combate-dano-por-contato-passivo.md) | O overlay jogador×inimigos causa 40% do dano e status por contato, contra a regra de ataque só via FSM telegrafada; proposta de remover. |
 | [UI-02: Ajustes em React](feature-ui-ajustes-em-react.md) | Rolagem, grupos, reset correto e opções sem UI; 4º. |
 | [UI-10: Recordes em React](feature-ui-recordes-em-react.md) | Tabela e Voltar em React; 5º. |
-| [Minimapa compacto e arco de skills](feature-ui-hud-minimapa-e-arco-de-skills.md) | Minimapa que amplia; ataque principal maior em arco. |
 
 Visão geral e ciclo de vida: [specs](../README.md).

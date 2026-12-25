@@ -43,6 +43,5 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [in-progress/bug-ui-pwa-iphone-faixa-preta.md](in-progress/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
 | [backlog/feature-ui-ajustes-em-react.md](backlog/feature-ui-ajustes-em-react.md) | UI-02: Ajustes em React |
 | [backlog/feature-ui-recordes-em-react.md](backlog/feature-ui-recordes-em-react.md) | UI-10: Recordes em React |
-| [backlog/feature-ui-hud-minimapa-e-arco-de-skills.md](backlog/feature-ui-hud-minimapa-e-arco-de-skills.md) | HUD: minimapa compacto e arco de skills (rodada 2B) |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
