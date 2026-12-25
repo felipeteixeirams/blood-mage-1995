@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { soundEngine } from '../utils/soundEngine';
 import { GameSettings } from '../types/game';
 import Phaser from 'phaser';
 import { SettingsScene, BASE_W, BASE_H } from '../game/scenes/SettingsScene';
+import { SettingsPanel } from './SettingsPanel';
 
 interface SettingsModalProps {
   settings: GameSettings;
@@ -16,15 +16,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onUpdateSettings,
   onClose,
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!canvasRef.current) return;
 
+    // Só a arte: textos, opções e input ficam no SettingsPanel por cima.
     const game = new Phaser.Game({
       type: Phaser.AUTO,
-      parent: containerRef.current,
+      parent: canvasRef.current,
       width: BASE_W,
       height: BASE_H,
       backgroundColor: "#07080b",
@@ -39,14 +40,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       },
       scene: [SettingsScene],
     });
-
-    game.registry.set("settings", settings);
-    game.registry.set("onUpdateSettings", onUpdateSettings);
-    game.registry.set("onClose", () => {
-      soundEngine.playButtonClick();
-      onClose();
-    });
-
     gameRef.current = game;
 
     return () => {
@@ -56,30 +49,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   }, []);
 
   useEffect(() => {
-    if (gameRef.current) {
-      gameRef.current.registry.set("settings", settings);
-      gameRef.current.registry.set("onUpdateSettings", onUpdateSettings);
-      gameRef.current.registry.set("onClose", () => {
-        soundEngine.playButtonClick();
-        onClose();
-      });
-    }
-  }, [settings, onUpdateSettings, onClose]);
+    gameRef.current?.registry.set("crtFilter", settings.crtFilter);
+  }, [settings.crtFilter]);
 
   return (
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 select-none"
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center select-none"
       role="dialog"
       aria-modal="true"
       aria-label="Configurações do Bloodmage 1995"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        e.nativeEvent.stopImmediatePropagation();
+      }}
     >
-      <div 
-        ref={containerRef}
-        className="w-full max-w-5xl h-[540px] max-h-[90vh] aspect-[16/9] flex items-center justify-center relative shadow-2xl"
-      />
+      <div
+        className="relative aspect-video shadow-2xl"
+        style={{ width: 'min(100vw - 16px, (100dvh - 16px) * 16 / 9)' }}
+      >
+        <div ref={canvasRef} className="absolute inset-0 pointer-events-none" />
+        <SettingsPanel settings={settings} onUpdateSettings={onUpdateSettings} onClose={onClose} />
+      </div>
     </motion.div>
   );
 };

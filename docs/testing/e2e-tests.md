@@ -14,9 +14,9 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 
 | Comando | Efeito | Validado |
 |---|---|---|
-| `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke` e `main-menu` |
+| `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu` e `settings` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 84 testes em 16 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 132 testes em 17 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -38,6 +38,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `main-menu.spec.ts` | 9 | Splash, tela inicial, menu principal e botões por nome |
 | `gameplay.spec.ts` | 1 | Congela o relógio, aciona `ARCADE` no menu e espera `#phaser-container canvas` |
 | `menu.spec.ts` | 29 | UI-09 (ME-1 a ME-3) e Grimório (GO-1 a GO-8 em 568x320, 844x390 e 1280x720) |
+| `settings.spec.ts` | 16 | Ajustes em React (UI-02): só a lista rola, sem sobreposição nem texto estourando em 568x320, 844x390 e 1280x720 (pt-BR e en-US), slider por mouse, teclado e toque, e fechar por botão ou B |
 | `gamepad-menu.spec.ts` | 8 | Tela inicial e menu com gamepad falso, inclusive botão segurado na abertura |
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |
 | `spec10-validation.spec.ts` | 2 | Entra no jogo via `window.useGameStore` e `window.gameScene`, captura imagens dos 8 inimigos e do ambiente em `tests/e2e/screenshots/` |
@@ -60,12 +61,12 @@ A tela inicial e o menu são React (`src/components/menu/`). Os auxiliares de `t
 | Problema | Evidência |
 |---|---|
 | `safe-house-animations.spec.ts` (11 testes) usa `window.__PHASER_GAME__` em 20 pontos, mas nada em `src/` nem em `index.html` o define; os ganchos existentes são `window.useGameStore` e `window.gameScene` (`gameScene.game` dá a instância Phaser) | `grep` por `__PHASER_GAME__`: 20 ocorrências só no spec. Falha provável, não confirmada por execução. A [ADR 0009](../decisions/0009-testes-pre-commit-e-e2e.md) (aprovada) decide trocar por `window.gameScene.game`; a troca ainda não foi feita no spec |
-| Baselines de `golden.spec.ts-snapshots/`: `main-menu`, `settings-modal` e `high-scores-modal`, cada um em `chromium-linux` e `chromium-win32`; os `win32` de Ajustes e Recordes são anteriores ao UI-09 e não foram conferidos | Playwright nomeia o baseline por plataforma |
+| Baselines de `golden.spec.ts-snapshots/`: `main-menu`, `settings-modal` e `high-scores-modal`, cada um em `chromium-linux` e `chromium-win32`; o `linux` de Ajustes foi refeito no UI-02; o `win32` de Ajustes mostra a tela antiga e precisa ser refeito no Windows (`pnpm run e2e:update`); o `win32` de Recordes é anterior ao UI-09 e não foi conferido | Playwright nomeia o baseline por plataforma |
 | O e2e depende do dev server na porta 3000; `vite.config.ts` usa `strictPort: true` (porta 3000 ou `PORT`) e o `webServer` chama `npm run dev` | `playwright.config.ts`, `vite.config.ts`, `package.json` (`dev`) |
 | Nenhum hook nem CI executa os e2e: `.husky/pre-commit` roda só `docs:check` e `verify`; não existe `.github/` | `.husky/pre-commit`, `ls` |
 
 ## Não validado
 
-- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke` e `main-menu`).
+- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu` e `settings`).
 - Que os baselines `win32` vêm do ambiente do responsável (inferido só pelo nome do arquivo).
 - Que `spec10-validation.spec.ts` funciona; só foi lida a estrutura.
