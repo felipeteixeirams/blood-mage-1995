@@ -4,7 +4,7 @@
 **Estágio:** backlog
 **Aprovação do responsável:** aprovada por responsável em 2026-12-25
 **Classe:** A
-**Depende de:** [UI-07](feature-ui-tela-inicial-e-menu-react.md) (mesmos `App.tsx` e `useGamepadUINavigation.ts`; implementar depois)
+**Depende de:** UI-07 (entregue) (mesmos `App.tsx` e `useGamepadUINavigation.ts`; implementar depois)
 **Prioridade:** P2 (sugerida)
 **Esforço:** —
 
