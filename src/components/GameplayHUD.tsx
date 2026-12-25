@@ -15,7 +15,7 @@ import { JoystickVisual } from './hud/JoystickVisual';
 import palettesData from '../data/palettes.json';
 import { useFloatingJoystick } from '../hooks/useFloatingJoystick';
 import { soundEngine } from '../utils/soundEngine';
-import { useGameStore } from '../store/gameStore';
+import { selectEffectiveMaxHp, useGameStore } from '../store/gameStore';
 import { getMaelenDialogueTreeId } from '../types/campaign';
 import {
   Eye, EyeOff, Settings, X, Shield, RefreshCw,
@@ -72,6 +72,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
     addBloodCrystals,
     setStatusCondition,
   } = useGameStore();
+  const effectiveMaxHp = useGameStore(selectEffectiveMaxHp);
 
   const [splatters, setSplatters] = useState<BloodSplatter[]>([]);
   const [exploredRatio, setExploredPercentage] = useState<number>(18); // Reveal map progress
@@ -829,7 +830,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                         : 'bg-black/30 border-gray-900 text-gray-500 cursor-not-allowed'
                     }`}
                   >
-                    🛡️ Upgrade de Armadura (+20 HP Máx) - 50 Cristais [Atual: {stats.maxHp} HP]
+                    🛡️ Upgrade de Armadura (+20 HP Máx) - 50 Cristais [Atual: {effectiveMaxHp} HP]
                   </button>
                 </>
               )}

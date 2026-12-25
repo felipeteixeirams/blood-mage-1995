@@ -1461,3 +1461,7 @@ export function getDodgeTip(): string {
   else if (isTouch) command = 'Toque no botão ESQUIVA';
   return `ESQUIVE! ${command} para esquivar com invulnerabilidade.`;
 }
+
+/** Máximo de HP exibido ao jogador: o mesmo até onde o `Player` cura. */
+export const selectEffectiveMaxHp = (state: GameStore): number =>
+  Math.max(10, state.playerStats.maxHp + (state.getRelicModifiers().maxHpBonus ?? 0) + state.getPrestigeModifiers().bonusMaxHp);

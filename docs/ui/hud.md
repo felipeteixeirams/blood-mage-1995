@@ -17,7 +17,7 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 | Componente | Papel | Store lida / ações | Onde é montado |
 |---|---|---|---|
 | `GameplayHUD` | contêiner: posiciona tudo, vinhetas de status (veneno, sangramento, infecção), overlay de inconsciente (`stats.isUnconscious`, `knockoutCount`/2), dicas, modo edição de HUD, aviso e modal de NPC (cleric, alchemist, blacksmith, elder), painel de ajustes rápidos | `playerStats`, `settings`, `gamepadConnected`, `isEditingHUD`, `activeTip`, `activeNPC`, `closestNPCType`, `campaignState`, `isRecordsOpen`; ações `setPlayerStats`, `setActiveSkillTrigger`, `setTouchMoveInput`, `setGameState`, `updateSettings`, `setActiveNPC`, `startDialogue`, `setQuickSettingsOpen`, `buyCurative`, `addBloodCrystals`, `setStatusCondition` | `App.tsx` |
-| `PlayerStatus` | retrato com nível, barras de HP e XP, bandeja de curativos por aflição ativa (ATADURA [Z], ANTÍDOTO [X], ANTIBIÓTICO [V]) e selo "FÚRIA CRÍTICA" | `settings.animatedPortrait`; props `stats`; `setActiveCurativeTrigger`, `useCurative` | `GameplayHUD` (topo esquerdo) |
+| `PlayerStatus` | retrato com nível, barras de HP e XP, bandeja de curativos por aflição ativa (ATADURA [Z], ANTÍDOTO [X], ANTIBIÓTICO [V]) e selo "FÚRIA CRÍTICA" | `settings.animatedPortrait`, `selectEffectiveMaxHp`; props `stats`; `setActiveCurativeTrigger`, `useCurative` | `GameplayHUD` (topo esquerdo) |
 | `GameStats` | bioma (3 nomes mapeados, senão "CALABOUÇO"), andar, abates, pontos, cristais e tempo | `currentBiome`, `bloodCrystals`; props `stats` | `GameplayHUD` (topo centro) |
 | `Minimap` | salas exploradas em caixa de proporção fixa; sala boss/segredo/spawn, baú e jogador; esconde salas não exploradas | `minimapRooms`, `settings.minimapVisible`/`minimapAlpha`, `playerStats.floorDepth` | `GameplayHUD` (topo direito) |
 | `ActionButtons` | 6 botões: Recordes (abre `RecordsDisplay` e pausa), Inventário [I], Talentos [T], Prestígio [P], Ajustes Rápidos, Pausar | `setInventoryOpen`, `setTalentsOpen`, `setPrestigeOpen`, `setRecordsOpen`, `setGameState` | `GameplayHUD` |
@@ -33,6 +33,8 @@ HUD em jogo (`GameplayHUD` e `src/components/hud/`), controles (teclado, gamepad
 | `RecordsDisplay` | "Salão dos Recordes": top 8 de `loadHighScores()` por pontuação (nome `BRUXO #n`) ou lista DEMO fixa se vazio | props `isOpen`, `onClose` | `GameplayHUD` |
 
 Painel de ajustes rápidos (`isQuickSettingsOpen` na store): sliders de volume BGM e opacidade dos controles, escala do joystick, toggles (CRT, tremor, flashes, atmosfera, danos de alto contraste, retrato animado, canhoto, joystick flutuante), paleta de sangue (`palettes.json`) e botão EDITAR do layout (`setEditingHUD(true)`).
+
+O máximo de HP exibido é sempre o efetivo (`selectEffectiveMaxHp` em `gameStore.ts`: `stats.maxHp` + relíquias do catálogo + prestígio, piso 10): número, barra e limiar crítico (25%) do `PlayerStatus`, "Atual" do ferreiro e "HP Máx" do Inventário.
 
 ## Controles
 
