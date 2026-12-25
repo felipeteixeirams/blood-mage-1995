@@ -1,7 +1,7 @@
 # TEC-32: faixa preta embaixo no PWA do iPhone
 
 **Mestre:** [specs](README.md)
-**Estágio:** backlog
+**Estágio:** in-progress (implementada; falta FP-3 no iPhone)
 **Aprovação do responsável:** aprovada por responsável em 2026-12-25
 **Classe:** A
 **Depende de:** ADR 0016

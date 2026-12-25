@@ -44,6 +44,6 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-ui-ajustes-rapidos-sem-rolagem.md](backlog/bug-ui-ajustes-rapidos-sem-rolagem.md) | UI-03: Ajustes Rápidos sem rolagem |
 | [backlog/bug-ui-dica-e-conquista-cobrem-janelas.md](backlog/bug-ui-dica-e-conquista-cobrem-janelas.md) | UI-05: dica e conquista cobrem janelas |
 | [backlog/bug-ui-pouco-conteudo-em-tela-baixa.md](backlog/bug-ui-pouco-conteudo-em-tela-baixa.md) | UI-06: pouco conteúdo em tela baixa |
-| [backlog/bug-ui-pwa-iphone-faixa-preta.md](backlog/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
+| [in-progress/bug-ui-pwa-iphone-faixa-preta.md](in-progress/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
