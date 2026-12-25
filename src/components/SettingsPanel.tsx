@@ -125,32 +125,44 @@ interface SliderProps extends ControlProps {
   onPreview: (value: number) => void;
   /** Ao soltar (ou desmontar), só se o valor mudou. */
   onCommit: (value: number) => void;
+  /** Fim do gesto, gravado ou não: o valor provisório deixa de valer. */
+  onPreviewEnd: () => void;
 }
 
-const SettingSlider: React.FC<SliderProps> = ({ id, labelId, option, value, onPreview, onCommit }) => {
+const SettingSlider: React.FC<SliderProps> = ({ id, labelId, option, value, onPreview, onCommit, onPreviewEnd }) => {
   const [draft, setDraft] = useState<number | null>(null);
   const draftRef = useRef<number | null>(null);
   const shown = draft ?? value;
   const percent = `${Math.round(((shown - option.min) / (option.max - option.min)) * 100)}%`;
 
-  const commit = () => {
+  // `cancelled`: o gesto virou rolagem, então vale o valor anterior a ele.
+  const finish = (cancelled: boolean) => {
     const next = draftRef.current;
+    if (next === null) return;
     draftRef.current = null;
     setDraft(null);
-    if (next !== null && next !== value) onCommit(next);
+    if (!cancelled && next !== value) onCommit(next);
+    onPreviewEnd();
   };
-  const commitRef = useRef(commit);
-  commitRef.current = commit;
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
+
+  // Ponteiro que começou o gesto neste slider; os outros dedos não o encerram.
+  const pointerRef = useRef<number | null>(null);
 
   // Na window: o ponteiro pode ser solto fora do slider.
   useEffect(() => {
-    const release = () => commitRef.current();
+    const release = (e: PointerEvent) => {
+      if (e.pointerId !== pointerRef.current) return;
+      pointerRef.current = null;
+      finishRef.current(e.type === 'pointercancel');
+    };
     window.addEventListener('pointerup', release, true);
     window.addEventListener('pointercancel', release, true);
     return () => {
       window.removeEventListener('pointerup', release, true);
       window.removeEventListener('pointercancel', release, true);
-      release();
+      finishRef.current(false);
     };
   }, []);
 
@@ -171,7 +183,10 @@ const SettingSlider: React.FC<SliderProps> = ({ id, labelId, option, value, onPr
           setDraft(next);
           onPreview(next);
         }}
-        onKeyUp={commit}
+        onPointerDown={(e) => {
+          pointerRef.current = e.pointerId;
+        }}
+        onKeyUp={() => finish(false)}
         className={`h-12 min-w-0 flex-1 cursor-pointer rounded accent-[#C0282D] touch-pan-y ${FOCUS_RING}`}
       />
       <span className="w-12 shrink-0 text-right tabular-nums text-[#E8C25E]">{percent}</span>
@@ -198,9 +213,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onUpdate
 
   // Volumes no meio do arrasto: ouvidos na hora, gravados só ao soltar.
   const volumesRef = useRef<Partial<Pick<GameSettings, 'sfxVolume' | 'bgmVolume'>>>({});
-  const preview = (key: SliderOption['key'], value: number) => {
+  const preview = (key: SliderOption['key'], value: number | null) => {
     if (key !== 'sfxVolume' && key !== 'bgmVolume') return;
-    volumesRef.current[key] = value;
+    if (value === null) delete volumesRef.current[key];
+    else volumesRef.current[key] = value;
     const { sfxVolume, bgmVolume } = { ...latestRef.current, ...volumesRef.current };
     soundEngine.setVolumes(sfxVolume, bgmVolume);
   };
@@ -229,10 +245,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onUpdate
           option={option}
           value={settings[key] ?? defaultSettings[key] ?? option.min}
           onPreview={(value) => preview(key, value)}
-          onCommit={(value) => {
-            volumesRef.current = {};
-            change({ [key]: value });
-          }}
+          onCommit={(value) => change({ [key]: value })}
+          onPreviewEnd={() => preview(key, null)}
         />
       );
     }

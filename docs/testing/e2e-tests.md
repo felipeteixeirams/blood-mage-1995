@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu` e `settings` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 142 testes em 19 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 143 testes em 19 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -38,7 +38,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `main-menu.spec.ts` | 9 | Splash, tela inicial, menu principal e botões por nome |
 | `gameplay.spec.ts` | 1 | Congela o relógio, aciona `ARCADE` no menu e espera `#phaser-container canvas` |
 | `menu.spec.ts` | 29 | UI-09 (ME-1 a ME-3) e Grimório (GO-1 a GO-8 em 568x320, 844x390 e 1280x720) |
-| `settings.spec.ts` | 16 | Ajustes em React (UI-02): só a lista rola, sem sobreposição nem texto estourando em 568x320, 844x390 e 1280x720 (pt-BR e en-US), slider por mouse, teclado e toque, e fechar por botão ou B |
+| `settings.spec.ts` | 17 | Ajustes em React (UI-02): só a lista rola, sem sobreposição nem texto estourando em 568x320, 844x390 e 1280x720 (pt-BR e en-US), slider por mouse, teclado e toque (inclusive o gesto cancelado pela rolagem), e fechar por botão ou B |
 | `gamepad-menu.spec.ts` | 8 | Tela inicial e menu com gamepad falso, inclusive botão segurado na abertura |
 | `gamepad-pause.spec.ts` | 2 | Gamepad falso em jogo: analógico move; Esc e Start alternam a pausa, sem clicar no botão focado; Ajustes Rápidos abertos pela pausa voltam a ela; I, T e P |
 | `pause-menu.spec.ts` | 4 | HUD em 800x414 e 568x320: botão "Pausar" de 48x48, topo direito fora do painel de vida, pausa dentro da tela e "SKILLS NO HUD" por toque |

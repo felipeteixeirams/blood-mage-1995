@@ -1,4 +1,4 @@
-/** UI-02: Ajustes em React na tela real (SO-4, AJ-1, AJ-4, AJ-5, AJ-7). */
+/** UI-02: Ajustes em React na tela real (SO-4, AJ-1, AJ-4, AJ-5, AJ-7, AJ-9). */
 import { existsSync } from 'node:fs';
 import { chromium, test, expect, type Locator, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
@@ -153,6 +153,38 @@ test.describe('toque', () => {
 
     await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(0.4);
     expect(await savedVolume(page)).toBe(Number(await slider.inputValue()));
+  });
+
+  test('AJ-9 arrasto vertical sobre o slider rola a lista e não grava o volume', async ({ page }) => {
+    await page.goto('/?frame=0');
+    await expect(page.getByRole('button', { name: 'PRESSIONE PARA INICIAR' })).toBeVisible({ timeout: 30_000 });
+    await clickMenu(page, 'AJUSTES');
+    await expect(modal(page)).toHaveCSS('opacity', '1');
+    const slider = page.getByRole('slider', { name: 'Volume dos Efeitos (SFX)' });
+    const box = (await slider.boundingBox())!;
+    const before = { value: await slider.inputValue(), saved: await savedVolume(page) };
+    await slider.evaluate((el) => {
+      for (const type of ['input', 'pointercancel']) {
+        el.addEventListener(type, () => el.setAttribute(`data-${type}`, ''));
+      }
+    });
+
+    // synthesizeScrollGesture não rola no headless; os eventos de toque, sim.
+    const cdp = await page.context().newCDPSession(page);
+    const x = box.x + box.width * 0.2;
+    const y = box.y + box.height / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 10; step++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - step * 10 }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    await expect(slider).toHaveAttribute('data-pointercancel', '');
+    await expect.poll(() => list(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    // O toque chegou a mudar o valor antes de virar rolagem.
+    await expect(slider).toHaveAttribute('data-input', '');
+    await expect(slider).toHaveValue(before.value);
+    expect(await savedVolume(page)).toBe(before.saved);
   });
 });
 

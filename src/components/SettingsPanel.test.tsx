@@ -40,7 +40,9 @@ const find = (selector: string, name: string) => {
 const slider = (name: string) => find('input[type="range"]', name) as HTMLInputElement;
 const button = (name: string) => find('button', name);
 const click = (el: HTMLElement) => act(async () => el.click());
-const fire = (el: Element, type: string) => act(async () => el.dispatchEvent(new Event(type, { bubbles: true })));
+// O jsdom não tem PointerEvent: o `pointerId` é posto no evento comum.
+const fire = (el: Element, type: string, pointerId = 1) =>
+  act(async () => el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { pointerId })));
 async function drag(el: HTMLInputElement, value: number) {
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, String(value));
@@ -133,7 +135,7 @@ describe('sliders', () => {
     expect(text()).toContain('25%');
   });
 
-  for (const event of ['pointerup', 'pointercancel', 'keyup']) {
+  for (const event of ['pointerup', 'keyup']) {
     it(`AJ-1 ${event} grava o valor uma vez`, async () => {
       await mount();
       await fire(slider(s.bgmVolume), 'pointerdown');
@@ -157,8 +159,54 @@ describe('sliders', () => {
     expect(loadSettings().bgmVolume).toBe(0.6);
   });
 
+  it('AJ-9 pointercancel restaura o valor anterior, também no volume, e não grava', async () => {
+    await mount();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const setVolumes = vi.spyOn(soundEngine, 'setVolumes');
+    await fire(slider(s.sfxVolume), 'pointerdown');
+    await drag(slider(s.sfxVolume), 0.25);
+
+    await fire(slider(s.sfxVolume), 'pointercancel');
+
+    expect(slider(s.sfxVolume).value).toBe(String(defaultSettings.sfxVolume));
+    expect(setVolumes).toHaveBeenLastCalledWith(defaultSettings.sfxVolume, defaultSettings.bgmVolume);
+    await act(async () => root.render(null));
+    expect(onUpdateSettings).not.toHaveBeenCalled();
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('R-2 voltar ao valor original não deixa volume provisório depois de RESTAURAR', async () => {
+    await mount({ sfxVolume: 0.2 });
+    const setVolumes = vi.spyOn(soundEngine, 'setVolumes');
+    await fire(slider(s.sfxVolume), 'pointerdown');
+    await drag(slider(s.sfxVolume), 0.6);
+    await drag(slider(s.sfxVolume), 0.2);
+    await fire(slider(s.sfxVolume), 'pointerup');
+    expect(onUpdateSettings).not.toHaveBeenCalled();
+
+    await click(button(s.resetDefaults));
+    await drag(slider(s.bgmVolume), 0.5);
+
+    expect(setVolumes).toHaveBeenLastCalledWith(defaultSettings.sfxVolume, 0.5);
+  });
+
+  it('R-3 outro ponteiro não encerra o arrasto', async () => {
+    await mount();
+    await fire(slider(s.bgmVolume), 'pointerdown', 1);
+    await drag(slider(s.bgmVolume), 0.6);
+
+    await fire(document.body, 'pointerup', 2);
+    await fire(document.body, 'pointercancel', 2);
+    expect(onUpdateSettings).not.toHaveBeenCalled();
+    expect(slider(s.bgmVolume).value).toBe('0.6');
+
+    await fire(document.body, 'pointerup', 1);
+    expect(loadSettings().bgmVolume).toBe(0.6);
+  });
+
   it('AJ-1 fechar no meio do arrasto grava; sem mudança, não grava', async () => {
     await mount();
+    await fire(slider(s.sfxVolume), 'pointerdown');
     await fire(slider(s.sfxVolume), 'pointerup');
     await act(async () => root.render(null));
     expect(onUpdateSettings).not.toHaveBeenCalled();
@@ -205,6 +253,7 @@ describe('SO-5 cada opção da tabela muda e grava', () => {
       await mount();
       const input = slider(label);
       expect([input.min, input.max, input.step]).toEqual([String(min), String(max), '0.01']);
+      await fire(input, 'pointerdown');
       await drag(input, 0.75);
       await fire(input, 'pointerup');
       expect(stored()[key]).toBe(0.75);
@@ -307,6 +356,7 @@ describe('AJ-7 fechar', () => {
 
   it('APLICAR grava e depois fecha', async () => {
     await mount();
+    await fire(slider(s.sfxVolume), 'pointerdown');
     await drag(slider(s.sfxVolume), 0.4);
     await fire(slider(s.sfxVolume), 'pointerup');
     onUpdateSettings.mockClear();
