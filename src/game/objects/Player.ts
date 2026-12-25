@@ -308,6 +308,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return Math.max(10, this.stats.maxHp + this.getPendingTemporaryRelicHp() + (relicMods.maxHpBonus || 0) + prestigeMods.bonusMaxHp);
   }
 
+  /** Limite atual do HP: o máximo efetivo, ou 80% dele com infecção. */
+  public getHpCap(): number {
+    return this.getEffectiveMaxHp() * (this.stats.statusConditions?.infection ? 0.8 : 1);
+  }
+
   public getEffectiveCooldownReduction(): number {
     const relicMods = useGameStore.getState().getRelicModifiers();
     const prestigeMods = useGameStore.getState().getPrestigeModifiers?.() || { damageMult: 1, bonusMaxHp: 0, cdrBonus: 0, vampBonus: 0, dropMult: 1 };
@@ -1154,10 +1159,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.applyStatusDamage(poisonDmg);
     }
 
-    // Infection: temporarily caps effective Max HP (does not mutate base maxHp,
+    // Infection: temporarily caps HP at 80% of the effective max (does not mutate base maxHp,
     // so curing it lets HP recover back up naturally / via potions).
     if (sc.infection) {
-      const effectiveCap = this.stats.maxHp * 0.8;
+      const effectiveCap = this.getHpCap();
       if (this.stats.hp > effectiveCap) {
         this.stats.hp = effectiveCap;
         useGameStore.getState().setPlayerStats({ ...this.stats });

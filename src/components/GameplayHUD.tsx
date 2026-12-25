@@ -72,7 +72,6 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
     buyCurative,
     bloodCrystals,
     addBloodCrystals,
-    setStatusCondition,
   } = useGameStore();
   const effectiveMaxHp = useGameStore(selectEffectiveMaxHp);
   const windowOpen = useGameStore(hasOpenWindow);
@@ -721,9 +720,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                     onClick={() => {
                       soundEngine.playButtonClick();
                       addBloodCrystals(-15);
-                      setStatusCondition('bleeding', false);
-                      setStatusCondition('poison', false);
-                      setStatusCondition('infection', false);
+                      setVillageServiceRequest('purify');
                       soundEngine.playNova();
                     }}
                     className={`w-full text-left p-2 border font-bold uppercase transition-colors ${

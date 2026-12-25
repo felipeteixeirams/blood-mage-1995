@@ -28,7 +28,7 @@ const MAX_EQUIPPED_RELICS = 3;
 const LOOT_ID_PREFIX = 'loot_';
 
 /** Serviços da vila que alteram o Player vivo (`systems/VillageServices.ts`). */
-export type VillageService = 'heal' | 'armor' | 'weapon';
+export type VillageService = 'heal' | 'purify' | 'curatives' | 'armor' | 'weapon';
 
 interface GameStore {
   // Game Status
@@ -1205,6 +1205,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
           [type]: state.playerStats.curatives[type] + 1,
         },
       },
+      // Leva a compra ao Player vivo; senão o dano de status regrava a quantidade antiga.
+      villageServiceRequest: 'curatives',
     }));
     return true;
   },
