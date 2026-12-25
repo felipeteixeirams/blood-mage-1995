@@ -27,6 +27,9 @@ const MAX_EQUIPPED_RELICS = 3;
 /** Prefixo dos ids gerados por `LootSystem.generateLoot`. */
 const LOOT_ID_PREFIX = 'loot_';
 
+/** Serviços da vila que alteram o Player vivo (`systems/VillageServices.ts`). */
+export type VillageService = 'heal' | 'armor' | 'weapon';
+
 interface GameStore {
   // Game Status
   gameState: GameStateStatus;
@@ -205,6 +208,9 @@ interface GameStore {
   /** Comando "respawnar jogador" disparado pelo GameOverModal; PhaserGame processa e reseta para false. */
   respawnRequested: boolean;
   setRespawnRequested: (requested: boolean) => void;
+  /** Serviço da vila pedido ao clérigo ou ao ferreiro; PhaserGame aplica no Player vivo e reseta para null. */
+  villageServiceRequest: VillageService | null;
+  setVillageServiceRequest: (service: VillageService | null) => void;
   /** Comando "sincronizar reset de prestígio" disparado por performPrestige(); PhaserGame processa
    *  (GameScene.applyPrestigeReset() escreve o reset na instância viva do Player) e reseta para false.
    *  Mesmo padrão de respawnRequested — necessário porque performPrestige() só tem acesso à store,
@@ -1122,6 +1128,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   resetDeathState: () => set((state) => ({
     gameOverStats: null,
     respawnRequested: false,
+    villageServiceRequest: null,
     levelUpData: null,
     levelUpQueue: [],
     playerStats: { ...state.playerStats, droppedCorpse: defaultPlayerStats.droppedCorpse },
@@ -1226,6 +1233,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   respawnRequested: false,
   setRespawnRequested: (requested) => set({ respawnRequested: requested }),
+
+  villageServiceRequest: null,
+  setVillageServiceRequest: (service) => set({ villageServiceRequest: service }),
 
   prestigeResetRequested: false,
   setPrestigeResetRequested: (requested) => set({ prestigeResetRequested: requested }),
@@ -1461,3 +1471,7 @@ export function getDodgeTip(): string {
   else if (isTouch) command = 'Toque no botão ESQUIVA';
   return `ESQUIVE! ${command} para esquivar com invulnerabilidade.`;
 }
+
+/** Máximo de HP exibido ao jogador: o mesmo até onde o `Player` cura. */
+export const selectEffectiveMaxHp = (state: GameStore): number =>
+  Math.max(10, state.playerStats.maxHp + (state.getRelicModifiers().maxHpBonus ?? 0) + state.getPrestigeModifiers().bonusMaxHp);

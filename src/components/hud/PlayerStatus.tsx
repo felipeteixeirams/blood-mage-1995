@@ -1,6 +1,6 @@
 import React from 'react';
 import { PlayerStats } from '../../types/game';
-import { useGameStore } from '../../store/gameStore';
+import { selectEffectiveMaxHp, useGameStore } from '../../store/gameStore';
 
 interface PlayerStatusProps {
   stats: PlayerStats;
@@ -93,7 +93,8 @@ const CURATIVE_SLOTS: {
 
 export const PlayerStatus: React.FC<PlayerStatusProps> = ({ stats }) => {
   const { settings } = useGameStore();
-  const hpPercent = Math.max(0, Math.min(100, (stats.hp / stats.maxHp) * 100));
+  const maxHp = useGameStore(selectEffectiveMaxHp);
+  const hpPercent = Math.max(0, Math.min(100, (stats.hp / maxHp) * 100));
   const xpPercent = Math.max(0, Math.min(100, (stats.currentXp / stats.nextLevelXp) * 100));
   const isCriticalHp = hpPercent > 0 && hpPercent <= 25;
 
@@ -175,7 +176,7 @@ export const PlayerStatus: React.FC<PlayerStatusProps> = ({ stats }) => {
             <div className="absolute inset-0 flex items-center justify-between px-1 pointer-events-none [text-shadow:0_1px_3px_#000,0_0_4px_#000]">
               <span className="text-[7.5px] font-pixel text-[#fcd34d] font-bold tracking-wider">SANGUE</span>
               <span className="text-[7px] font-pixel text-[#fee2e2] font-bold">
-                {Math.ceil(stats.hp)}<span className="text-[#fca5a5]/70 text-[6px]">/{stats.maxHp}</span>
+                {Math.ceil(stats.hp)}<span className="text-[#fca5a5]/70 text-[6px]">/{maxHp}</span>
               </span>
             </div>
           </div>

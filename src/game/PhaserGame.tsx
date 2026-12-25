@@ -47,6 +47,8 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
     setActiveSkillTrigger: onSkillTriggerProcessed,
     respawnRequested,
     setRespawnRequested: onRespawnProcessed,
+    villageServiceRequest,
+    setVillageServiceRequest: onVillageServiceProcessed,
     prestigeResetRequested,
     setPrestigeResetRequested: onPrestigeResetProcessed,
     cosmeticTintVersion,
@@ -182,6 +184,20 @@ export const PhaserGame: React.FC<PhaserGameProps> = ({
       onRespawnProcessed(false);
     }
   }, [respawnRequested]);
+
+  // Serviço da vila: o diálogo pausa a simulação, então o pedido é aplicado aqui.
+  useEffect(() => {
+    if (!gameSceneRef.current && phaserGameRef.current?.scene) {
+      const scene = phaserGameRef.current.scene.getScene('GameScene') as GameScene;
+      if (scene) {
+        gameSceneRef.current = scene;
+      }
+    }
+    if (villageServiceRequest && gameSceneRef.current) {
+      gameSceneRef.current.applyVillageService(villageServiceRequest);
+      onVillageServiceProcessed(null);
+    }
+  }, [villageServiceRequest]);
 
   // Handle prestige reset sync (ver
   // docs/architecture/state-management.md) — mesmo padrão de respawnRequested.

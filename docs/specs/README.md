@@ -40,14 +40,13 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | Arquivo | Título / Resumo |
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
-| [backlog/bug-ui-dica-e-conquista-cobrem-janelas.md](backlog/bug-ui-dica-e-conquista-cobrem-janelas.md) | UI-05: dica e conquista cobrem janelas |
 | [in-progress/bug-ui-pwa-iphone-faixa-preta.md](in-progress/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
-| [backlog/bug-mundo-servicos-da-vila-desfeitos.md](backlog/bug-mundo-servicos-da-vila-desfeitos.md) | Vila: cura e armadura desfeitas |
-| [backlog/bug-ui-hud-hp-maximo-efetivo.md](backlog/bug-ui-hud-hp-maximo-efetivo.md) | HUD: máximo de HP efetivo |
 | [backlog/bug-ui-testes-de-menu-por-nome-e-gamepad.md](backlog/bug-ui-testes-de-menu-por-nome-e-gamepad.md) | UI-09: testes de menu antes da migração |
 | [backlog/feature-ui-tela-inicial-e-menu-react.md](backlog/feature-ui-tela-inicial-e-menu-react.md) | UI-07: tela inicial e menu em React (com UI-04) |
 | [backlog/feature-ui-grimorio-e-opcoes.md](backlog/feature-ui-grimorio-e-opcoes.md) | UI-08: menu "Grimório & Opções" |
 | [backlog/feature-ui-ajustes-em-react.md](backlog/feature-ui-ajustes-em-react.md) | UI-02: Ajustes em React |
 | [backlog/feature-ui-recordes-em-react.md](backlog/feature-ui-recordes-em-react.md) | UI-10: Recordes em React |
+| [backlog/bug-ui-menu-clique-precoce-e-a-segurado.md](backlog/bug-ui-menu-clique-precoce-e-a-segurado.md) | Menu: clique precoce e A segurado na confirmação |
+| [backlog/bug-mundo-outros-servicos-desfeitos.md](backlog/bug-mundo-outros-servicos-desfeitos.md) | Purificar, curativos e custo de magia desfeitos |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).

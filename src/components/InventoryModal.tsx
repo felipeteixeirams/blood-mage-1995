@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Shield, Sword, Sparkles, X, Heart, Zap, Flame, Award, CheckCircle2, PlusCircle, Lock, ArrowUpRight, ArrowDownRight, Filter } from 'lucide-react';
-import { useGameStore } from '../store/gameStore';
+import { selectEffectiveMaxHp, useGameStore } from '../store/gameStore';
 import { LootItem, RelicItem, ItemRarity } from '../types/game';
 import relicsData from '../data/relics.json';
 import { useGamepadUINavigation } from '../hooks/useGamepadUINavigation';
@@ -39,6 +39,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({ onClose }) => {
     onClose,
   });
 
+  const effectiveMaxHp = useGameStore(selectEffectiveMaxHp);
   const activeRelicMods = getRelicModifiers();
   const allCatalogRelics = relicsData as RelicItem[];
 
@@ -221,7 +222,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({ onClose }) => {
               <div className="grid grid-cols-2 gap-2 text-xs font-retro">
                 <div className="flex items-center justify-between p-2 bg-gray-900/70 rounded border border-gray-800">
                   <span className="text-gray-400 flex items-center gap-1"><Heart className="w-3.5 h-3.5 text-red-500" /> HP Máx:</span>
-                  <span className="text-red-400 font-bold">{Math.round(playerStats.maxHp + (activeRelicMods.maxHpBonus || 0))}</span>
+                  <span className="text-red-400 font-bold">{Math.round(effectiveMaxHp)}</span>
                 </div>
                 <div className="flex items-center justify-between p-2 bg-gray-900/70 rounded border border-gray-800">
                   <span className="text-gray-400 flex items-center gap-1"><Flame className="w-3.5 h-3.5 text-amber-500" /> Dano:</span>

@@ -15,7 +15,8 @@ import { JoystickVisual } from './hud/JoystickVisual';
 import palettesData from '../data/palettes.json';
 import { useFloatingJoystick } from '../hooks/useFloatingJoystick';
 import { soundEngine } from '../utils/soundEngine';
-import { useGameStore } from '../store/gameStore';
+import { selectEffectiveMaxHp, useGameStore } from '../store/gameStore';
+import { hasOpenWindow } from '../game/systems/PlayerInputSystem';
 import { getMaelenDialogueTreeId } from '../types/campaign';
 import {
   Eye, EyeOff, Settings, X, Shield, RefreshCw,
@@ -63,6 +64,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
     setRecordsOpen,
     activeNPC,
     setActiveNPC,
+    setVillageServiceRequest,
     closestNPCType,
     setClosestNPCType,
     campaignState,
@@ -72,6 +74,8 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
     addBloodCrystals,
     setStatusCondition,
   } = useGameStore();
+  const effectiveMaxHp = useGameStore(selectEffectiveMaxHp);
+  const windowOpen = useGameStore(hasOpenWindow);
 
   const [splatters, setSplatters] = useState<BloodSplatter[]>([]);
   const [exploredRatio, setExploredPercentage] = useState<number>(18); // Reveal map progress
@@ -528,7 +532,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
          ══════════════════════════════════════════════════════════ */}
 
       {/* ── Onboarding / Tutorial Tip Overlay ── */}
-      {activeTip && (
+      {activeTip && !windowOpen && (
         <div className="fixed bottom-28 left-1/2 -translate-x-1/2 z-[110] max-w-sm w-full bg-[#0c0a09]/95 border-2 border-[#b8860b] shadow-[0_0_15px_rgba(184,134,11,0.3)] p-3 text-center pointer-events-auto rounded-none">
           <span className="text-[#e8c76a] font-bold uppercase text-[9px] block tracking-wider mb-1">📖 APRENDA O RITUAL</span>
           <span className="text-[8px] text-gray-200 block leading-normal font-sans">
@@ -700,11 +704,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                   <button
                     onClick={() => {
                       soundEngine.playButtonClick();
-                      setPlayerStats({
-                        ...stats,
-                        hp: stats.maxHp,
-                        mana: stats.maxMana
-                      });
+                      setVillageServiceRequest('heal');
                       soundEngine.playNova();
                     }}
                     className="w-full text-left p-2 bg-[#171309] border border-[#b8860b] hover:bg-[#282216] uppercase font-bold cursor-pointer text-[#e8c76a]"
@@ -794,10 +794,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                       if (bloodCrystals >= 50) {
                         soundEngine.playButtonClick();
                         addBloodCrystals(-50);
-                        setPlayerStats({
-                          ...stats,
-                          damageMultiplier: stats.damageMultiplier + 0.10
-                        });
+                        setVillageServiceRequest('weapon');
                         soundEngine.playEquipLoot();
                       }
                     }}
@@ -815,11 +812,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                       if (bloodCrystals >= 50) {
                         soundEngine.playButtonClick();
                         addBloodCrystals(-50);
-                        setPlayerStats({
-                          ...stats,
-                          maxHp: stats.maxHp + 20,
-                          hp: stats.hp + 20
-                        });
+                        setVillageServiceRequest('armor');
                         soundEngine.playEquipLoot();
                       }
                     }}
@@ -829,7 +822,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                         : 'bg-black/30 border-gray-900 text-gray-500 cursor-not-allowed'
                     }`}
                   >
-                    🛡️ Upgrade de Armadura (+20 HP Máx) - 50 Cristais [Atual: {stats.maxHp} HP]
+                    🛡️ Upgrade de Armadura (+20 HP Máx) - 50 Cristais [Atual: {effectiveMaxHp} HP]
                   </button>
                 </>
               )}

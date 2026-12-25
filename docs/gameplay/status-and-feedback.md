@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/components/hud/PlayerStatus.tsx`, `src/data/monsters.json`, `src/game/objects/Enemy.ts`, `src/game/objects/Player.ts`
 
@@ -43,7 +43,13 @@ Em `CombatEffectsSystem.handleEnemyDeath`: score, combo (janela 2500 ms, texto a
 - `settings.contentIntensity === 'reduced'` converte gibs em `normal_collapse` e reduz sangue. `BloodSplatterSystem` mantém até 140 decals e muda a cor por tipo (osso, espectro, abominação).
 - `gore_abomination` explode ao morrer (raio 110, dano fixo 28 ao jogador). `zombie_shambler` libera 2 `bat_swarm`.
 
+## Serviços da vila
+
+"Restaurar HP & Mana" (até o HP máximo efetivo), "Upgrade de Armadura" (+20 `maxHp` e `hp`) e "Upgrade de Arma" (+0,10 em `damageMultiplier`) são aplicados no `Player` vivo por `systems/VillageServices.ts`, via `villageServiceRequest`. Com infecção, o teto de 80% do status continua valendo.
+
 ## Onde fica no código
+
+`src/game/systems/VillageServices.ts`: serviços da vila.
 - `src/game/objects/Player.ts`: `updateStatusConditions`, `applyStatusDamage`, `takeDamage`.
 - `src/game/objects/Enemy.ts`: `takeDamage`, `spawnGibs`.
 - `src/game/systems/`: `StatusEffectSystem`, `CombatEffectsSystem`, `CombatFeel`, `DismembermentSystem`, `BloodSplatterSystem`.

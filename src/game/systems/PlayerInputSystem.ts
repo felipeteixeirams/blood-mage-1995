@@ -35,7 +35,7 @@ function hasBlockingWindow(store: GameStore): boolean {
   return store.levelUpData !== null || store.gameOverStats !== null;
 }
 
-function hasOpenWindow(store: GameStore): boolean {
+export function hasOpenWindow(store: GameStore): boolean {
   return (
     hasBlockingWindow(store) ||
     store.isSoundTestOpen ||
