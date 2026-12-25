@@ -24,7 +24,7 @@ Existir no código não é decisão.
 ## Fatos técnicos verificados
 | Afirmação | Fonte | Verificado em |
 |---|---|---|
-| Padrão `floatingStick: true` | `src/utils/localStorage.ts:209`; `SettingsScene.ts:312`, `:530` | 2026-10-10 |
+| Padrão `floatingStick: true` | `src/utils/localStorage.ts:209`; RESTAURAR PADRÕES usa o mesmo objeto (`src/utils/settingsReset.ts`, `buildResetSettings`) | 2026-12-25 |
 | Schema usa `.catch(false)` para `floatingStick` | `localStorage.ts:237` | 2026-10-10 |
 | Flutuante reposiciona a base no toque | `VirtualJoystickSystem.ts:326-329` | 2026-10-10 |
 | Manifest em paisagem | `public/manifest.webmanifest:8` | 2026-10-10 |

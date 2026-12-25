@@ -26,7 +26,7 @@ O que cada sistema de luz, cor, névoa, sombra e feedback de tela faz hoje, quai
 
 | Flag | Padrão | Efeito |
 |---|---|---|
-| `postProcessingEnabled` | true | Lida em `GameScene.create` (`postFX.setEnabled`, `lightingSystem.setEnabled`) e em `AtmosphereSystem.initialize`/`EnemyTelegraphSystem` (camadas desligadas), `LightingPolish` (sem Glow), `triggerShockwave`. Não há controle na UI encontrado (`GameplayHUD`, `SettingsScene`); só o valor salvo |
+| `postProcessingEnabled` | true | Lida em `GameScene.create` (`postFX.setEnabled`, `lightingSystem.setEnabled`) e em `AtmosphereSystem.initialize`/`EnemyTelegraphSystem` (camadas desligadas), `LightingPolish` (sem Glow), `triggerShockwave`. Controle na tela de Ajustes (`SettingsPanel`, grupo Imagem); sem toggle no `GameplayHUD` |
 | `lowPerformanceParticles` | false | `AdvancedParticles.emit` usa 45% das partículas (mín. 3); clima do `AtmosphereSystem` reduz frequência (x1,4) e `quantity` 0; `LightingPolish` sem Glow |
 | `crtFilter` | true | `PostFXSystem.apply` soma 0,12 à vinheta e 0,003 ao displacement; `App.tsx` desenha `.crt-overlay` (z 120) |
 | `fearDistortionEnabled` | true | Libera `triggerFearDistortion` (`PostFXSystem`) |
@@ -34,7 +34,7 @@ O que cada sistema de luz, cor, névoa, sombra e feedback de tela faz hoje, quai
 | `flashesEnabled` | true | Bloqueia `cameras.main.flash(100, 150, 0, 0)` ao tomar dano (`CollisionHandlers`) |
 | `atmosphereEffectsEnabled` | true | Liga o indicador de ameaça fora da tela, o cálculo de `alertCount` (que alimenta `setDangerTension`) e os efeitos de áudio de ameaça ([audio.md](audio.md)). Desligada, `alertCount` fica 0 |
 
-Há quatro toggles de UI no `GameplayHUD` (`crtFilter`, `screenShakeEnabled`, `flashesEnabled`, `atmosphereEffectsEnabled`); o `SettingsScene` expõe `crtFilter`, `fearDistortionEnabled`, `tinnitusEnabled`, `leftHandedMode` e `floatingStick`.
+Há quatro toggles de UI no `GameplayHUD` (`crtFilter`, `screenShakeEnabled`, `flashesEnabled`, `atmosphereEffectsEnabled`); a tela de Ajustes (`src/components/SettingsPanel.tsx`) expõe, desta tabela, `postProcessingEnabled`, `lowPerformanceParticles`, `crtFilter` e `fearDistortionEnabled` (controles conferidos em 2026-12-25).
 
 ## Luz por bioma (`LightingSystem.BIOME_LIGHTING`)
 

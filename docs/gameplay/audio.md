@@ -53,7 +53,7 @@ Quem escolhe o tema:
 |---|---|---|
 | `sfxVolume` / `bgmVolume` padrão | 0,8 / 0,3 (schema Zod com o mesmo `catch`) | `localStorage.ts` |
 | Ganho master da BGM | `bgmVolume * 0.22` (0 se mudo) | `BGMSynthesizer.init/setVolume` |
-| Propagação | `updateSettings` e o efeito em `App.tsx` chamam `setVolumes`; sliders em `GameplayHUD`, `SettingsScene` e `SoundTestModal` | `gameStore.updateSettings` |
+| Propagação | `updateSettings` e o efeito em `App.tsx` chamam `setVolumes`; sliders em `GameplayHUD`, `SettingsPanel` (ouvido no arrasto, gravado ao soltar) e `SoundTestModal` | `gameStore.updateSettings` |
 | Mute | `gameStore.toggleMute` -> `soundEngine.toggleMute` (BGM e SFX; `isMuted` no store) | `gameStore.ts` |
 | Variação de tom | `pitchJitter` (+-6%) em 5 SFX repetitivos: `playBloodBolt`, `playDialogueBlip`, `playPlayerHurt`, `playHowl`, `playScytheSlash`; sons melódicos ficam sem | `soundEngine.ts` |
 
@@ -86,7 +86,7 @@ Atualizados por frame em `GameScene.updateThreatIndicator`; os três só agem co
 ## Onde fica no código
 - `src/utils/soundEngine.ts` (`soundEngine`, `setVolumes`, `toggleMute`, `startGothicAmbientBGM`, `setBGMTheme`, `setBGMMuffled`, `setBGMLowHp`, `stopBGM`, `updateSpatialThreat`, `updateTinnitusState`, `updateTensionDrone`, `updateEnvironmentAudio`)
 - `src/utils/bgmSynthesizer.ts` (`BGMSynthesizer`, `THEMES`, `NOTES`, `BGMThemeName`); testes `*.test.ts` ao lado
-- `src/components/SoundTestModal.tsx`, `src/components/GameplayHUD.tsx` e `src/game/scenes/SettingsScene.ts` (sliders e toggle de tinnitus), `src/App.tsx` (muffle por modal)
+- `src/components/SoundTestModal.tsx`, `src/components/GameplayHUD.tsx` (sliders), `src/components/SettingsPanel.tsx` (sliders e toggle de tinnitus), `src/App.tsx` (muffle por modal)
 - `src/game/scenes/GameScene.ts` (`updateThreatIndicator`, troca de tema), `src/game/systems/DungeonFlowController.ts` (`updateEnvironmentAudio`)
 - `src/utils/localStorage.ts` (padrões e schema de `sfxVolume`, `bgmVolume`, `tinnitusEnabled`), `scripts/render_bgm_samples.cjs`
 
