@@ -69,6 +69,7 @@ O precache guarda 72 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HT
 | Fica fora do precache | Efeito sem rede |
 |---|---|
 | `rock-tile` e `stone-tile` (`.jpg`) | menu, recordes e ajustes sem a textura de pedra |
+| retrato animado do HUD e do inventário (`.gif`) | imagem quebrada |
 | `audio_samples/*.wav` | amostras da tela de teste de áudio não tocam |
 | `/api/log` | falha em silêncio; o logger reenfileira (ver [telemetria e logs](telemetry-and-logging.md)) |
 

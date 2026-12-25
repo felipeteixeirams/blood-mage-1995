@@ -10,7 +10,7 @@ Descreve o que existe no repositório hoje. Detalhes de build e deploy: [operati
 
 ## PWA (existe)
 
-- `vite.config.ts`: `VitePWA` com `registerType: 'prompt'`, `strategies: 'generateSW'`, cache de `js,css,html,woff2,png,svg`, limite de 5 MB por arquivo; a versão nova espera a confirmação do jogador.
+- `vite.config.ts`: `VitePWA` com `registerType: 'prompt'`, `strategies: 'generateSW'`, cache de `js,css,html,woff2,ttf,png,svg`, limite de 5 MB por arquivo; a versão nova espera a confirmação do jogador.
 - `public/manifest.webmanifest`: `display: standalone`, `orientation: landscape`, `start_url: /`, ícones, atalhos ("Iniciar Partida", "Salão dos Recordes" em `/?view=records`) e `share_target` apontando para `/share`.
 - Registro único do service worker em `src/App.tsx` (`registerSW` de `virtual:pwa-register`; aviso de atualização só no menu principal). Detalhes: [pwa.md](../operations/pwa.md).
 - Divergências encontradas:

@@ -17,7 +17,7 @@ Este documento separa o que o código faz hoje (fato) do que seriam princípios 
 | Orientação paisagem | manifest com `"orientation": "landscape"`; `tryLockLandscape()` é chamado em `SplashScreen.tsx` e `usePWA.ts` (falha sem bloquear); em aparelho de toque, `LandscapeHost` mostra o jogo em um quadro girado em retrato (ADR 0016) | `public/manifest.webmanifest`, `src/utils/orientation.ts` |
 | Joystick flutuante, canhoto, escala | opções `floatingStick`, `leftHandedMode`, `virtualStickScale` (`small`/`medium`/`large`) | `src/types/game.ts:265-267`; ver [accessibility.md](../ui/accessibility.md) |
 | Safe-area | classes `.safe-area-top/-bottom/-left...` com `env(safe-area-inset-*)` | `src/index.css:69+` |
-| Offline | PWA via `vite-plugin-pwa` (`registerType: 'prompt'`), Workbox com `globPatterns` de js/css/html/woff2/png/svg | `vite.config.ts:13-30`; ver [release-strategy.md](release-strategy.md) |
+| Offline | PWA via `vite-plugin-pwa` (`registerType: 'prompt'`), Workbox com `globPatterns` de js/css/html/woff2/ttf/png/svg | `vite.config.ts:13-30`; ver [release-strategy.md](release-strategy.md) |
 | Dados validados | Zod com safe-parse em `src/utils/localStorage.ts` | [account-and-data.md](account-and-data.md) |
 | Hit-stop | 40 ms; 80 ms em habilidade especial | `src/game/systems/CombatFeel.ts:66` |
 | Vibração | `navigator.vibrate` via `src/utils/haptics.ts` | [roadmap.md](roadmap.md) |
