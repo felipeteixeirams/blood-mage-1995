@@ -11,6 +11,8 @@
 
 > [ADR 0005](../../decisions/0005-iluminacao-escuridao-e-vinheta.md) (Proposta) trata do `darknessOverlay`; [ADR 0006](../../decisions/0006-audio-e-conquistas.md) trata do áudio e do `AchievementSystem`. Esta spec os cita e não os duplica.
 
+> Em 2026-12-25 o responsável decidiu a decisão 2 (menu, Ajustes e Recordes em React, com a arte nas cenas Phaser). Ela e o critério UI-3 passaram para [UI-07](../backlog/feature-ui-tela-inicial-e-menu-react.md), [UI-02](../backlog/feature-ui-ajustes-em-react.md) e [UI-10](../backlog/feature-ui-recordes-em-react.md). As demais decisões seguem pendentes.
+
 ## Contexto
 | Item | Evidência |
 |---|---|
