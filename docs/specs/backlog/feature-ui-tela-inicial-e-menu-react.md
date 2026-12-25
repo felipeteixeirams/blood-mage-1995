@@ -4,7 +4,7 @@
 **Estágio:** backlog
 **Aprovação do responsável:** aprovada por responsável em 2026-12-25
 **Classe:** A
-**Depende de:** [UI-09](bug-ui-testes-de-menu-por-nome-e-gamepad.md)
+**Depende de:** UI-09 (entregue)
 **Prioridade:** P2 (sugerida)
 **Esforço:** —
 

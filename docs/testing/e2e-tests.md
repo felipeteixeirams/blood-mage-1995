@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke` e `main-menu` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 73 testes em 14 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 84 testes em 16 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
