@@ -307,7 +307,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
       {/* ── QUICK CONFIGURATIONS OVERLAY PANEL ── */}
       {isQuickSettingsOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto">
-          <div className="bg-[#0c0a09] border-4 border-double border-[#b8860b] shadow-[0_0_35px_rgba(0,0,0,0.95)] p-5 max-w-sm w-full relative flex flex-col gap-2.5 text-left">
+          <div className="bg-[#0c0a09] border-4 border-double border-[#b8860b] shadow-[0_0_35px_rgba(0,0,0,0.95)] p-5 max-w-sm w-full max-h-full overflow-y-auto touch-pan-y [&>*]:shrink-0 relative flex flex-col gap-2.5 text-left">
             {/* Cantoneiras */}
             <div className="absolute top-1 left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-[#b8860b]" />
             <div className="absolute top-1 right-1 w-2.5 h-2.5 border-t-2 border-r-2 border-[#b8860b]" />
