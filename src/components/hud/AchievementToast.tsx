@@ -2,23 +2,26 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Gift } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore';
+import { hasOpenWindow } from '../../game/systems/PlayerInputSystem';
 
 export const AchievementToast: React.FC = () => {
   const lastUnlockedAchievement = useGameStore((s) => s.lastUnlockedAchievement);
   const [visibleItem, setVisibleItem] = useState<typeof lastUnlockedAchievement>(null);
 
+  const windowOpen = useGameStore(hasOpenWindow);
+
   useEffect(() => {
-    if (!lastUnlockedAchievement) return;
-    setVisibleItem(lastUnlockedAchievement);
-
-    const timer = setTimeout(() => {
-      setVisibleItem((current) => (current?.id === lastUnlockedAchievement.id ? null : current));
-    }, 4500);
-
-    return () => clearTimeout(timer);
+    if (lastUnlockedAchievement) setVisibleItem(lastUnlockedAchievement);
   }, [lastUnlockedAchievement]);
 
-  if (!visibleItem) return null;
+  // O tempo só corre sem janela aberta: o aviso é adiado, não perdido.
+  useEffect(() => {
+    if (!visibleItem || windowOpen) return;
+    const timer = setTimeout(() => setVisibleItem(null), 4500);
+    return () => clearTimeout(timer);
+  }, [visibleItem, windowOpen]);
+
+  if (!visibleItem || windowOpen) return null;
 
   return (
     <AnimatePresence>
