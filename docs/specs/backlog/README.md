@@ -7,7 +7,6 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [Bug: dano por contato passivo de inimigos](bug-combate-dano-por-contato-passivo.md) | O overlay jogador×inimigos causa 40% do dano e status por contato, contra a regra de ataque só via FSM telegrafada; proposta de remover. |
 | [UI-05: dica e conquista cobrem janelas](bug-ui-dica-e-conquista-cobrem-janelas.md) | Ocultar a dica e adiar o aviso enquanto há janela aberta. |
 | [Vila: cura e armadura desfeitas](bug-mundo-servicos-da-vila-desfeitos.md) | A `GameScene` sobrescreve os serviços; reproduzir com teste e aplicar no Player vivo. |
-| [HUD: máximo de HP efetivo](bug-ui-hud-hp-maximo-efetivo.md) | Exibir relíquia do catálogo e prestígio no máximo de HP. |
 | [UI-09: testes de menu antes da migração](bug-ui-testes-de-menu-por-nome-e-gamepad.md) | E2E por nome e gamepad; 1º da migração. |
 | [UI-07: tela inicial e menu em React (com UI-04)](feature-ui-tela-inicial-e-menu-react.md) | Estilo Doom 2; cena só com arte; 2º. |
 | [UI-08: menu "Grimório & Opções"](feature-ui-grimorio-e-opcoes.md) | Duas colunas, alvos 48 px, contraste; 3º. |
