@@ -12,5 +12,8 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [UI-10: Recordes em React](feature-ui-recordes-em-react.md) | Tabela e Voltar em React; 5º. |
 | [Menu: clique precoce e A segurado na confirmação](bug-ui-menu-clique-precoce-e-a-segurado.md) | Dois defeitos achados pelos testes de menu. |
 | [Purificar, curativos e custo de magia desfeitos](bug-mundo-outros-servicos-desfeitos.md) | Demais ações que o jogo desfaz e teto da infecção. |
+| [Alarme de vida baixa](feature-ui-hud-alarme-vida-baixa.md) | Borda, batimento, vibração e número grande abaixo de 25%. |
+| [Topo do HUD e botão único de pausa](feature-ui-hud-menu-de-pausa-unico.md) | Contratos, abates e seis botões vão para a pausa. |
+| [Minimapa compacto e arco de skills](feature-ui-hud-minimapa-e-arco-de-skills.md) | Minimapa que amplia; ataque principal maior em arco. |
 
 Visão geral e ciclo de vida: [specs](../README.md).
