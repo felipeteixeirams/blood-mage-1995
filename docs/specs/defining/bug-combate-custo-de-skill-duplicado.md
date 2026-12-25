@@ -20,6 +20,8 @@
 - `PrestigeModal`: `macabre_fortune` diz "+10%" (código +6%); textos de dificuldade ("+50% HP/Dano", "+25% Cristais", "+120%", "+75%") sem implementação; `selectedDifficulty` só é gravado (`setDifficulty`) e exibido.
 - `Player.addXp` devolve `true` ao subir de nível, mas o retorno é ignorado em `CollisionHandlers` (baú, `addXp(30)`), `GameScene` (`give_xp`) e `ScavengingSystem`: nível e pontos sobem sem abrir `LevelUpModal` (`CombatEffectsSystem.triggerLevelUp` só roda em morte de inimigo e contrato).
 
+**Decidido em 2026-12-25:** o custo duplicado e a mana (decisões 1 e 2, CS-1 a CS-3) passaram para [magia custa só sangue](../backlog/bug-combate-magia-paga-em-sangue.md). Aqui seguem só os itens de progressão.
+
 ## Objetivo
 **Proposta:** cada conjuração cobra o custo uma só vez, só quando bem-sucedida; toda magia da campanha tem gatilho; descrições e textos batem com o código; todo ganho de nível abre a escolha de upgrade.
 
