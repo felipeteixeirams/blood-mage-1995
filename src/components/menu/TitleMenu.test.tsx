@@ -14,9 +14,12 @@ vi.mock('phaser', () => ({
   },
 }));
 vi.mock('../../game/scenes/TitleScene', () => ({ TitleScene: class {}, BASE_W: 960, BASE_H: 540 }));
+vi.mock('../../game/scenes/RecordsScene', () => ({ RecordsScene: class {}, BASE_W: 960, BASE_H: 540 }));
 
 import { useGamepadUINavigation } from '../../hooks/useGamepadUINavigation';
 import { useGameStore } from '../../store/gameStore';
+import { soundEngine } from '../../utils/soundEngine';
+import { HighScoresModal } from '../HighScoresModal';
 import { MainMenu } from '../MainMenu';
 
 const A = 0, B = 1, X = 2, Y = 3, SELECT = 8, START = 9, UP = 12, DOWN = 13;
@@ -386,7 +389,7 @@ describe('com janela aberta', () => {
     await expectIgnored(true);
   });
 
-  it.each(['isSoundTestOpen', 'isSettingsOpen', 'isHighScoresOpen'] as const)(
+  it.each(['isSoundTestOpen', 'isSettingsOpen'] as const)(
     'TI-9 B fecha %s e o menu continua, com o foco de volta',
     async (flag) => {
       await openMenu();
@@ -405,6 +408,39 @@ describe('com janela aberta', () => {
       expect(isMenu()).toBe(false);
     },
   );
+
+  it('R-1 B nos Recordes é tratado só pelo modal: um fechamento, um clique', async () => {
+    // O jsdom não calcula leiaute nem tem scrollIntoView; o hook do modal precisa dos dois.
+    const offsetParent = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
+    HTMLElement.prototype.scrollIntoView = () => {};
+    const click = vi.spyOn(soundEngine, 'playButtonClick').mockImplementation(() => {});
+    const onClose = vi.fn(() => useGameStore.setState({ isHighScoresOpen: false }));
+    function WithRecords() {
+      const isOpen = useGameStore((s) => s.isHighScoresOpen);
+      return (
+        <>
+          <MainMenu {...actions} isMuted={false} isCampaignConfirmOpen={false} />
+          {isOpen && <HighScoresModal scores={[]} onClose={onClose} />}
+        </>
+      );
+    }
+    await act(async () => root.render(<WithRecords />));
+    await openMenu();
+    await patch({ isHighScoresOpen: true });
+    await frame();
+    click.mockClear();
+
+    await press(B);
+    await frame();
+    await release(B);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(useGameStore.getState().isHighScoresOpen).toBe(false);
+    expect(isMenu()).toBe(true);
+    expect(focused()).toBe('CAMPANHA');
+    click.mockRestore();
+    offsetParent.mockRestore();
+  });
 
   it('TI-9 B com outra janela fica para ela; fechada no mesmo quadro, o título não reage', async () => {
     await openMenu();

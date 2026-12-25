@@ -6,7 +6,6 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 |---|---|
 | [Bug: dano por contato passivo de inimigos](bug-combate-dano-por-contato-passivo.md) | O overlay jogador×inimigos causa 40% do dano e status por contato, contra a regra de ataque só via FSM telegrafada; proposta de remover. |
 | [UI-02: Ajustes em React](feature-ui-ajustes-em-react.md) | Rolagem, grupos, reset correto e opções sem UI; 4º. |
-| [UI-10: Recordes em React](feature-ui-recordes-em-react.md) | Tabela e Voltar em React; 5º. |
 | [Ajustes menores depois das entregas de HUD](bug-ui-ajustes-menores-pos-entregas.md) | Editor, joystick, texto e testes intermitentes. |
 
 Visão geral e ciclo de vida: [specs](../README.md).
