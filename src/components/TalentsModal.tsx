@@ -77,7 +77,7 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 pointer-events-auto select-none"
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 short:p-2 pointer-events-auto select-none"
       onPointerDown={(e) => {
         e.stopPropagation();
         e.nativeEvent?.stopImmediatePropagation?.();
@@ -85,7 +85,7 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     >
       <div 
         ref={containerRef}
-        className="bg-[#0c0a09] border-4 border-double border-[#b8860b] p-4 sm:p-6 max-w-2xl w-full max-h-[92vh] overflow-y-auto text-[#E3DAC9] shadow-[0_0_35px_rgba(0,0,0,0.95)] relative flex flex-col gap-3 sm:gap-4 font-pixel"
+        className="bg-[#0c0a09] border-4 border-double border-[#b8860b] p-4 sm:p-6 max-w-2xl w-full max-h-[92vh] short:p-2 short:gap-2 short:max-h-[calc(100dvh-16px)] overflow-y-auto text-[#E3DAC9] shadow-[0_0_35px_rgba(0,0,0,0.95)] relative flex flex-col gap-3 sm:gap-4 font-pixel"
         onPointerDown={(e) => {
           e.stopPropagation();
           e.nativeEvent?.stopImmediatePropagation?.();
@@ -99,12 +99,12 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         <div className="absolute bottom-1 right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-[#b8860b]" />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-[#b8860b]/30 pb-2.5 mb-1">
+        <div className="flex items-center justify-between border-b-2 border-[#b8860b]/30 pb-2.5 mb-1 short:pb-1 short:mb-0">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#e8c76a] animate-pulse" />
             <div>
-              <h2 className="text-lg sm:text-xl font-cinzel text-[#e8c76a] font-bold uppercase tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{t('talents.title')}</h2>
-              <p className="text-[8px] sm:text-[9px] text-[#e8c76a]/60 font-sans uppercase tracking-wide">Evolução permanente alimentada por Cristais de Sangue</p>
+              <h2 className="text-lg sm:text-xl short:text-sm font-cinzel text-[#e8c76a] font-bold uppercase tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{t('talents.title')}</h2>
+              <p className="text-[8px] sm:text-[9px] text-[#e8c76a]/60 font-sans uppercase tracking-wide short:hidden">Evolução permanente alimentada por Cristais de Sangue</p>
             </div>
           </div>
           <button
@@ -126,7 +126,7 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         </div>
 
         {/* Currency Display */}
-        <div className="bg-[#120e0d] border border-[#b8860b]/30 p-3 mb-2 flex items-center justify-between shadow-md">
+        <div className="bg-[#120e0d] border border-[#b8860b]/30 p-3 mb-2 short:p-1 short:mb-0 flex items-center justify-between shadow-md">
           <div className="flex items-center gap-2">
             <Droplet className="w-5 h-5 text-red-600 fill-red-600 animate-bounce" />
             <span className="text-[9px] font-pixel text-[#e8c76a]/80 uppercase">CRISTAIS DE SANGUE ACUMULADOS:</span>
@@ -137,7 +137,7 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         </div>
 
         {/* Talent Nodes Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2 short:gap-2">
           {(talentsData as ExtendedTalentNode[]).map((node) => {
             const currentLvl = talentLevels[node.id] || 0;
             const isMax = currentLvl >= node.maxLevel;
@@ -149,7 +149,7 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
             return (
               <div
                 key={node.id}
-                className={`p-4 border transition-all flex flex-col justify-between ${
+                className={`p-4 short:p-2 border transition-all flex flex-col justify-between ${
                   isMax
                     ? 'bg-[#18130f] border-[#b8860b]'
                     : blocked
@@ -160,7 +160,7 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between mb-2 short:mb-1">
                     <div className="flex items-center gap-2">
                       <span className="p-1.5 bg-black/60 border border-[#b8860b]/30 text-[#e8c76a]">
                         <IconComp className="w-4 h-4" />
@@ -172,11 +172,11 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     </span>
                   </div>
 
-                  <p className="text-[10px] font-retro text-gray-400 leading-normal mb-3 text-left">{node.description}</p>
+                  <p className="text-[10px] font-retro text-gray-400 leading-normal mb-3 short:mb-1 text-left">{node.description}</p>
                 </div>
 
                 {/* Level Bar & Upgrade Button */}
-                <div className="space-y-2 pt-2 border-t border-gray-900">
+                <div className="space-y-2 pt-2 short:space-y-1 short:pt-1 border-t border-gray-900">
                   <div className="w-full bg-black/85 h-2 overflow-hidden border border-gray-900">
                     <div
                       className={`h-full transition-all duration-300 ${blocked ? 'bg-gray-800' : 'bg-gradient-to-r from-[#7a5312] to-[#e8c76a]'}`}
@@ -195,7 +195,7 @@ export const TalentsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                       e.nativeEvent?.stopImmediatePropagation?.();
                     }}
                     disabled={!canAfford || isMax || blocked}
-                    className={`w-full py-2 px-3 font-pixel text-[9px] uppercase flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 outline-none focus:border-[#e8c76a] ${
+                    className={`w-full py-2 px-3 short:py-1.5 font-pixel text-[9px] uppercase flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 outline-none focus:border-[#e8c76a] ${
                       isMax
                         ? 'bg-[#1c140e] border border-[#b8860b] text-[#e8c76a] opacity-90 cursor-default shadow-[inset_1px_1px_3px_rgba(0,0,0,0.8)]'
                         : blocked

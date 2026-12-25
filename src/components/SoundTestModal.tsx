@@ -161,30 +161,30 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
   return (
     <div
       id="sound-test-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 short:p-2 bg-black/80 backdrop-blur-sm select-none"
       onClick={onClose}
     >
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-[#0f0c08] border-2 border-[#6b5a3a] rounded-lg shadow-2xl overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[90vh] short:max-h-[calc(100dvh-16px)] flex flex-col bg-[#0f0c08] border-2 border-[#6b5a3a] rounded-lg shadow-2xl overflow-hidden"
         onClick={(e) => {
           e.stopPropagation();
           e.nativeEvent.stopImmediatePropagation();
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#241a10] via-[#1a1208] to-[#241a10] border-b border-[#4a3b22]">
+        <div className="flex items-center justify-between px-5 py-3.5 short:py-1 bg-gradient-to-r from-[#241a10] via-[#1a1208] to-[#241a10] border-b border-[#4a3b22]">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded bg-[#3d1212] border border-[#8b2020] text-red-400">
               <Music className="w-5 h-5 animate-pulse" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-serif text-[#e5c378] tracking-wide font-bold">
+              <h2 className="text-lg sm:text-xl short:text-sm font-serif text-[#e5c378] tracking-wide font-bold">
                 TESTE DE ÁUDIO & TRILHA PROCEDURAL 16-BIT
               </h2>
-              <p className="text-xs text-[#a89060]">
+              <p className="text-xs text-[#a89060] short:hidden">
                 Sintetizador Web Audio API em Tempo Real (Estilo OPL3 / Sound Blaster 16 / DOOM)
               </p>
             </div>
@@ -204,11 +204,11 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-[#3d2f19] bg-[#140e08] px-4 pt-2 gap-2">
+        <div className="flex border-b border-[#3d2f19] bg-[#140e08] px-4 pt-2 short:pt-1 gap-2">
           <button
             id="tab-live-synth"
             onClick={() => setActiveTab('live')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-md border-t border-x transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2 short:py-1 text-xs sm:text-sm font-semibold rounded-t-md border-t border-x transition-colors ${
               activeTab === 'live'
                 ? 'bg-[#1e150c] text-[#e5c378] border-[#6b5a3a] border-b-transparent'
                 : 'text-[#8b7348] border-transparent hover:text-[#c4a96b]'
@@ -221,7 +221,7 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
           <button
             id="tab-wav-samples"
             onClick={() => setActiveTab('samples')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-md border-t border-x transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2 short:py-1 text-xs sm:text-sm font-semibold rounded-t-md border-t border-x transition-colors ${
               activeTab === 'samples'
                 ? 'bg-[#1e150c] text-[#e5c378] border-[#6b5a3a] border-b-transparent'
                 : 'text-[#8b7348] border-transparent hover:text-[#c4a96b]'
@@ -233,7 +233,7 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-[#d8c29d]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 short:p-2 short:space-y-2 text-[#d8c29d]">
           {activeTab === 'live' ? (
             <>
               {/* Equalizer Visualizer simulation */}
@@ -510,7 +510,7 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-[#140e08] border-t border-[#3d2f19] flex justify-between items-center text-xs text-[#8b754e]">
+        <div className="px-5 py-3 short:hidden bg-[#140e08] border-t border-[#3d2f19] flex justify-between items-center text-xs text-[#8b754e]">
           <span>Motor de Áudio Procedural: Web Audio API (Zero Overhead / Sem VRAM)</span>
           <button
             id="sound-test-close-bottom"

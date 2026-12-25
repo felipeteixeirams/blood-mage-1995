@@ -42,7 +42,7 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.12 }} // fade 120ms
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 pointer-events-auto select-none"
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 short:p-2 pointer-events-auto select-none"
       role="dialog"
       aria-modal="true"
       onPointerDown={(e) => {
@@ -57,7 +57,7 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
         animate={{ scale: 1 }}
         exit={{ scale: 0.95 }}
         transition={{ duration: 0.12 }}
-        className="bg-[#0c0a09] border-4 border-double border-[#b8860b] p-4 sm:p-5 max-w-2xl w-full max-h-[92vh] overflow-y-auto text-[#E3DAC9] shadow-[0_0_35px_rgba(0,0,0,0.95)] relative flex flex-col gap-3.5 font-pixel"
+        className="bg-[#0c0a09] border-4 border-double border-[#b8860b] p-4 sm:p-5 max-w-2xl w-full max-h-[92vh] short:p-2 short:gap-2 short:max-h-[calc(100dvh-16px)] overflow-y-auto text-[#E3DAC9] shadow-[0_0_35px_rgba(0,0,0,0.95)] relative flex flex-col gap-3.5 font-pixel"
         onPointerDown={(e) => {
           e.stopPropagation();
           e.nativeEvent?.stopImmediatePropagation?.();
@@ -70,10 +70,10 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
         <div className="absolute bottom-1 right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-[#b8860b]" />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-[#b8860b]/30 pb-2.5">
+        <div className="flex items-center justify-between border-b-2 border-[#b8860b]/30 pb-2.5 short:pb-1">
           <div>
-            <h2 className="text-base sm:text-lg md:text-xl font-cinzel text-[#e8c76a] font-bold uppercase tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{title}</h2>
-            {subtitle && <p className="text-[9px] text-[#e8c76a]/60 font-sans block mt-0.5 uppercase tracking-wide">{subtitle}</p>}
+            <h2 className="text-base sm:text-lg md:text-xl short:text-sm font-cinzel text-[#e8c76a] font-bold uppercase tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{title}</h2>
+            {subtitle && <p className="text-[9px] text-[#e8c76a]/60 font-sans block mt-0.5 uppercase tracking-wide short:hidden">{subtitle}</p>}
           </div>
           <button
             onClick={(e) => {
