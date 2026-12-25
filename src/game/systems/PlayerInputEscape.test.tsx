@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 
 /** `bindEscapeKey` (o que o App liga), ModalBase e store reais. */
 import { ModalBase } from '../../components/ui/ModalBase';
+import { SkillPresetEditor } from '../../components/hud/SkillPresetEditor';
 import { useGameStore } from '../../store/gameStore';
 import { bindEscapeKey } from './PlayerInputSystem';
 
@@ -42,7 +43,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await open({ gameState: 'playing', isInventoryOpen: false, isAchievementsOpen: false, isQuickSettingsOpen: false, levelUpData: null });
+  await open({ gameState: 'playing', isInventoryOpen: false, isAchievementsOpen: false, isQuickSettingsOpen: false, isSkillEditorOpen: false, levelUpData: null });
 });
 
 afterAll(async () => {
@@ -132,5 +133,37 @@ describe('GP-3: ajustes rápidos', () => {
     expect(state().isQuickSettingsOpen).toBe(true);
     await act(async () => state().setGameState('menu'));
     expect(state().isQuickSettingsOpen).toBe(false);
+  });
+});
+
+describe('UI-01: ESC fecha "Skills no HUD"', () => {
+  it('SE-1: ESC fecha o painel', async () => {
+    await open({ isSkillEditorOpen: true });
+    await pressEscape();
+    expect(state().isSkillEditorOpen).toBe(false);
+  });
+
+  it.each(['playing', 'paused'] as const)('SE-2: ESC com o painel aberto mantém o gameState %s', async (gameState) => {
+    await open({ gameState, isSkillEditorOpen: true });
+    await pressEscape();
+    expect(state().gameState).toBe(gameState);
+  });
+
+  it('SE-3: com os Ajustes Rápidos abertos, ESC fecha só eles', async () => {
+    await open({ isSkillEditorOpen: true, isQuickSettingsOpen: true });
+    await pressEscape();
+    expect(state()).toMatchObject({ isQuickSettingsOpen: false, isSkillEditorOpen: true, gameState: 'playing' });
+  });
+
+  it('SE-4: desmontar o SkillPresetEditor fecha o painel', async () => {
+    const container = document.body.appendChild(document.createElement('div'));
+    const editorRoot = createRoot(container);
+    await act(async () => editorRoot.render(<SkillPresetEditor />));
+    await act(async () => container.querySelector('button')?.click());
+    expect(state().isSkillEditorOpen).toBe(true);
+    expect(container.textContent).toContain('SKILLS NO HUD');
+    await act(async () => editorRoot.unmount());
+    expect(state().isSkillEditorOpen).toBe(false);
+    container.remove();
   });
 });

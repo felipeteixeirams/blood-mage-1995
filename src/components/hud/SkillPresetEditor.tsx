@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import { Settings, Check, X } from 'lucide-react';
 import {
   Flame, HeartPulse, Shield, Sword, CircleDot, Zap,
@@ -30,8 +30,10 @@ const MAX_SLOTS = 4;
 const ALL_SKILLS = Object.keys(spellsData).filter(id => id !== 'blood_bolt');
 
 export const SkillPresetEditor: React.FC = () => {
-  const [open, setOpen] = useState(false);
-  const { skillPreset, setSkillPreset } = useGameStore();
+  const { skillPreset, setSkillPreset, isSkillEditorOpen: open, setSkillEditorOpen } = useGameStore();
+
+  // Desmontar fecha o painel: ele não reabre quando o HUD volta.
+  useEffect(() => () => setSkillEditorOpen(false), [setSkillEditorOpen]);
 
   const toggle = (spellId: string) => {
     soundEngine.playButtonClick();
@@ -48,7 +50,7 @@ export const SkillPresetEditor: React.FC = () => {
     <div className="relative">
       {/* Gear toggle button */}
       <button
-        onClick={() => { soundEngine.playButtonClick(); setOpen(o => !o); }}
+        onClick={() => { soundEngine.playButtonClick(); setSkillEditorOpen(!open); }}
         className={`w-8 h-8 rounded-full flex items-center justify-center border transition-colors cursor-pointer touch-manipulation
           ${open
             ? 'bg-amber-900/90 border-amber-500 text-amber-300'
@@ -64,7 +66,7 @@ export const SkillPresetEditor: React.FC = () => {
         <div className="absolute bottom-10 right-0 w-52 bg-[#130b10]/97 border-2 border-amber-800/80 rounded-xl p-3 shadow-2xl z-50">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[9px] font-pixel text-amber-400">SKILLS NO HUD ({skillPreset.length}/{MAX_SLOTS})</span>
-            <button onClick={() => setOpen(false)} className="text-gray-500 hover:text-white cursor-pointer"><X size={12} /></button>
+            <button onClick={() => setSkillEditorOpen(false)} className="text-gray-500 hover:text-white cursor-pointer"><X size={12} /></button>
           </div>
 
           <div className="flex flex-col gap-1.5">
