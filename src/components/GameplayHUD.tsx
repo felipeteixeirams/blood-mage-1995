@@ -159,7 +159,10 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
       let changed = false;
 
       // Update values from Phaser remaining cooldowns
-      ['hellfire_nova', 'bone_shield', 'syphon_soul', 'crimson_scythe', 'blood_ritual_circle', 'hemomancy_beam'].forEach(spellId => {
+      [
+        'hellfire_nova', 'syphon_soul', 'bone_shield', 'crimson_scythe',
+        'blood_ritual_circle', 'hemomancy_beam', 'blood_tendrils', 'corpse_burst',
+      ].forEach(spellId => {
         const remaining = getCooldownRemaining(spellId);
         if (remaining > 0) {
           updated[spellId] = remaining;
@@ -269,7 +272,8 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
       {/* ── TOP RIGHT PANEL: informação, minimapa e pausa (Spec 16 Safe Area) ──
           A largura da coluna desconta o painel de vida, o minimapa e o botão:
           o rastreador expandido encolhe em vez de cobrir a vida. */}
-      <div className="absolute top-2 right-2 safe-area-right safe-area-top flex items-start gap-2 z-30 pointer-events-none">
+      {/* Minimapa ampliado: a fileira sobe para ficar acima da zona do joystick. */}
+      <div className="absolute top-2 right-2 safe-area-right safe-area-top flex items-start gap-2 z-30 has-[[data-minimap-expanded]]:z-40 pointer-events-none">
         <div className="flex flex-col items-end gap-1 pointer-events-auto max-w-[calc(100vw-420px)] sm:max-w-[calc(100vw-460px)] [&>*]:max-w-full">
           <GameStats stats={stats} />
           {/* Só aparece com quest ativa */}
@@ -536,7 +540,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
 
       {/* ── SKILLS PANEL — bottom corner based on leftHandedMode (Spec 16 Safe Area) ── */}
       <div
-        className={`absolute bottom-5 ${settings.leftHandedMode ? 'left-4 safe-area-left' : 'right-4 safe-area-right'} md:bottom-6 ${settings.leftHandedMode ? 'md:left-6' : 'md:right-6'} safe-area-bottom pointer-events-auto`}
+        className={`absolute bottom-0 ${settings.leftHandedMode ? 'left-4 safe-area-left' : 'right-4 safe-area-right'} ${settings.leftHandedMode ? 'md:left-6' : 'md:right-6'} safe-area-bottom pointer-events-auto`}
         style={{ zIndex: 25, opacity: settings.virtualControlsOpacity }}
       >
         <SkillsOverlay

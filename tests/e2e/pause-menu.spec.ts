@@ -35,7 +35,7 @@ async function startGame(page: Page): Promise<void> {
     store.setState({ campaignState: { ...campaignState, quests: quests as unknown as typeof campaignState.quests } });
   });
   // Cena parada: um nível ganho no meio do teste abriria uma janela por cima.
-  await expect(page.getByText('MAPA', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ampliar minimapa' })).toBeVisible();
   await page.evaluate(() => (window as unknown as GameWindow).gameScene!.scene.pause());
 }
 

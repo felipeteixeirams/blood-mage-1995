@@ -122,10 +122,10 @@ describe('em jogo', () => {
     const floors = () => text().match(/PISO 3/g)?.length ?? 0;
     expect(floors()).toBe(1);
     await patch({ minimapRooms: [ROOM] as ReturnType<typeof store>['minimapRooms'] });
-    expect(text()).toContain('MAPA');
+    expect(button('Ampliar minimapa')).toBeDefined();
     expect(floors()).toBe(1);
     await patch({ settings: { ...store().settings, minimapVisible: false } });
-    expect(text()).not.toContain('MAPA');
+    expect(button('Ampliar minimapa')).toBeUndefined();
     expect(floors()).toBe(1);
     await patch({ settings: { ...store().settings, minimapVisible: true } });
   });

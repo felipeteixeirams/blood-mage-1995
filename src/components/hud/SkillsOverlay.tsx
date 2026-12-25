@@ -45,6 +45,29 @@ const COLOR_ACTIVE: Record<string, string> = {
   corpse_burst: 'bg-rose-950/90 border-rose-800 text-rose-200 shadow-[0_0_12px_rgba(153,27,27,0.5)]',
 };
 
+type ButtonSize = 'small' | 'medium' | 'large';
+
+/** Tamanhos fixos, iguais em qualquer largura de tela. */
+const SIZE_STYLE: Record<ButtonSize, { px: number; button: string; icon: string; cooldownText: string }> = {
+  small: { px: 48, button: 'w-12 h-12 text-[7.5px]', icon: 'w-5 h-5', cooldownText: 'text-[11px]' },
+  medium: { px: 56, button: 'w-14 h-14 text-[8.5px]', icon: 'w-6 h-6', cooldownText: 'text-[11px]' },
+  large: { px: 96, button: 'w-24 h-24 text-xs', icon: 'w-10 h-10', cooldownText: 'text-[16px]' },
+};
+
+/** Arco padrão, em px a partir do canto inferior do lado das skills (índice = posição no preset). */
+const ARC_SLOTS = [
+  { side: 0, bottom: 0 },
+  { side: 131, bottom: 84 },
+  { side: 84, bottom: 131 },
+  { side: 20, bottom: 148 },
+];
+const DASH_SLOT = { side: 144, bottom: 16 };
+
+/** Até esta altura o arco padrão encolhe para não cobrir o topo do HUD. */
+const SHORT_SCREEN_MAX_HEIGHT = 359;
+
+const readViewport = () => ({ width: window.innerWidth, height: window.innerHeight });
+
 interface SkillsOverlayProps {
   stats: PlayerStats;
   onSkillClick: (skillKey: SkillKey) => void;
@@ -59,6 +82,21 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
   const { skillPreset, isEditingHUD, settings, updateSettings, dashCooldownMs, dashCooldownMaxMs, activeModifiers, getRelicModifiers } = useGameStore();
   const { spellCostDiscount } = getRelicModifiers();
   const typedSpells = spellsData as Record<string, SpellConfig>;
+
+  const [viewport, setViewport] = React.useState(readViewport);
+  React.useEffect(() => {
+    const onResize = () => setViewport(readViewport());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Maior recarga restante vista por magia na recarga atual: base do leque (já vem com as reduções).
+  const cooldownPeakRef = React.useRef<Record<string, number>>({});
+
+  const arcPosition = ({ side, bottom }: { side: number; bottom: number }): React.CSSProperties =>
+    settings.leftHandedMode
+      ? { position: 'absolute', bottom, left: side }
+      : { position: 'absolute', bottom, right: side };
 
   const dragStateRef = React.useRef({
     spellId: '',
@@ -164,46 +202,30 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
     const Icon = ICON_MAP[spell.icon] || Flame;
     const activeCls = COLOR_ACTIVE[spellId] || 'bg-gray-900 border-gray-600 text-gray-300';
 
-    const cdMax = spell.cooldownMs;
-    const cdPct = cd > 0 ? Math.min(1, cd / cdMax) : 0;
+    const cdPeak = cd > 0 ? Math.max(cd, cooldownPeakRef.current[spellId] ?? 0) : 0;
+    cooldownPeakRef.current[spellId] = cdPeak;
+    const cdPct = cd > 0 ? cd / cdPeak : 0;
 
     // Layout values
     const layout = settings.hudLayout?.[spellId];
-    
+
     // Find index in preset to determine default arc position
     const presetIndex = skillPreset.indexOf(spellId);
-    
-    // Size logic
-    let size = layout?.size;
-    if (!size) {
-      // Default: First skill (index 0) is large (primary attack), others are small
-      size = presetIndex === 0 ? 'large' : 'medium';
-    }
 
-    let sizeClasses = 'w-12 h-12 sm:w-13 sm:h-13 md:w-14 md:h-14 text-[8.5px]';
-    let iconSize = 'w-5 h-5 md:w-6 md:h-6';
-    if (size === 'small') {
-      sizeClasses = 'w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 text-[7.5px]';
-      iconSize = 'w-4 h-4 md:w-5 md:h-5';
-    } else if (size === 'large') {
-      sizeClasses = 'w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 text-xs'; // Compact primary attack
-      iconSize = 'w-7 h-7 md:w-8 md:h-8';
-    }
+    // Default: o primeiro do preset (ataque principal) é grande, os demais médios
+    const size: ButtonSize = layout?.size ?? (presetIndex === 0 ? 'large' : 'medium');
+    const { px, button: sizeClasses, icon: iconSize, cooldownText } = SIZE_STYLE[size];
 
-    // Determine default absolute positioning if no custom layout is set
-    // This creates the Diablo-like arc layout
-    let defaultPositionStyle: React.CSSProperties = { position: 'relative' };
-    if (!layout && presetIndex >= 0) {
-      if (presetIndex === 0) {
-        defaultPositionStyle = { position: 'absolute', bottom: '0px', right: '0px' };
-      } else if (presetIndex === 1) {
-        defaultPositionStyle = { position: 'absolute', bottom: '4px', right: '76px' };
-      } else if (presetIndex === 2) {
-        defaultPositionStyle = { position: 'absolute', bottom: '52px', right: '62px' };
-      } else if (presetIndex === 3) {
-        defaultPositionStyle = { position: 'absolute', bottom: '84px', right: '12px' };
-      }
-    }
+    const arcSlot = ARC_SLOTS[presetIndex];
+    // Posição salva: só limitada à tela na exibição, sem regravar.
+    const positionStyle: React.CSSProperties = layout
+      ? {
+          position: 'fixed',
+          left: Math.max(0, Math.min(layout.x, viewport.width - px)),
+          top: Math.max(0, Math.min(layout.y, viewport.height - px)),
+          zIndex: 100,
+        }
+      : { ...(arcSlot ? arcPosition(arcSlot) : { position: 'relative' }), zIndex: 100 };
 
     if (isEditingHUD) {
       return (
@@ -213,7 +235,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
           onPointerMove={(e) => handleEditPointerMove(e, spellId)}
           onPointerUp={(e) => handleEditPointerUp(e, spellId)}
           className={`absolute border-2 border-dashed border-[#b8860b] bg-[#1e1713] text-[#e8c76a] flex flex-col items-center justify-center gap-0.5 select-none cursor-move rounded-full ${sizeClasses}`}
-          style={layout ? { position: 'fixed', left: layout.x, top: layout.y, zIndex: 100 } : { ...defaultPositionStyle, zIndex: 100 }}
+          style={positionStyle}
         >
           <Icon className={iconSize} />
           <span className="text-[6px] font-pixel block font-sans">MOVER</span>
@@ -254,7 +276,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
           className={`absolute rounded-full border-2 border-dashed border-gray-800 bg-black/70
             flex flex-col items-center justify-center gap-0.5 grayscale opacity-60
             cursor-not-allowed touch-manipulation select-none ${sizeClasses}`}
-          style={layout ? { position: 'fixed', left: layout.x, top: layout.y, zIndex: 100 } : { ...defaultPositionStyle, zIndex: 100 }}
+          style={positionStyle}
           title="Feitiço não descoberto"
           aria-label={`${spell.name} (bloqueado)`}
         >
@@ -329,7 +351,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
             ? 'bg-black/80 border-gray-900 text-gray-700 opacity-50'
             : `${activeCls} hover:brightness-110`
           } ${sizeClasses}`}
-        style={layout ? { position: 'fixed', left: layout.x, top: layout.y, zIndex: 100 } : { ...defaultPositionStyle, zIndex: 100 }}
+        style={positionStyle}
         title={`${spell.name}: ${spell.description}`}
         aria-label={spell.name}
       >
@@ -349,7 +371,7 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
                 background: `conic-gradient(rgba(0,0,0,0.78) ${cdPct * 360}deg, transparent ${cdPct * 360}deg)`,
               }}
             />
-            <span className="absolute inset-0 flex items-center justify-center font-pixel text-[9px] text-[#e8c76a] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">
+            <span className={`absolute inset-0 flex items-center justify-center font-pixel ${cooldownText} text-[#e8c76a] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,1)]`}>
               {(cd / 1000).toFixed(1)}s
             </span>
           </>
@@ -377,11 +399,11 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
           soundEngine.playButtonClick();
           useGameStore.getState().setActiveSkillTrigger('dash');
         }}
-        // Na base, ao lado do arco: acima dele ficam os ícones do HUD. No modo canhoto, do lado de dentro da tela.
-        className={`absolute bottom-0 ${settings.leftHandedMode ? 'left-full ml-2' : 'right-[148px]'} w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center gap-0.5
+        // Na base, ao lado do ataque principal; espelha junto com o arco no modo canhoto.
+        className={`w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center gap-0.5
           active:scale-95 cursor-pointer touch-none select-none
           ${isReady ? 'bg-sky-950/80 border-sky-600 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.35)]' : 'bg-black/80 border-gray-900 text-gray-600'}`}
-        style={{ zIndex: 100 }}
+        style={{ ...arcPosition(DASH_SLOT), zIndex: 100 }}
         title="Esquiva"
         aria-label={isCooling ? 'Esquiva (recarregando)' : 'Esquiva'}
       >
@@ -408,31 +430,33 @@ export const SkillsOverlay: React.FC<SkillsOverlayProps> = ({
 
   const slots = [...skillPreset, ...Array(Math.max(0, 4 - skillPreset.length)).fill(null)];
 
+  // Com layout salvo não há transform: ele quebraria o `position: fixed` dos botões.
+  const hasSavedLayout = Object.keys(settings.hudLayout ?? {}).length > 0;
+  const arcScale: React.CSSProperties | undefined =
+    !hasSavedLayout && viewport.height <= SHORT_SCREEN_MAX_HEIGHT
+      ? { transform: 'scale(0.85)', transformOrigin: settings.leftHandedMode ? 'bottom left' : 'bottom right' }
+      : undefined;
+
   return (
     <div className="flex flex-col items-end gap-2 pointer-events-auto">
       {/* Painel "Skills no HUD", aberto pela pausa; fora do modo de edição */}
       {!isEditingHUD && <SkillPresetEditor />}
 
       {/* Arc layout container */}
-      <div className="relative w-40 h-40 sm:w-44 sm:h-44 md:w-48 md:h-48">
+      <div data-testid="skill-arc" className="relative w-52 h-52" style={arcScale}>
         {!isEditingHUD && renderDash()}
         {slots.map((spellId, idx) => {
           if (spellId) {
             return renderSkill(spellId);
           }
           
-          // Empty slot positioning matching default arc
-          let posStyle: React.CSSProperties = {};
-          if (idx === 0) posStyle = { position: 'absolute', bottom: '0px', right: '0px' };
-          else if (idx === 1) posStyle = { position: 'absolute', bottom: '4px', right: '76px' };
-          else if (idx === 2) posStyle = { position: 'absolute', bottom: '52px', right: '62px' };
-          else if (idx === 3) posStyle = { position: 'absolute', bottom: '84px', right: '12px' };
-
+          // Slot vazio segue o mesmo tamanho e a mesma posição do arco
           return (
             <div
               key={`empty-${idx}`}
-              className={`absolute rounded-full border-2 border-dashed border-gray-800 bg-black/35 flex items-center justify-center text-gray-700 font-bold ${idx === 0 ? 'w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 text-base' : 'w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 text-xs'}`}
-              style={posStyle}
+              data-testid={`empty-slot-${idx}`}
+              className={`rounded-full border-2 border-dashed border-gray-800 bg-black/35 flex items-center justify-center text-gray-700 font-bold ${SIZE_STYLE[idx === 0 ? 'large' : 'medium'].button}`}
+              style={arcPosition(ARC_SLOTS[idx])}
             >
               +
             </div>
