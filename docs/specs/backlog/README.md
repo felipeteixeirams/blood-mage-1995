@@ -8,5 +8,6 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 | [UI-02: Ajustes em React](feature-ui-ajustes-em-react.md) | Rolagem, grupos, reset correto e opções sem UI; 4º. |
 | [UI-10: Recordes em React](feature-ui-recordes-em-react.md) | Tabela e Voltar em React; 5º. |
 | [Ajustes menores depois das entregas de HUD](bug-ui-ajustes-menores-pos-entregas.md) | Editor, joystick, texto e testes intermitentes. |
+| [Atualização do jogo só com confirmação](bug-distribuicao-atualizacao-so-com-confirmacao.md) | Versão nova só entra com confirmação, no menu. |
 
 Visão geral e ciclo de vida: [specs](../README.md).
