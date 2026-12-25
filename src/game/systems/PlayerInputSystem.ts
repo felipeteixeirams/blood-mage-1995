@@ -24,6 +24,7 @@ function closeTopWindow(store: GameStore): boolean {
   else if (store.campaignState.activeDialogueTree) store.closeDialogue();
   // O painel fica no HUD abaixo (no DOM) dos records e do diálogo.
   else if (store.isQuickSettingsOpen) store.setQuickSettingsOpen(false);
+  else if (store.isSkillEditorOpen) store.setSkillEditorOpen(false);
   else if (store.isEditingHUD) store.setEditingHUD(false);
   else return false;
   return true;
@@ -51,6 +52,7 @@ function hasOpenWindow(store: GameStore): boolean {
     store.activeNPC !== null ||
     store.campaignState.activeDialogueTree !== null ||
     store.isQuickSettingsOpen ||
+    store.isSkillEditorOpen ||
     store.isEditingHUD
   );
 }
