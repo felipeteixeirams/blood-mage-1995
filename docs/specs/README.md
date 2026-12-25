@@ -42,5 +42,6 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [defining/bug-ui-pwa-iphone-faixa-preta.md](defining/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
 | [backlog/bug-ui-ajustes-menores-pos-entregas.md](backlog/bug-ui-ajustes-menores-pos-entregas.md) | Ajustes menores depois das entregas de HUD |
+| [backlog/bug-distribuicao-atualizacao-so-com-confirmacao.md](backlog/bug-distribuicao-atualizacao-so-com-confirmacao.md) | Atualização do jogo só com confirmação |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
