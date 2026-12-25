@@ -15,7 +15,7 @@
 | [pixel-lab-bestiary-prompts.md](pixel-lab-bestiary-prompts.md) | Prompts do bestiário (inimigos) | não verificado |
 | [pixel-lab-npc-and-prop-prompts.md](pixel-lab-npc-and-prop-prompts.md) | Prompts dos NPCs do refúgio e dos props | não verificado |
 | [pixel-lab-tile-prompts.md](pixel-lab-tile-prompts.md) | Prompts de tiles de ambiente e tabela de opções | não verificado |
-| [pwa.md](pwa.md) | VitePWA, manifest, registro duplicado do service worker, ícones ausentes, banner/hook não montados e cache offline | verificado |
+| [pwa.md](pwa.md) | VitePWA, manifest, registro e atualização do service worker, ícones ausentes, banner/hook não montados e cache offline | verificado |
 | [telemetry-and-logging.md](telemetry-and-logging.md) | Logger, telemetria, handlers globais, Sentry e a rota `/api/log` | verificado |
 
 `DEPLOYMENT.md` na raiz é só um ponteiro para este índice.

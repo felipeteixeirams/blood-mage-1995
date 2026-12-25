@@ -39,7 +39,7 @@ Inventário das telas e modais fora do HUD de jogo: `src/components/*.tsx` e `sr
 | `SoundTestModal` | teste de áudio: temas BGM sintetizados (3 listados no componente), amostras `.wav` em `/audio_samples/`, controle de mudo/volumes | `isMuted`, `toggleMute`, `settings`, `updateSettings`; prop `isOpen` | `App.tsx` (atalho M; botão no menu) |
 | `BestiaryModal` | wrapper que apenas renderiza `CodexModal` | nenhuma | **não montado** (só `CodexModal` é usado) |
 
-Overlays de `App.tsx` sem componente próprio: aviso "Atualização disponível" (`registerSW`, botões "Atualizar agora"/"Depois") e confirmação "Recomeçar Campanha" (`executeStartCampaign` apaga progresso de campanha), filtro CRT (`settings.crtFilter`).
+Overlays de `App.tsx` sem componente próprio: aviso "Atualização disponível" (só no menu principal; botões "Atualizar agora"/"Depois"; ver [pwa.md](../operations/pwa.md)) e confirmação "Recomeçar Campanha" (`executeStartCampaign` apaga progresso de campanha), filtro CRT (`settings.crtFilter`).
 
 ## Pasta `ui/`
 

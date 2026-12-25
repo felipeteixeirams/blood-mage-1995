@@ -10,9 +10,9 @@ Descreve o que existe no repositório hoje. Detalhes de build e deploy: [operati
 
 ## PWA (existe)
 
-- `vite.config.ts`: `VitePWA` com `registerType: 'prompt'`, `strategies: 'generateSW'`, cache de `js,css,html,woff2,png,svg`, limite de 5 MB por arquivo, `skipWaiting` e `clientsClaim`.
+- `vite.config.ts`: `VitePWA` com `registerType: 'prompt'`, `strategies: 'generateSW'`, cache de `js,css,html,woff2,png,svg`, limite de 5 MB por arquivo; a versão nova espera a confirmação do jogador.
 - `public/manifest.webmanifest`: `display: standalone`, `orientation: landscape`, `start_url: /`, ícones, atalhos ("Iniciar Partida", "Salão dos Recordes" em `/?view=records`) e `share_target` apontando para `/share`.
-- Registro do service worker em dois pontos: `src/main.tsx` (registra `/sw.js` em produção, checa update a cada 6 h) e `src/App.tsx` (`registerSW` de `virtual:pwa-register`; mostra aviso de atualização).
+- Registro único do service worker em `src/App.tsx` (`registerSW` de `virtual:pwa-register`; aviso de atualização só no menu principal). Detalhes: [pwa.md](../operations/pwa.md).
 - Divergências encontradas:
   - O manifest referencia arquivos ausentes em `public/`: `icon-96-trophy.png`, `screenshot-1.png`, `screenshot-2.png` (presentes: `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`).
   - Nenhuma rota `/share` existe em `src/`, e nenhum código de `src/` lê o parâmetro `?view=records` do atalho "Salão dos Recordes".

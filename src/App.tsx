@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { registerSW } from 'virtual:pwa-register';
+import { reloadWholePage } from './components/LandscapeHost';
 import { SplashScreen } from './components/SplashScreen';
 import { MainMenu } from './components/MainMenu';
 import { PauseMenu } from './components/PauseMenu';
@@ -33,6 +34,14 @@ import { useGameStore } from './store/gameStore';
 import { telemetry } from './utils/telemetry';
 import { logger } from './utils/logger';
 
+const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+function checkForUpdate(registration: ServiceWorkerRegistration | null): void {
+  registration?.update().catch((error: unknown) => {
+    logger.info('PWA', 'Update check failed', { error });
+  });
+}
+
 export default function App() {
   const [isBooting, setIsBooting] = useState(true);
   const [showCampaignConfirm, setShowCampaignConfirm] = useState(false);
@@ -45,7 +54,10 @@ export default function App() {
     }
   }, []);
   const [isUpdateReady, setIsUpdateReady] = useState(false);
+  /** "Depois" vale até a próxima abertura do app. */
+  const [isUpdateDismissed, setIsUpdateDismissed] = useState(false);
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
+  const swRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
 
   const {
     gameState, setGameState,
@@ -64,6 +76,8 @@ export default function App() {
     levelUpData, setLevelUpData,
     gameOverStats, setGameOverStats,
   } = useGameStore();
+
+  const isMainMenuOpen = !isBooting && gameState === 'menu' && !gameOverStats;
 
   const gameSceneRef = useRef<GameScene | null>(null);
 
@@ -129,23 +143,45 @@ export default function App() {
     };
   }, []);
 
+  // Único registro do service worker. A versão nova espera a confirmação do jogador.
   useEffect(() => {
+    let updateTimer: ReturnType<typeof setInterval> | undefined;
     try {
       updateSWRef.current = registerSW({
         onNeedRefresh() {
           setIsUpdateReady(true);
         },
+        // Sem isto, confirmar numa janela recarregaria as outras, até no meio da partida.
+        // Quem recarrega é só a janela que confirmou (handleUpdateApp).
+        onNeedReload() {},
+        onRegisteredSW(_swUrl: string, registration?: ServiceWorkerRegistration) {
+          swRegistrationRef.current = registration ?? null;
+          clearInterval(updateTimer);
+          updateTimer = setInterval(() => checkForUpdate(swRegistrationRef.current), UPDATE_CHECK_INTERVAL_MS);
+        },
         onOfflineReady() {
           logger.info('PWA', 'PWA offline ready');
         },
-        onRegisterError(error: any) {
+        onRegisterError(error: unknown) {
           logger.warn('PWA', 'Service worker registration failed or ignored', { error });
         },
       });
     } catch (e) {
       logger.warn('PWA', 'Failed to register service worker', { error: e });
     }
+    return () => clearInterval(updateTimer);
   }, []);
+
+  // Ao voltar da partida para o menu principal, procura versão nova uma vez.
+  const hasLeftMenuRef = useRef(false);
+  useEffect(() => {
+    if (gameState !== 'menu') {
+      hasLeftMenuRef.current = true;
+    } else if (isMainMenuOpen && hasLeftMenuRef.current) {
+      hasLeftMenuRef.current = false;
+      checkForUpdate(swRegistrationRef.current);
+    }
+  }, [gameState, isMainMenuOpen]);
 
   // Keyboard hotkeys for modals
   useEffect(() => {
@@ -266,9 +302,18 @@ export default function App() {
   };
 
   const handleUpdateApp = async () => {
-    if (updateSWRef.current) {
-      await updateSWRef.current(true);
+    const waiting = swRegistrationRef.current?.waiting;
+    if (!waiting) {
+      // Outra janela já ativou a versão nova: basta recarregar.
+      reloadWholePage();
+      return;
     }
+    // Não depende de `controllerchange`, que não ocorre numa página ainda sem
+    // service worker no controle (primeira visita).
+    waiting.addEventListener('statechange', () => {
+      if (waiting.state === 'activated') reloadWholePage();
+    });
+    await updateSWRef.current?.();
   };
 
   return (
@@ -280,8 +325,14 @@ export default function App() {
 
       {isBooting && <SplashScreen onComplete={() => setIsBooting(false)} />}
 
-      {isUpdateReady && (
-        <div className="fixed inset-x-4 bottom-4 z-[130] rounded-xl border border-amber-700 bg-black/95 p-4 text-white shadow-[0_0_30px_rgba(255,190,0,0.25)] backdrop-blur-sm">
+      {isMainMenuOpen && isUpdateReady && !isUpdateDismissed && (
+        <div
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            e.nativeEvent.stopImmediatePropagation();
+          }}
+          className="fixed inset-x-4 bottom-4 z-[130] rounded-xl border border-amber-700 bg-black/95 p-4 text-white shadow-[0_0_30px_rgba(255,190,0,0.25)] backdrop-blur-sm"
+        >
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
               <p className="font-pixel text-sm uppercase text-amber-200">Atualização disponível</p>
@@ -295,7 +346,7 @@ export default function App() {
                 Atualizar agora
               </button>
               <button
-                onClick={() => setIsUpdateReady(false)}
+                onClick={() => setIsUpdateDismissed(true)}
                 className="rounded-full border border-gray-600 bg-black/90 px-4 py-2 text-xs font-pixel uppercase tracking-[0.18em] text-gray-200 hover:border-amber-500 hover:text-amber-200 transition"
               >
                 Depois
@@ -306,7 +357,7 @@ export default function App() {
       )}
 
       {/* 1. Main Menu Overlay */}
-      {!isBooting && gameState === 'menu' && !gameOverStats && (
+      {isMainMenuOpen && (
         <MainMenu
           onStartCampaign={handleStartCampaign}
           onStartArcade={handleStartArcade}
