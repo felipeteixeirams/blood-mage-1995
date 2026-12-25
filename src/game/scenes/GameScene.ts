@@ -28,7 +28,7 @@ import { ReflectionSystem } from '../systems/ReflectionSystem';
 import { AtmosphereSystem } from '../systems/AtmosphereSystem';
 import { EnemyTelegraphSystem } from '../systems/EnemyTelegraphSystem';
 import { BloodSplatterSystem } from '../systems/BloodSplatterSystem';
-import { useGameStore } from '../../store/gameStore';
+import { useGameStore, type VillageService } from '../../store/gameStore';
 import { telemetry } from '../../utils/telemetry';
 import { CombatFeel } from '../systems/CombatFeel';
 import { ContractSystem } from '../systems/ContractSystem';
@@ -43,6 +43,7 @@ import { PlayerSkillSystem } from '../systems/PlayerSkillSystem';
 import { CollisionHandlers } from '../systems/CollisionHandlers';
 import { DungeonFlowController } from '../systems/DungeonFlowController';
 import { ScavengingSystem } from '../systems/ScavengingSystem';
+import { applyVillageService } from '../systems/VillageServices';
 import { CombatEffectsSystem } from '../systems/CombatEffectsSystem';
 
 export interface GameSceneCallbacks {
@@ -913,11 +914,16 @@ export class GameScene extends Phaser.Scene {
     this.skillSystem.triggerSkill(skillKey);
   }
 
+  public applyVillageService(service: VillageService) { // público: chamado por PhaserGame.tsx via store (villageServiceRequest)
+    if (!this.player) return;
+    applyVillageService(this.player, service);
+  }
+
   public applyUpgradeChoice(upgrade: UpgradeOption) {
     const e = upgrade.effect;
     if (e.hpMaxAdd) {
       this.player.stats.maxHp += e.hpMaxAdd;
-      this.player.stats.hp = this.player.stats.maxHp;
+      this.player.stats.hp = this.player.getEffectiveMaxHp();
     }
     if (e.manaMaxAdd) {
       this.player.stats.maxMana += e.manaMaxAdd;

@@ -64,6 +64,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
     setRecordsOpen,
     activeNPC,
     setActiveNPC,
+    setVillageServiceRequest,
     closestNPCType,
     setClosestNPCType,
     campaignState,
@@ -703,11 +704,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                   <button
                     onClick={() => {
                       soundEngine.playButtonClick();
-                      setPlayerStats({
-                        ...stats,
-                        hp: stats.maxHp,
-                        mana: stats.maxMana
-                      });
+                      setVillageServiceRequest('heal');
                       soundEngine.playNova();
                     }}
                     className="w-full text-left p-2 bg-[#171309] border border-[#b8860b] hover:bg-[#282216] uppercase font-bold cursor-pointer text-[#e8c76a]"
@@ -797,10 +794,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                       if (bloodCrystals >= 50) {
                         soundEngine.playButtonClick();
                         addBloodCrystals(-50);
-                        setPlayerStats({
-                          ...stats,
-                          damageMultiplier: stats.damageMultiplier + 0.10
-                        });
+                        setVillageServiceRequest('weapon');
                         soundEngine.playEquipLoot();
                       }
                     }}
@@ -818,11 +812,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
                       if (bloodCrystals >= 50) {
                         soundEngine.playButtonClick();
                         addBloodCrystals(-50);
-                        setPlayerStats({
-                          ...stats,
-                          maxHp: stats.maxHp + 20,
-                          hp: stats.hp + 20
-                        });
+                        setVillageServiceRequest('armor');
                         soundEngine.playEquipLoot();
                       }
                     }}
