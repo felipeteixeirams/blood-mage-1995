@@ -2,7 +2,7 @@
 
 **Mestre:** [ui](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `src/components/ui/`, `src/App.tsx`, `src/components/ui/ModalBase.tsx`, `src/data/talents.json`
 
@@ -21,7 +21,7 @@ Inventário das telas e modais fora do HUD de jogo: `src/components/*.tsx` e `sr
 |---|---|---|---|
 | `SplashScreen` | boot falso (6 linhas de log a cada 250 ms, depois fade de 800 ms); qualquer tecla ou toque pula e tenta travar paisagem | nenhuma; `onComplete` | `App.tsx` (`isBooting`) |
 | `MainMenu` | hospeda `TitleScene` (menu desenhado em Phaser: continuar, campanha, arcade, recordes, talentos, bestiário, conquistas, config); em React só o botão de Teste de Som e o de mudo | `setBestiaryOpen`, `setTalentsOpen`, `setSoundTestOpen`; props `onStart*`, `onOpen*`, `isMuted`, `onToggleMute` | `App.tsx` (`gameState === 'menu'` sem `gameOverStats`) |
-| `LandscapeHost` | em aparelho com `(pointer: coarse)`, a janela principal não inicia o jogo: mostra um iframe da mesma origem (`?frame=0`) que o CSS `.landscape-host-frame` (`src/index.css`) gira 90° em retrato, descontando as `safe-area`; girar o aparelho não recarrega ([ADR 0016](../decisions/0016-paisagem-forcada-por-quadro-girado.md)) | nenhuma | `main.tsx` (`shouldHostLandscape`), no lugar de `App` |
+| `LandscapeHost` | em aparelho com `(pointer: coarse)`, a janela principal não inicia o jogo: mostra um iframe da mesma origem (`?frame=0`) que o CSS `.landscape-host-frame` (`src/index.css`) gira 90° em retrato, descontando as `safe-area`; a altura vem de `100dvh` na aba do navegador e de `100lvh` no app instalado (`display-mode: standalone`, contra a faixa preta no iOS; não validado em aparelho real); girar o aparelho não recarrega ([ADR 0016](../decisions/0016-paisagem-forcada-por-quadro-girado.md)) | nenhuma | `main.tsx` (`shouldHostLandscape`), no lugar de `App` |
 | `SettingsModal` | hospeda `SettingsScene`: sliders (sfxVolume, bgmVolume, virtualControlsOpacity, touchSensitivity), toggles (CRT, fearDistortion, tinnitus, leftHandedMode, floatingStick), idioma, escala do stick, intensidade de conteúdo, botões APLICAR / RESTAURAR / SAIR | props `settings`, `onUpdateSettings` (-> `updateSettings`) | `App.tsx` (`isSettingsOpen`; também pelo botão CONFIG da pausa) |
 | `HighScoresModal` | hospeda `RecordsScene` com a lista `highScores` (`HighScoreRecord`: score, kills, wave, timeSurvived, levelReached) | prop `scores` | `App.tsx` |
 | `LevelUpModal` | escolha de 1 entre `options` (`UpgradeOption`, selo de raridade); gamepad em grade de 3 colunas, sem fechar | `levelUpData` (via `App`); `onSelectOption` -> `GameScene.applyUpgradeChoice` | `App.tsx` |

@@ -33,6 +33,25 @@ describe('LandscapeHost', () => {
     expect(renderToStaticMarkup(<LandscapeHost />)).toContain('allow="autoplay; fullscreen; gamepad; screen-wake-lock"');
   });
 
+  it('FP-1 no app instalado a hospedeira calcula a altura a partir de 100lvh', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    const standalone = css.match(/@media \(display-mode: standalone\) \{\s*\.landscape-host \{([^}]*)\}/);
+    expect(standalone?.[1]).toMatch(/[^-]height: 100lvh;/);
+    expect(standalone?.[1]).toContain(
+      '--host-height: calc(100lvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));',
+    );
+    // Só vence a regra base se vier depois dela.
+    expect(standalone?.index).toBeGreaterThan(css.indexOf('.landscape-host {'));
+  });
+
+  it('FP-2 em aba do navegador a hospedeira continua em 100dvh', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    const base = css.match(/^\.landscape-host \{([^}]*)\}/m)?.[1];
+    expect(base).toMatch(/[^-]height: 100dvh;/);
+    expect(base).toContain('--host-height: calc(100dvh - ');
+    expect(base).not.toContain('lvh');
+  });
+
   it('PF-6 o vercel.json só permite enquadramento pela própria origem', () => {
     const config = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
       headers: { source: string; headers: { key: string; value: string }[] }[];
