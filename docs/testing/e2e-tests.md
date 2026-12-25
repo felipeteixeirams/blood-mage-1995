@@ -37,7 +37,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `game-over-mobile.spec.ts` | 3 | Tela de morte em 667x375 e 844x390 (botões visíveis) e leiaute em 1280x720 |
 | `main-menu.spec.ts` | 9 | Splash, tela inicial, menu principal e botões por nome |
 | `gameplay.spec.ts` | 1 | Congela o relógio, aciona `ARCADE` no menu e espera `#phaser-container canvas` |
-| `menu.spec.ts` | 5 | UI-09, ME-1 a ME-3: `CONTINUAR`, `ARCADE`, `CAMPANHA`, `AJUSTES` e `RECORDES` pelo nome |
+| `menu.spec.ts` | 29 | UI-09 (ME-1 a ME-3) e Grimório (GO-1 a GO-8 em 568x320, 844x390 e 1280x720) |
 | `gamepad-menu.spec.ts` | 8 | Tela inicial e menu com gamepad falso, inclusive botão segurado na abertura |
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |
 | `spec10-validation.spec.ts` | 2 | Entra no jogo via `window.useGameStore` e `window.gameScene`, captura imagens dos 8 inimigos e do ambiente em `tests/e2e/screenshots/` |

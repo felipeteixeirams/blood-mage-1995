@@ -41,7 +41,6 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [in-progress/bug-ui-pwa-iphone-faixa-preta.md](in-progress/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
-| [backlog/feature-ui-grimorio-e-opcoes.md](backlog/feature-ui-grimorio-e-opcoes.md) | UI-08: menu "Grimório & Opções" |
 | [backlog/feature-ui-ajustes-em-react.md](backlog/feature-ui-ajustes-em-react.md) | UI-02: Ajustes em React |
 | [backlog/feature-ui-recordes-em-react.md](backlog/feature-ui-recordes-em-react.md) | UI-10: Recordes em React |
 | [backlog/feature-ui-hud-menu-de-pausa-unico.md](backlog/feature-ui-hud-menu-de-pausa-unico.md) | HUD: topo limpo e botão único de pausa (rodada 2A) |
