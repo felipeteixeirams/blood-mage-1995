@@ -1,5 +1,5 @@
 // @vitest-environment node
-import fs, { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import fs, { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from 'vite';
@@ -14,12 +14,13 @@ interface PrecacheEntry {
 }
 
 /** Build de verdade: a lista só existe no `sw.js` gerado, depois da união das listas do plugin. */
-async function buildPrecache(): Promise<PrecacheEntry[]> {
+async function buildPrecache(publicDir = path.join(ROOT, 'public')): Promise<PrecacheEntry[]> {
   const outDir = mkdtempSync(path.join(tmpdir(), 'bloodmage-sw-'));
   try {
     await build({
       root: ROOT,
       configFile: path.join(ROOT, 'vite.config.ts'),
+      publicDir,
       logLevel: 'error',
       build: { outDir, emptyOutDir: true },
     });
@@ -58,6 +59,36 @@ describe('precache do PWA', () => {
     const urls = entries.map((entry) => entry.url);
     expect(urls).toEqual(expect.arrayContaining(['index.html', 'favicon.png', 'icon-192.png', 'robots.txt']));
     expect(urls.filter((url, index) => urls.indexOf(url) !== index)).toEqual([]);
+  });
+
+  it('OF-3 o sw.js lista as texturas .jpg e o retrato .gif', () => {
+    const urls = entries.map((entry) => entry.url);
+    expect(urls).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^assets\/rock-tile-[\w-]+\.jpg$/),
+        expect.stringMatching(/^assets\/stone-tile-[\w-]+\.jpg$/),
+        'assets/sprites/player/animated/bloodmage_showcase.gif',
+      ]),
+    );
+  });
+
+  it('OF-4 mudar uma fonte gera revisão nova só para ela', async () => {
+    const publicDir = mkdtempSync(path.join(tmpdir(), 'bloodmage-public-'));
+    try {
+      cpSync(path.join(ROOT, 'public'), publicDir, { recursive: true });
+      appendFileSync(path.join(publicDir, 'fonts/vt323.woff2'), 'x');
+      const other = await buildPrecache(publicDir);
+      expect(other).toHaveLength(entries.length);
+      expect(changedFrom(other).map((entry) => entry.url)).toEqual(['fonts/vt323.woff2']);
+    } finally {
+      rmSync(publicDir, { recursive: true, force: true });
+    }
+  }, 180_000);
+
+  it('OF-4 os arquivos com hash no nome seguem sem revisão', () => {
+    const hashed = entries.filter(({ url }) => /^assets\/[\w-]+\.(js|css)$/.test(url));
+    expect(hashed.length).toBeGreaterThan(0);
+    expect(hashed.filter(({ revision }) => revision !== 'null')).toEqual([]);
   });
 
   it('RC-5 mudar só os cabeçalhos do vercel.json gera revisão nova do index.html', async () => {

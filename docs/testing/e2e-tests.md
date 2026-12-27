@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `settings` e `records` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-27: 159 testes em 22 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-27: 163 testes em 22 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -45,7 +45,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `hud-arc.spec.ts` | 6 | HUD em 800x414, 568x320 e 568x320 canhoto: arco de skills sem cobrir o minimapa fechado nem a pausa; minimapa amplia para 200 px no toque e fecha |
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |
 | `records.spec.ts` | 2 | UI-10 (RC-4): Recordes em 568x320 e 1280x720 com VOLTAR visível sem rolagem, tabela acima dele, e fechamento |
-| `pwa-offline.spec.ts` | 2 | DIS-02 (PC-2, PC-3): menu e fontes com o servidor desligado; sobe o próprio `preview` na porta 4183 |
+| `pwa-offline.spec.ts` | 5 | DIS-02 (PC-2, PC-3): menu e fontes com o servidor desligado; DIS-04 (OF-1, OF-2): a partida carrega os módulos das suas janelas e abre todas com o cache apagado, sem rede ou depois de outra janela confirmar a versão nova; faz dois builds e sobe o próprio `preview` na porta 4183 |
 | `pwa-recovery.spec.ts` | 14 | DIS-03 (RC-1 a RC-4): versões quebradas de verdade, tela de recuperação, "Atualizar" com versão nova, sem ela e sem rede, aparelho lento e hospedeira em paisagem; faz quatro builds e sobe o próprio `preview` na porta 4184 com os cabeçalhos do `vercel.json` |
 | `spec10-validation.spec.ts` | 2 | Entra no jogo via `window.useGameStore` e `window.gameScene`, captura imagens dos 8 inimigos e do ambiente em `tests/e2e/screenshots/` |
 | `safe-house-animations.spec.ts` | 11 | Canvas sem tela preta, boot da `GameScene`, bioma Safe House (`/?biome=safe_house`), Maelen, lareira, portal, baú, props, limpeza no shutdown, FPS e ausência de erros de console |
@@ -73,7 +73,7 @@ A tela inicial e o menu são React (`src/components/menu/`). Os auxiliares de `t
 
 ## Não validado
 
-- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `settings`, `gamepad-pause`, `pause-menu`, `hud-overlays`, `hud-arc`, `quick-settings-mobile`, `dash-touch` e `records`).
+- Se os demais testes e2e passam (executados em 2026-12-25 só `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `settings`, `gamepad-pause`, `pause-menu`, `hud-overlays`, `hud-arc`, `quick-settings-mobile`, `dash-touch`, `records`, `pwa-offline` e `pwa-recovery`).
 - `dash-touch.spec.ts` é instável: um nível ganho durante o teste congela a recarga da esquiva e o teste estoura o tempo (visto em 2026-12-25, também na `main` em 145add3, antes do arco novo).
 - Que os baselines `win32` vêm do ambiente do responsável (inferido só pelo nome do arquivo).
 - Que `spec10-validation.spec.ts` funciona; só foi lida a estrutura.

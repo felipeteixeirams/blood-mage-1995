@@ -465,10 +465,10 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
             <div className="flex items-center justify-between py-1 border-b border-gray-900">
               <span className="text-[9px] text-gray-300 uppercase">JOYSTICK FLUTUANTE</span>
               <button
-                onClick={() => updateSettings({ ...settings, floatingStick: !settings.floatingStick })}
+                onClick={() => updateSettings({ ...settings, floatingStick: !(settings.floatingStick ?? true) })}
                 className="text-[#e8c76a]"
               >
-                {settings.floatingStick ? <CheckSquare size={14} /> : <Square size={14} />}
+                {(settings.floatingStick ?? true) ? <CheckSquare size={14} /> : <Square size={14} />}
               </button>
             </div>
 

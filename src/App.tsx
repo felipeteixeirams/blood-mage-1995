@@ -16,19 +16,31 @@ import { bindEscapeKey } from './game/systems/PlayerInputSystem';
 // transitive imports — Phaser itself, GameScene and everything it pulls in)
 // needs to be in the initial bundle. Each becomes its own chunk, fetched on
 // first use. See docs/engineering/performance.md.
+
+/**
+ * Janelas que uma partida abre, carregadas todas no começo dela: outra janela do jogo pode
+ * ativar uma versão nova e apagar estes arquivos do cache no meio da partida.
+ */
+const matchWindowLoaders: (() => Promise<unknown>)[] = [];
+
+function lazyMatchWindow<Props>(load: () => Promise<{ default: React.ComponentType<Props> }>) {
+  matchWindowLoaders.push(load);
+  return lazy(load);
+}
+
 const PhaserGame = lazy(() => import('./game/PhaserGame').then((m) => ({ default: m.PhaserGame })));
 const GameplayHUD = lazy(() => import('./components/GameplayHUD').then((m) => ({ default: m.GameplayHUD })));
-const LevelUpModal = lazy(() => import('./components/LevelUpModal').then((m) => ({ default: m.LevelUpModal })));
+const LevelUpModal = lazyMatchWindow(() => import('./components/LevelUpModal').then((m) => ({ default: m.LevelUpModal })));
 const CodexModal = lazy(() => import('./components/CodexModal').then((m) => ({ default: m.CodexModal })));
-const SettingsModal = lazy(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const SettingsModal = lazyMatchWindow(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
 const HighScoresModal = lazy(() => import('./components/HighScoresModal').then((m) => ({ default: m.HighScoresModal })));
-const GameOverModal = lazy(() => import('./components/GameOverModal').then((m) => ({ default: m.GameOverModal })));
-const InventoryModal = lazy(() => import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal })));
-const TalentsModal = lazy(() => import('./components/TalentsModal').then((m) => ({ default: m.TalentsModal })));
-const PrestigeModal = lazy(() => import('./components/PrestigeModal').then((m) => ({ default: m.PrestigeModal })));
+const GameOverModal = lazyMatchWindow(() => import('./components/GameOverModal').then((m) => ({ default: m.GameOverModal })));
+const InventoryModal = lazyMatchWindow(() => import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal })));
+const TalentsModal = lazyMatchWindow(() => import('./components/TalentsModal').then((m) => ({ default: m.TalentsModal })));
+const PrestigeModal = lazyMatchWindow(() => import('./components/PrestigeModal').then((m) => ({ default: m.PrestigeModal })));
 const AchievementsModal = lazy(() => import('./components/AchievementsModal').then((m) => ({ default: m.AchievementsModal })));
-const ObservabilityModal = lazy(() => import('./components/ObservabilityModal').then((m) => ({ default: m.ObservabilityModal })));
-const SoundTestModal = lazy(() => import('./components/SoundTestModal').then((m) => ({ default: m.SoundTestModal })));
+const ObservabilityModal = lazyMatchWindow(() => import('./components/ObservabilityModal').then((m) => ({ default: m.ObservabilityModal })));
+const SoundTestModal = lazyMatchWindow(() => import('./components/SoundTestModal').then((m) => ({ default: m.SoundTestModal })));
 import { soundEngine } from './utils/soundEngine';
 import { useGameStore } from './store/gameStore';
 import { telemetry } from './utils/telemetry';
@@ -40,6 +52,13 @@ function checkForUpdate(registration: ServiceWorkerRegistration | null): void {
   registration?.update().catch((error: unknown) => {
     logger.info('PWA', 'Update check failed', { error });
   });
+}
+
+function loadMatchWindows(): void {
+  for (const load of matchWindowLoaders) {
+    // A janela ainda tenta carregar ao abrir.
+    load().catch((error: unknown) => logger.warn('PWA', 'Match window preload failed', { error }));
+  }
 }
 
 export default function App() {
@@ -171,6 +190,11 @@ export default function App() {
     }
     return () => clearInterval(updateTimer);
   }, []);
+
+  const isInMatch = gameState !== 'menu';
+  useEffect(() => {
+    if (isInMatch) loadMatchWindows();
+  }, [isInMatch, matchId]);
 
   // Ao voltar da partida para o menu principal, procura versão nova uma vez.
   const hasLeftMenuRef = useRef(false);

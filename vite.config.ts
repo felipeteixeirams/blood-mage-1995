@@ -39,12 +39,12 @@ export default defineConfig(() => {
         ],
         workbox: {
           globPatterns: [
-            '**/*.{js,css,html,woff2,ttf,png,svg}',
+            '**/*.{js,css,html,woff2,ttf,png,jpg,gif,svg}',
           ],
           // Aumentar tamanho máximo de cache para 5MB (Phaser é pesado)
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          // Não fazer cache-bust para assets imutáveis
-          dontCacheBustURLsMatching: /\.(js|css|woff2)$/,
+          // Sem revisão só o que tem hash no nome. As fontes têm nome fixo: precisam de revisão.
+          dontCacheBustURLsMatching: /^(?!fonts\/).+\.(js|css|woff2)$/,
         },
       }),
     ],
