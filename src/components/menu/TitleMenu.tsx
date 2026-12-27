@@ -30,6 +30,8 @@ const CONTINUE_INDEX = 0;
 const CAMPAIGN_INDEX = 1;
 /** Posição de GRIMÓRIO na lista principal, para o foco voltar a ele. */
 const GRIMOIRE_INDEX = 3;
+/** Após trocar de lista, o 2º toque de um toque duplo cai no item novo, no mesmo ponto: é ignorado. */
+const SWITCH_GUARD_MS = 350;
 
 /** Gota em pixel art 9x14: cada linha é `[x, largura]`. */
 const DROP_ROWS: readonly (readonly [number, number])[] = [
@@ -67,8 +69,10 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
   const [focusedIndex, setFocusedIndex] = useState(initialIndex);
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const focusedIndexRef = useRef(initialIndex);
+  const switchedAtRef = useRef(-Infinity);
 
   const openList = (next: List, index: number) => {
+    switchedAtRef.current = performance.now();
     focusedIndexRef.current = index;
     setFocusedIndex(index);
     setList(next);
@@ -151,7 +155,11 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       focusedIndexRef.current = index;
       setFocusedIndex(index);
     },
-    onClick: () => run(action),
+    onClick: (e: React.MouseEvent) => {
+      // `detail` 0 é teclado ou gamepad (`click()`), que não têm toque duplo.
+      if (e.detail > 0 && performance.now() - switchedAtRef.current < SWITCH_GUARD_MS) return;
+      run(action);
+    },
   });
 
   return (

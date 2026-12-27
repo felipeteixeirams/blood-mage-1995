@@ -178,6 +178,27 @@ for (const viewport of [
   });
 }
 
+test.describe('toque duplo', () => {
+  test.use({ hasTouch: true });
+
+  test('R-1 o segundo toque não aciona a lista nova, nos dois sentidos', async ({ page }) => {
+    // Sem o quadro girado, que o toque emulado abriria.
+    await page.goto('/?frame=0');
+    await expect(page.getByText('DOS.V 6.66')).toBeHidden({ timeout: 30_000 });
+    await ensureMenuOpen(page);
+    await page.waitForTimeout(500);
+    for (const [name, list] of [['GRIMÓRIO', GRIMOIRE], ['VOLTAR', MAIN]] as const) {
+      const box = (await titleMenu(page).getByRole('button', { name }).boundingBox())!;
+      const point = [box.x + box.width / 2, box.y + box.height / 2] as const;
+      await page.touchscreen.tap(...point);
+      await page.touchscreen.tap(...point);
+      await page.waitForTimeout(500);
+      expect(await itemNames(page)).toEqual([...list, 'Fechar']);
+      await expect(page.getByRole('dialog')).toHaveCount(1);
+    }
+  });
+});
+
 test('MD-3 MD-4 o foco inicial segue a campanha salva', async ({ page }) => {
   await openMainMenu(page);
   await expect(titleMenu(page).getByRole('button', { name: 'CAMPANHA' })).toBeFocused();

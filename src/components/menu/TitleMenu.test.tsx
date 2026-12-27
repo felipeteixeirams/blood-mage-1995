@@ -329,6 +329,42 @@ describe('menu', () => {
     expect(calledActions()).toEqual(['onOpenTalents']);
   });
 
+  it.each([
+    ['GRIMÓRIO', 'RECORDES', GRIMOIRE, 'onOpenHighScores'],
+    ['VOLTAR', 'AJUSTES', MAIN, 'onOpenSettings'],
+  ])('R-1 toque duplo em %s não aciona %s; um toque depois aciona', async (first, second, list, action) => {
+    let now = 10_000;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
+    // Toque e mouse chegam com `detail` > 0; `el.click()` é o caminho de teclado e gamepad.
+    const pointerTap = async (name: string) => {
+      await pointerDown(button(name));
+      await act(async () => button(name).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
+    };
+    if (first === 'VOLTAR') {
+      await pointerTap('GRIMÓRIO');
+      now += 1000;
+    }
+
+    await pointerTap(first);
+    now += 150;
+    await pointerTap(second);
+    expect(names()).toEqual(list);
+    expect(calledActions()).toEqual([]);
+
+    now += 250;
+    await pointerTap(second);
+    expect(calledActions()).toEqual([action]);
+    clock.mockRestore();
+  });
+
+  it('R-1 teclado e gamepad agem logo após a troca de lista', async () => {
+    await touch(button('GRIMÓRIO'));
+    await key('Enter');
+    await frame();
+    await tap(A);
+    expect(actions.onOpenTalents).toHaveBeenCalledTimes(2);
+  });
+
   it('MD-5 VOLTAR volta à lista principal e o X fecha o menu', async () => {
     await touch(button('GRIMÓRIO'));
     await touch(button('VOLTAR'));

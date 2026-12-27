@@ -30,6 +30,9 @@ const readStore = <T>(page: Page, select: (state: StoreState) => T): Promise<T> 
     select.toString(),
   );
 
+/** O menu ignora toques logo após trocar de lista (toque duplo). */
+const LIST_SWITCH_GUARD_MS = 400;
+
 const isPlaying = async (page: Page) => (await readStore(page, (s) => s.gameState)) === 'playing';
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name });
 
@@ -80,9 +83,13 @@ export async function clickMenu(page: Page, name: MenuName): Promise<void> {
   await ensureMenuOpen(page);
   if (GRIMOIRE.includes(name)) {
     const grimoire = titleMenu(page).getByRole('button', { name: 'GRIMÓRIO', exact: true });
-    if (await grimoire.isVisible()) await grimoire.click();
+    if (await grimoire.isVisible()) {
+      await grimoire.click();
+      await page.waitForTimeout(LIST_SWITCH_GUARD_MS);
+    }
   }
   await titleMenu(page).getByRole('button', { name, exact: true }).click();
   const effect = EFFECTS[name];
   if (effect) await expect.poll(() => effect(page), { timeout: 30_000 }).toBe(true);
+  if (name === 'GRIMÓRIO' || name === 'VOLTAR') await page.waitForTimeout(LIST_SWITCH_GUARD_MS);
 }
