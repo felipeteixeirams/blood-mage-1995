@@ -99,7 +99,7 @@ O precache guarda 77 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HT
 Testes: `src/pwaPrecache.test.ts` (build e `sw.js`: sem duplicata, com `.jpg` e `.gif`, revisão das fontes) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado; partida com o cache apagado).
 
 ### Outra janela em partida
-Quando uma janela confirma a versão nova, o cache antigo é apagado e a que está em partida segue na versão antiga. Por isso `src/App.tsx` carrega, no começo de cada partida, os módulos de todas as janelas que ela abre (`lazyMatchWindow`): inventário, talentos, prestígio, ajustes, observabilidade, teste de áudio, nível e fim de jogo. Pausa e recordes da partida já vêm com o app e o HUD. Se um deles falhar nesse momento, a janela tenta de novo ao abrir. **Janela nova usada na partida entra por `lazyMatchWindow`.**
+Quando uma janela confirma a versão nova, o cache antigo é apagado e a que está em partida segue na versão antiga. Por isso `src/App.tsx` carrega, no começo de cada partida, os módulos de todas as janelas que ela abre (`lazyMatchWindow`): inventário, talentos, prestígio, ajustes, observabilidade, teste de áudio, nível e fim de jogo. Pausa e recordes da partida já vêm com o app e o HUD. Se um deles falhar nesse momento, a janela tenta de novo ao abrir (conferido só no Chromium). **Janela nova usada na partida entra por `lazyMatchWindow`.**
 
 ### Limites conhecidos
 Janela que ficou na versão antiga depois de outra confirmar a nova, se o servidor já não tiver os arquivos antigos:
