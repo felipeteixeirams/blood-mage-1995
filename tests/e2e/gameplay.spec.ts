@@ -5,7 +5,7 @@ async function freezeAtMenu(page: import('@playwright/test').Page) {
   await page.clock.install({ time: new Date('2025-01-01T00:00:00Z') });
   await page.goto('/');
   await page.clock.runFor(6_000);
-  await expect(page.getByText('BLOODMAGE 1995')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: 'PRESSIONE PARA INICIAR' })).toBeVisible({ timeout: 10_000 });
 }
 
 test('game starts when ARCADE is pressed', async ({ page }) => {

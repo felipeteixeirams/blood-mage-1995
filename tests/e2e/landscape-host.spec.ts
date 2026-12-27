@@ -19,7 +19,7 @@ async function openGame(page: Page): Promise<Frame> {
   await page.goto('/');
   const handle = await page.locator('iframe').elementHandle();
   const frame = (await handle!.contentFrame())!;
-  await expect(frame.getByText('BLOODMAGE 1995')).toBeVisible({ timeout: 30_000 });
+  await expect(frame.getByRole('button', { name: 'PRESSIONE PARA INICIAR' })).toBeVisible({ timeout: 30_000 });
   return frame;
 }
 
@@ -90,10 +90,8 @@ test.describe('iPhone 13 em retrato', () => {
 
   test('PF-3 o toque aciona o elemento desenhado sob o dedo', async ({ page }) => {
     const frame = await openGame(page);
-    const isMuted = () => frame.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().isMuted);
-    const before = await isMuted();
     await ensureMenuOpen(frame);
-    const inner = await frame.getByRole('button', { name: 'Alternar Áudio' }).evaluate((element) => {
+    const inner = await frame.getByRole('button', { name: 'GRIMÓRIO' }).evaluate((element) => {
       element.scrollIntoView();
       const rect = element.getBoundingClientRect();
       return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -101,7 +99,7 @@ test.describe('iPhone 13 em retrato', () => {
     // Giro de 90 graus horário: o x interno desce a tela, o y interno vai para a esquerda.
     const screenWidth = await page.evaluate(() => window.innerWidth);
     await page.touchscreen.tap(screenWidth - inner.y, inner.x);
-    await expect.poll(isMuted).toBe(!before);
+    await expect(frame.getByRole('button', { name: 'VOLTAR' })).toBeVisible();
   });
 });
 
@@ -123,7 +121,7 @@ test.describe('desktop', () => {
     test(`PF-4 PF-5 abre sem iframe (${viewport.width}x${viewport.height})`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.goto('/');
-      await expect(page.getByText('BLOODMAGE 1995')).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole('button', { name: 'PRESSIONE PARA INICIAR' })).toBeVisible({ timeout: 30_000 });
       await expect(page.locator('iframe')).toHaveCount(0);
       await expect(page.getByText(ROTATE_TEXT)).toHaveCount(0);
     });

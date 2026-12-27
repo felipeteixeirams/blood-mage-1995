@@ -1,4 +1,4 @@
-/** UI-07: tela inicial e menu do título (TI-1 a TI-9 e TI-12) com a store real e gamepad falso. */
+/** UI-07 e UI-14: tela inicial e menu do título (TI-1 a TI-9, TI-12 e MD-1 a MD-5) com a store real e gamepad falso. */
 import { readFileSync } from 'node:fs';
 import { act, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -18,13 +18,16 @@ vi.mock('../../game/scenes/RecordsScene', () => ({ RecordsScene: class {}, BASE_
 
 import { useGamepadUINavigation } from '../../hooks/useGamepadUINavigation';
 import { useGameStore } from '../../store/gameStore';
-import { defaultSettings } from '../../utils/localStorage';
+import { defaultCampaignState, defaultSettings, saveCampaignState } from '../../utils/localStorage';
 import { soundEngine } from '../../utils/soundEngine';
 import { HighScoresModal } from '../HighScoresModal';
 import { MainMenu } from '../MainMenu';
 import { SettingsPanel } from '../SettingsPanel';
 
 const A = 0, B = 1, X = 2, Y = 3, SELECT = 8, START = 9, UP = 12, DOWN = 13;
+
+const MAIN = ['CONTINUAR', 'CAMPANHA', 'ARCADE', 'GRIMÓRIO', 'AJUSTES', 'Fechar'];
+const GRIMOIRE = ['TALENTOS', 'BESTIÁRIO', 'CONQUISTAS', 'RECORDES', 'VOLTAR', 'Fechar'];
 
 const actions = {
   onStartCampaign: vi.fn(),
@@ -58,7 +61,7 @@ let nextFrameId: number;
 const buttons = () => [...container.querySelectorAll('button')];
 const names = () => buttons().map((b) => b.getAttribute('aria-label') ?? b.textContent);
 const button = (name: string) => buttons()[names().indexOf(name)];
-const isMenu = () => container.querySelector('[role="dialog"][aria-label="Grimório & Opções"]') !== null;
+const isMenu = () => container.querySelector('[role="dialog"][aria-label="Menu principal"]') !== null;
 const focused = () => names()[buttons().indexOf(document.activeElement as HTMLButtonElement)];
 const calledActions = () => Object.entries(actions).filter(([, fn]) => fn.mock.calls.length > 0).map(([name]) => name);
 
@@ -106,7 +109,10 @@ async function openMenu() {
   expect(isMenu()).toBe(true);
 }
 
+const CAMPAIGN_KEY = 'bloodmage_1995_campaign_state';
+
 beforeEach(async () => {
+  localStorage.removeItem(CAMPAIGN_KEY);
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   frames = new Map();
   nextFrameId = 1;
@@ -133,16 +139,39 @@ afterEach(async () => {
 describe('tela inicial', () => {
   it('TI-1 só tem o convite, e o menu tem os itens na ordem da spec', async () => {
     expect(names()).toEqual(['PRESSIONE PARA INICIAR']);
-    expect(container.textContent).toContain('BLOODMAGE 1995');
+    // MD-8: sem o selo do canto.
+    expect(container.textContent).not.toContain('BLOODMAGE 1995');
 
     await openMenu();
 
-    expect(names()).toEqual([
-      'CONTINUAR', 'CAMPANHA', 'ARCADE', 'ÁRVORE DE TALENTOS', 'BESTIÁRIO & LORE', 'CONQUISTAS',
-      'RECORDES', 'AJUSTES', 'TESTE DE ÁUDIO', 'Alternar Áudio', 'Fechar',
-    ]);
-    expect(button('Alternar Áudio').textContent).toBe('SOM: LIGADO');
+    expect(names()).toEqual(MAIN);
   });
+
+  it('MD-1 o menu é uma lista única com os cinco itens, sem título', async () => {
+    await openMenu();
+    expect(names()).toEqual(MAIN);
+    const list = button('CONTINUAR').parentElement!;
+    expect([...list.querySelectorAll('button')]).toEqual(buttons().slice(0, 5));
+    expect(container.querySelector('h1, h2, h3')).toBeNull();
+    expect(useGameStore.getState().isTitleMenuOpen).toBe(true);
+    await key('Escape');
+    expect(useGameStore.getState().isTitleMenuOpen).toBe(false);
+  });
+
+  it('MD-3 com campanha salva o menu foca CONTINUAR', async () => {
+    saveCampaignState(defaultCampaignState);
+    await openMenu();
+    expect(focused()).toBe('CONTINUAR');
+  });
+
+  it.each([['ausente', null], ['ilegível', '{'], ['fora do esquema', '{"x":1}']])(
+    'MD-4 com campanha salva %s o menu foca CAMPANHA',
+    async (_name, raw) => {
+      if (raw !== null) localStorage.setItem(CAMPAIGN_KEY, raw);
+      await openMenu();
+      expect(focused()).toBe('CAMPANHA');
+    },
+  );
 
   it('TI-2 clique começado no botão abre o menu', async () => {
     await touch(buttons()[0]);
@@ -236,22 +265,89 @@ describe('menu', () => {
     ['CONTINUAR', 'onContinueGame'],
     ['CAMPANHA', 'onStartCampaign'],
     ['ARCADE', 'onStartArcade'],
-    ['ÁRVORE DE TALENTOS', 'onOpenTalents'],
-    ['CONQUISTAS', 'onOpenAchievements'],
-    ['RECORDES', 'onOpenHighScores'],
     ['AJUSTES', 'onOpenSettings'],
-    ['Alternar Áudio', 'onToggleMute'],
   ])('TI-6 clique em %s', async (name, action) => {
     await touch(button(name));
     expect(calledActions()).toEqual([action]);
   });
 
+  it('MD-5 GRIMÓRIO exibe os cinco itens do Grimório, com o foco em TALENTOS', async () => {
+    await touch(button('GRIMÓRIO'));
+    expect(names()).toEqual(GRIMOIRE);
+    expect(focused()).toBe('TALENTOS');
+  });
+
   it.each([
-    ['BESTIÁRIO & LORE', 'isBestiaryOpen'],
-    ['TESTE DE ÁUDIO', 'isSoundTestOpen'],
-  ] as const)('TI-6 clique em %s abre a janela', async (name, flag) => {
+    ['TALENTOS', 'onOpenTalents'],
+    ['CONQUISTAS', 'onOpenAchievements'],
+    ['RECORDES', 'onOpenHighScores'],
+  ])('TI-6 clique em %s', async (name, action) => {
+    await touch(button('GRIMÓRIO'));
     await touch(button(name));
-    expect(useGameStore.getState()[flag]).toBe(true);
+    expect(calledActions()).toEqual([action]);
+  });
+
+  it('TI-6 clique em BESTIÁRIO abre a janela', async () => {
+    await touch(button('GRIMÓRIO'));
+    await touch(button('BESTIÁRIO'));
+    expect(useGameStore.getState().isBestiaryOpen).toBe(true);
+  });
+
+  it.each(['Escape', 'o'])('MD-5 %s no Grimório volta à lista principal, com o foco em GRIMÓRIO', async (name) => {
+    await touch(button('GRIMÓRIO'));
+    await key(name);
+    expect(names()).toEqual(MAIN);
+    expect(focused()).toBe('GRIMÓRIO');
+  });
+
+  it.each([['B', B], ['Select', SELECT]])(
+    'MD-5 %s no Grimório volta só um nível, mesmo segurado',
+    async (_name, index) => {
+      await frame();
+      await touch(button('GRIMÓRIO'));
+      await press(index);
+      await frame();
+      await frame();
+      expect(names()).toEqual(MAIN);
+      expect(focused()).toBe('GRIMÓRIO');
+      await release(index);
+      await tap(index);
+      expect(isMenu()).toBe(false);
+    },
+  );
+
+  it('MD-5 o A segurado que abriu o Grimório não aciona TALENTOS', async () => {
+    await frame();
+    await key('ArrowDown');
+    await key('ArrowDown');
+    await press(A);
+    await frame();
+    expect(names()).toEqual(GRIMOIRE);
+    expect(calledActions()).toEqual([]);
+    await release(A);
+    await tap(A);
+    expect(calledActions()).toEqual(['onOpenTalents']);
+  });
+
+  it('MD-5 VOLTAR volta à lista principal e o X fecha o menu', async () => {
+    await touch(button('GRIMÓRIO'));
+    await touch(button('VOLTAR'));
+    expect(names()).toEqual(MAIN);
+    await touch(button('GRIMÓRIO'));
+    await touch(button('Fechar'));
+    expect(isMenu()).toBe(false);
+  });
+
+  it('MD-5 B da janela aberta pelo Grimório não volta à lista principal', async () => {
+    await touch(button('GRIMÓRIO'));
+    await patch({ isTalentsOpen: true });
+    await frame();
+    pad.buttons[B].pressed = true;
+    await patch({ isTalentsOpen: false });
+    await frame();
+    await frame();
+    expect(names()).toEqual(GRIMOIRE);
+    expect(focused()).toBe('TALENTOS');
   });
 
   it('TI-6 Fechar volta à tela inicial', async () => {
@@ -441,6 +537,45 @@ describe('com janela aberta', () => {
 
     await tap(B);
     expect(isMenu()).toBe(false);
+    click.mockRestore();
+    offsetParent.mockRestore();
+  });
+
+  it('MD-6 Teste de Áudio sobre os Ajustes: o B tem um dono só e não fecha o painel junto', async () => {
+    const offsetParent = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
+    HTMLElement.prototype.scrollIntoView = () => {};
+    const click = vi.spyOn(soundEngine, 'playButtonClick').mockImplementation(() => {});
+    const onClose = vi.fn(() => useGameStore.setState({ isSettingsOpen: false }));
+    function WithSettings() {
+      const isOpen = useGameStore((s) => s.isSettingsOpen);
+      return (
+        <>
+          <MainMenu {...actions} isMuted={false} isCampaignConfirmOpen={false} />
+          {isOpen && <SettingsPanel settings={defaultSettings} onUpdateSettings={vi.fn()} onClose={onClose} />}
+        </>
+      );
+    }
+    const soundTest = () => buttons().find((b) => b.textContent === 'Teste de Áudio')!;
+    await act(async () => root.render(<WithSettings />));
+    await openMenu();
+    await patch({ isSettingsOpen: true });
+    await frame();
+    await touch(soundTest());
+    expect(useGameStore.getState().isSoundTestOpen).toBe(true);
+    await frame();
+    click.mockClear();
+
+    await press(B);
+    await frame();
+    await frame();
+    expect(useGameStore.getState().isSoundTestOpen).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(click).toHaveBeenCalledTimes(1);
+
+    await release(B);
+    await tap(B);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(isMenu()).toBe(true);
     click.mockRestore();
     offsetParent.mockRestore();
   });

@@ -95,6 +95,9 @@ interface GameStore {
   setObservabilityOpen: (isOpen: boolean) => void;
   isSoundTestOpen: boolean;
   setSoundTestOpen: (isOpen: boolean) => void;
+  /** Menu do título aberto (lido pela TitleScene). */
+  isTitleMenuOpen: boolean;
+  setTitleMenuOpen: (isOpen: boolean) => void;
   isEditingHUD: boolean;
   setEditingHUD: (isEditing: boolean) => void;
   isQuickSettingsOpen: boolean;
@@ -697,6 +700,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setObservabilityOpen: (isOpen) => set({ isObservabilityOpen: isOpen }),
   isSoundTestOpen: false,
   setSoundTestOpen: (isOpen) => set({ isSoundTestOpen: isOpen }),
+  isTitleMenuOpen: false,
+  setTitleMenuOpen: (isOpen) => set({ isTitleMenuOpen: isOpen }),
   isEditingHUD: false,
   setEditingHUD: (isEditing) => set({ isEditingHUD: isEditing }),
   isQuickSettingsOpen: false,

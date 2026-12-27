@@ -7,6 +7,7 @@ import {
 } from "../../utils/uiTextures";
 import { generateUITextures } from "../../utils/textureGenerator";
 import { logger } from "../../utils/logger";
+import { useGameStore } from "../../store/gameStore";
 
 // Hybrid asset architecture (AGENTS.md): always try the real physical asset
 // first. Vite resolves these to hashed URLs at build time; if a file is
@@ -362,6 +363,11 @@ export class TitleScene extends Phaser.Scene {
     });
     const propTint = warmTint(0x7a6650, 0xb99a70, (a + 1) / 2);
     this.litProps.forEach((o) => o.setTint(propTint));
+
+    // O menu React desenha o próprio logo por cima.
+    const showLogo = !useGameStore.getState().isTitleMenuOpen;
+    this.logo.setVisible(showLogo);
+    this.logoGlow.setVisible(showLogo);
 
     this.logo.y = 226 + Math.sin(t * 1.1) * 3;
     this.logoGlow.setAlpha(0.22 + 0.12 * ((a + 1) / 2) + 0.05 * Math.sin(t * 2.2));

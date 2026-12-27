@@ -24,7 +24,7 @@ Opções do `SettingsPanel`, na ordem da tela (uma por linha de pelo menos 48 px
 
 | Grupo | Opções |
 |---|---|
-| Áudio | sliders `sfxVolume` e `bgmVolume` (0 a 1); chave `tinnitusEnabled` |
+| Áudio | chave Som (`isMuted`/`toggleMute` da store, não é campo de `GameSettings` e não persiste); sliders `sfxVolume` e `bgmVolume` (0 a 1); chave `tinnitusEnabled`; botão Teste de Áudio (abre o `SoundTestModal` por cima) |
 | Controles | seletor `controlsMode`; sliders `touchSensitivity` (0,5 a 2) e `virtualControlsOpacity` (0,2 a 1); seletor `virtualStickScale`; chaves `floatingStick` e `leftHandedMode` |
 | Imagem | seletores `language` e `contentIntensity`; chaves `crtFilter`, `fearDistortionEnabled`, `postProcessingEnabled`, `lowPerformanceParticles` e `minimapVisible` |
 

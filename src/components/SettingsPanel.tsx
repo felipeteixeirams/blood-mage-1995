@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { useGamepadUINavigation } from '../hooks/useGamepadUINavigation';
 import { languages, t } from '../i18n';
+import { useGameStore } from '../store/gameStore';
 import type { GameSettings, Language } from '../types/game';
 import { defaultSettings } from '../utils/localStorage';
 import { buildResetSettings } from '../utils/settingsReset';
@@ -109,6 +110,8 @@ const GROUPS: readonly { labelKey: string; options: readonly Option[] }[] = [
 ];
 
 const NOTICE_MS = 2_500;
+
+const ROW = 'flex min-h-[48px] items-center gap-3 border-b border-[#2a2229] py-1 last:border-b-0';
 
 const FOCUS_RING = 'outline-2 outline-transparent hover:outline-[#f0d8a8] focus:outline-[#f0d8a8]';
 const BUTTON = `min-h-[48px] rounded cursor-pointer touch-manipulation font-cinzel font-bold text-sm leading-tight ${FOCUS_RING}`;
@@ -227,7 +230,30 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onUpdate
     return () => clearTimeout(timer);
   }, [noticeCount]);
 
-  useGamepadUINavigation({ containerRef, onClose });
+  // Som e Teste de Áudio não são parte de `GameSettings`: vivem na store.
+  const isMuted = useGameStore((s) => s.isMuted);
+  const isSoundTestOpen = useGameStore((s) => s.isSoundTestOpen);
+  const soundTestRef = useRef<HTMLDivElement>(null);
+  const [resumeIndex, setResumeIndex] = useState(0);
+  const openSoundTest = (opener: HTMLButtonElement) => {
+    const store = useGameStore.getState();
+    if (store.isSoundTestOpen) return;
+    // O foco do gamepad volta ao botão que abriu, não ao começo do painel.
+    const focusable = [...(containerRef.current?.querySelectorAll('button, input') ?? [])];
+    setResumeIndex(Math.max(0, focusable.indexOf(opener)));
+    soundEngine.playButtonClick();
+    store.setSoundTestOpen(true);
+  };
+
+  useGamepadUINavigation({ containerRef, onClose, isActive: !isSoundTestOpen, defaultIndex: resumeIndex });
+  // O Teste de Áudio não trata gamepad: por cima deste painel, o B dele é daqui
+  // (o único botão ao alcance é o que o abriu).
+  useGamepadUINavigation({
+    containerRef: soundTestRef,
+    isActive: isSoundTestOpen,
+    onClose: () => useGameStore.getState().setSoundTestOpen(false),
+    startClicks: false,
+  });
 
   const language = settings.language ?? defaultSettings.language;
   const tr = (key: string) => t(key, undefined, language);
@@ -254,27 +280,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onUpdate
     if (option.type === 'switch') {
       const { key } = option;
       const isOn = settings[key] ?? defaultSettings[key] ?? false;
-      return (
-        <button
-          id={ids.id}
-          type="button"
-          role="switch"
-          aria-checked={isOn}
-          aria-labelledby={ids.labelId}
-          onClick={withClick(() => change({ [key]: !isOn }))}
-          className={`${BUTTON} ml-auto flex items-center justify-end gap-2 px-2`}
-        >
-          <span>{tr(isOn ? 'common.on' : 'common.off')}</span>
-          <span
-            aria-hidden="true"
-            className={`relative h-6 w-11 shrink-0 rounded-full border ${isOn ? 'border-[#E8C25E] bg-[#8C1F22]' : 'border-[#8f8a76] bg-[#1d1920]'}`}
-          >
-            <span
-              className={`absolute top-[3px] left-[3px] h-4 w-4 rounded-full transition-transform ${isOn ? 'translate-x-5 bg-[#FFF1D6]' : 'bg-[#8f8a76]'}`}
-            />
-          </span>
-        </button>
-      );
+      return renderSwitch(ids, isOn, () => change({ [key]: !isOn }));
     }
 
     const { key, choices } = option;
@@ -297,6 +303,41 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onUpdate
       </button>
     );
   };
+
+  const renderRow = (key: string, labelKey: string, control: (ids: ControlProps) => React.ReactNode) => {
+    const id = `${baseId}-${key}`;
+    const labelId = `${id}-label`;
+    return (
+      <div key={key} className={ROW}>
+        <label id={labelId} htmlFor={id} className="min-w-0 flex-1 text-sm break-words">
+          {tr(labelKey)}
+        </label>
+        <div className="flex w-[48%] shrink-0 items-center gap-2 text-sm">{control({ id, labelId })}</div>
+      </div>
+    );
+  };
+
+  const renderSwitch = (ids: ControlProps, isOn: boolean, toggle: () => void) => (
+    <button
+      id={ids.id}
+      type="button"
+      role="switch"
+      aria-checked={isOn}
+      aria-labelledby={ids.labelId}
+      onClick={withClick(toggle)}
+      className={`${BUTTON} ml-auto flex items-center justify-end gap-2 px-2`}
+    >
+      <span>{tr(isOn ? 'common.on' : 'common.off')}</span>
+      <span
+        aria-hidden="true"
+        className={`relative h-6 w-11 shrink-0 rounded-full border ${isOn ? 'border-[#E8C25E] bg-[#8C1F22]' : 'border-[#8f8a76] bg-[#1d1920]'}`}
+      >
+        <span
+          className={`absolute top-[3px] left-[3px] h-4 w-4 rounded-full transition-transform ${isOn ? 'translate-x-5 bg-[#FFF1D6]' : 'bg-[#8f8a76]'}`}
+        />
+      </span>
+    </button>
+  );
 
   return (
     <div
@@ -339,21 +380,24 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onUpdate
             >
               {tr(group.labelKey)}
             </h3>
-            {group.options.map((option) => {
-              const id = `${baseId}-${option.key}`;
-              const labelId = `${id}-label`;
-              return (
-                <div
-                  key={option.key}
-                  className="flex min-h-[48px] items-center gap-3 border-b border-[#2a2229] py-1 last:border-b-0"
+            {group.labelKey === 'settings.audio' &&
+              renderRow('sound', 'settings.sound', (ids) =>
+                renderSwitch(ids, !isMuted, () => useGameStore.getState().toggleMute()),
+              )}
+            {group.options.map((option) =>
+              renderRow(option.key, option.labelKey, (ids) => renderControl(option, ids)),
+            )}
+            {group.labelKey === 'settings.audio' && (
+              <div ref={soundTestRef} className={ROW}>
+                <button
+                  type="button"
+                  onClick={(e) => openSoundTest(e.currentTarget)}
+                  className={`${BUTTON} w-full border border-[#6b5a3a] bg-[#17131A] px-3`}
                 >
-                  <label id={labelId} htmlFor={id} className="min-w-0 flex-1 text-sm break-words">
-                    {tr(option.labelKey)}
-                  </label>
-                  <div className="flex w-[48%] shrink-0 items-center gap-2 text-sm">{renderControl(option, { id, labelId })}</div>
-                </div>
-              );
-            })}
+                  {tr('settings.soundTest')}
+                </button>
+              </div>
+            )}
           </section>
         ))}
       </div>

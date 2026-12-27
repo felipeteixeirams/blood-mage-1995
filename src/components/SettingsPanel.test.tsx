@@ -304,12 +304,12 @@ it('AJ-2 agrupa em Áudio, Controles e Imagem, na ordem da tabela, uma opção p
     [...section.querySelectorAll('label')].map((label) => label.textContent),
   ]);
   expect(groups).toEqual([
-    ['Áudio', [s.sfxVolume, s.bgmVolume, s.tinnitus]],
+    ['Áudio', [s.sound, s.sfxVolume, s.bgmVolume, s.tinnitus]],
     ['Controles', [s.controlsMode, s.touchSensitivity, s.virtualControlsOpacity, s.virtualStickScale, s.floatingStick, s.leftHandedMode]],
     ['Imagem', [s.language, s.contentIntensity, s.crtFilter, s.fearDistortion, s.postProcessing, s.lowPerformanceParticles, 'Mostrar Minimapa']],
   ]);
   const rows = all('section label').map((label) => label.parentElement!);
-  expect(new Set(rows).size).toBe(16);
+  expect(new Set(rows).size).toBe(17);
   for (const row of rows) {
     expect(row.className).toContain('min-h-[48px]');
     expect(row.querySelectorAll('input, button')).toHaveLength(1);
@@ -318,7 +318,7 @@ it('AJ-2 agrupa em Áudio, Controles e Imagem, na ordem da tabela, uma opção p
 
 it('AJ-3 só opções booleanas têm chave liga/desliga', async () => {
   await mount();
-  expect(all('[role="switch"]').map(nameOf)).toEqual(SWITCHES.map(([, label]) => label));
+  expect(all('[role="switch"]').map(nameOf)).toEqual([s.sound, ...SWITCHES.map(([, label]) => label)]);
 });
 
 it('AJ-6 trocar o idioma atualiza todos os textos', async () => {
@@ -393,6 +393,32 @@ it('setas e espaço não chegam aos atalhos do Phaser na window; as outras tecla
   await press('m');
   expect(onKey).toHaveBeenCalledOnce();
   window.removeEventListener('keydown', onKey);
+});
+
+describe('UI-14 áudio que saiu do menu', () => {
+  beforeEach(() => useGameStore.setState({ isMuted: false, isSoundTestOpen: false }));
+
+  it('MD-6 a chave Som liga e desliga o áudio', async () => {
+    const toggle = vi.spyOn(soundEngine, 'toggleMute').mockReturnValueOnce(true).mockReturnValueOnce(false);
+    await mount();
+    const sound = () => find('button[role="switch"]', s.sound);
+    expect(sound().getAttribute('aria-checked')).toBe('true');
+
+    await click(sound());
+    expect(useGameStore.getState().isMuted).toBe(true);
+    expect(sound().getAttribute('aria-checked')).toBe('false');
+    await click(sound());
+    expect(useGameStore.getState().isMuted).toBe(false);
+    expect(toggle).toHaveBeenCalledTimes(2);
+    expect(onUpdateSettings).not.toHaveBeenCalled();
+  });
+
+  it('MD-6 o botão Teste de Áudio abre a janela e não fecha os Ajustes', async () => {
+    await mount();
+    await click(button(s.soundTest));
+    expect(useGameStore.getState().isSoundTestOpen).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });
 
 it('AJ-8 a SettingsScene não tem texto nem input', () => {

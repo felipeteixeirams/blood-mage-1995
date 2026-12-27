@@ -11,7 +11,7 @@ const TALL = { width: 1280, height: 720 };
 /** Abre a janela pelo store, já no menu, e devolve a camada dela. */
 async function openModal(page: Page, setter: Setter): Promise<Locator> {
   await page.goto('/?frame=0');
-  await expect(page.getByText('BLOODMAGE 1995')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'PRESSIONE PARA INICIAR' })).toBeVisible({ timeout: 60_000 });
   await page.evaluate((name) => (window as unknown as GameWindow).useGameStore.getState()[name](true), setter);
   const overlay = page.locator('div.fixed.inset-0.z-50');
   await expect(overlay).toBeVisible();

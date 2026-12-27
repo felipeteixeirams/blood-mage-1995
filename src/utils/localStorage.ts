@@ -795,6 +795,17 @@ const CampaignStateSchema = z.object({
   starterChestOpened: z.boolean().optional().catch(false),
 }).strict();
 
+/** Há campanha salva: a chave existe e é válida. */
+export function hasSavedCampaign(): boolean {
+  try {
+    const raw = localStorage.getItem(CAMPAIGN_STATE_KEY);
+    return raw !== null && CampaignStateSchema.safeParse(JSON.parse(raw)).success;
+  } catch (e) {
+    logger.warn('PERSISTENCE', 'Failed to read campaign state', e);
+    return false;
+  }
+}
+
 export function loadCampaignState(): PersistedCampaignState {
   try {
     const raw = localStorage.getItem(CAMPAIGN_STATE_KEY);

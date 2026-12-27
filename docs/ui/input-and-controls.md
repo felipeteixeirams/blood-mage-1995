@@ -46,8 +46,9 @@ Movimento: `PlayerInputSystem`. `handleGamepadInput`: direito mira (só aplica s
 | Menus React (`useGamepadUINavigation`) | Esc fecha (`ModalBase`; em jogo, `closeTopWindow`, que também fecha o painel "Skills no HUD" (`isSkillEditorOpen`), e sem janela alterna a pausa) | D-Pad ou analógico esq. (limiar 0,5, passo 220 ms) move; A ou Start clica (com `startClicks: false`, só A); B chama `onClose`; usa o primeiro dos 4 primeiros slots conectado; `playButtonClick` a cada passo |
 | Pausa (`PauseMenu`) e suas janelas do HUD (Recordes, Ajustes Rápidos, Skills no HUD) | Esc continua a partida; nas janelas, fecha e volta à pausa | foco inicial em CONTINUAR; A clica; na pausa, Start continua a partida e B não age; nas janelas, B fecha e Start não age |
 | Tela inicial | qualquer tecla abre o menu, sem outra ação (exceto Shift, Ctrl, Alt, Meta, CapsLock, F1 a F12, repetição e combinações com Ctrl/Alt/Meta) | A, Y ou Select: abre o menu; Start: Campanha; X: Arcade; D-Pad e B: nada |
-| Menu do título | setas movem o foco em ciclo; Enter ou Espaço aciona; C: Continuar; P: Campanha; O ou Esc volta à tela inicial; M: Teste de Áudio (atalho global) | D-Pad move o foco (inicial: CAMPANHA); A/Start aciona; B/Select volta; X e Y: nada |
-| Título com janela aberta | ignorado (a janela trata o Esc) | ignorado, exceto B, que fecha o Teste de Áudio; as demais (Recordes e Ajustes inclusive) tratam o próprio B |
+| Menu do título | setas movem o foco em ciclo; Enter ou Espaço aciona; C: Continuar; P: Campanha; O ou Esc volta um nível (do Grimório à lista principal, dela à tela inicial); M: Teste de Áudio (atalho global) | D-Pad move o foco (inicial: CONTINUAR com campanha salva, senão CAMPANHA); A/Start aciona; B/Select volta um nível; X e Y: nada |
+| Título com janela aberta | ignorado (a janela trata o Esc) | ignorado, exceto B, que fecha o Teste de Áudio aberto sem os Ajustes; as demais (Recordes e Ajustes inclusive) tratam o próprio B |
+| Teste de Áudio sobre os Ajustes | Esc fecha o Teste de Áudio | B fecha só o Teste de Áudio (dono: `SettingsPanel`, inclusive na pausa) e o foco volta ao botão que o abriu |
 
 No título e em `useGamepadUINavigation`, um botão já segurado quando a tela ou janela aparece só vale depois de solto. No menu, O não abre a Observabilidade (`App.tsx`).
 

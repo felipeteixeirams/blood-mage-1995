@@ -97,7 +97,7 @@ for (const viewport of [
 
         // AJ-2: caixas reais, não só a classe.
         const rows = await list(page).locator('label').evaluateAll((all) => all.map((el) => el.parentElement!.offsetHeight));
-        expect(rows).toHaveLength(16);
+        expect(rows).toHaveLength(17);
         expect(Math.min(...rows)).toBeGreaterThanOrEqual(48);
         for (const button of await modal(page).locator('button').all()) {
           const box = (await button.boundingBox())!;

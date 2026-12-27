@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 /** Leva o jogo direto à tela de morte (usa o servidor de desenvolvimento do Vite). */
 async function die(page: Page) {
   await page.goto('/?frame=0');
-  await expect(page.getByText('BLOODMAGE 1995')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'PRESSIONE PARA INICIAR' })).toBeVisible({ timeout: 15_000 });
   await page.evaluate(async () => {
     const storePath = '/src/store/gameStore.ts';
     const { useGameStore } = await import(/* @vite-ignore */ storePath);

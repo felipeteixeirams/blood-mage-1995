@@ -37,7 +37,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `game-over-mobile.spec.ts` | 3 | Tela de morte em 667x375 e 844x390 (botões visíveis) e leiaute em 1280x720 |
 | `main-menu.spec.ts` | 9 | Splash, tela inicial, menu principal e botões por nome |
 | `gameplay.spec.ts` | 1 | Congela o relógio, aciona `ARCADE` no menu e espera `#phaser-container canvas` |
-| `menu.spec.ts` | 29 | UI-09 (ME-1 a ME-3) e Grimório (GO-1 a GO-8 em 568x320, 844x390 e 1280x720) |
+| `menu.spec.ts` | 27 | UI-09 (ME-1 a ME-3) e UI-14 (lista única: MD-1 a MD-5, MD-7 e MD-8 em 568x320, 844x390 e 1280x720) |
 | `settings.spec.ts` | 17 | Ajustes em React (UI-02): só a lista rola, sem sobreposição nem texto estourando em 568x320, 844x390 e 1280x720 (pt-BR e en-US), slider por mouse, teclado e toque (inclusive o gesto cancelado pela rolagem), e fechar por botão ou B |
 | `gamepad-menu.spec.ts` | 8 | Tela inicial e menu com gamepad falso, inclusive botão segurado na abertura |
 | `gamepad-pause.spec.ts` | 2 | Gamepad falso em jogo: analógico move; Esc e Start alternam a pausa, sem clicar no botão focado; Ajustes Rápidos abertos pela pausa voltam a ela; I, T e P |
@@ -51,7 +51,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 
 ## Menu principal
 
-A tela inicial e o menu são React (`src/components/menu/`). Os auxiliares de `tests/e2e/helpers/menu.ts` (`openStartScreen`, `ensureMenuOpen`, `openMainMenu`, `clickMenu`) acham os botões pelo nome acessível, sem coordenadas do canvas.
+A tela inicial e o menu são React (`src/components/menu/`). Os auxiliares de `tests/e2e/helpers/menu.ts` (`openStartScreen`, `ensureMenuOpen`, `openMainMenu`, `clickMenu`) acham os botões pelo nome acessível, sem coordenadas do canvas. `clickMenu` de um item do Grimório abre GRIMÓRIO antes.
 
 ## Ganchos de teste que existem no código
 

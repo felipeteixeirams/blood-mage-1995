@@ -61,6 +61,8 @@ export const ptBR = {
     languagePtBR: 'Português (BR)',
     languageEnUS: 'English (US)',
     audio: 'Áudio',
+    sound: 'Som',
+    soundTest: 'Teste de Áudio',
     sfxVolume: 'Volume dos Efeitos (SFX)',
     bgmVolume: 'Volume da Música (BGM)',
     graphics: 'Gráficos e FX',

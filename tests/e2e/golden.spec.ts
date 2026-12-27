@@ -16,7 +16,7 @@ async function freezeAtMenu(page: import('@playwright/test').Page) {
   // Advance through splash (6 lines * 250ms) + fade outs; runFor leaves the clock
   // paused, which freezes requestAnimationFrame and makes Phaser frames deterministic.
   await page.clock.runFor(BOOT_MS);
-  await expect(page.getByText('BLOODMAGE 1995')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: 'PRESSIONE PARA INICIAR' })).toBeVisible({ timeout: 10_000 });
 }
 
 test('main menu golden screenshot', async ({ page }) => {

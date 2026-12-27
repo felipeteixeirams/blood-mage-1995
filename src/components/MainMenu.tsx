@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ShieldAlert } from 'lucide-react';
 import { motion } from 'motion/react';
 import { soundEngine } from '../utils/soundEngine';
 import Phaser from 'phaser';
@@ -17,6 +16,7 @@ interface MainMenuProps {
   onOpenAchievements: () => void;
   onOpenTalents?: () => void;
   onOpenBestiary?: () => void;
+  /** Recebidas do App e sem uso aqui: o som fica nos Ajustes, direto na store. */
   isMuted: boolean;
   onToggleMute: () => void;
   /** Aviso "Recomeçar Campanha", que vive no App e não na store. */
@@ -24,10 +24,11 @@ interface MainMenuProps {
 }
 
 // B fecha as janelas que não tratam gamepad.
-// As demais (Recordes e Ajustes inclusive) tratam o próprio B.
+// As demais (Recordes e Ajustes inclusive) tratam o próprio B; com os Ajustes
+// abertos, o B do Teste de Áudio por cima deles é do SettingsPanel.
 function closeWindowWithoutGamepad(): void {
   const store = useGameStore.getState();
-  if (!store.isSoundTestOpen) return;
+  if (!store.isSoundTestOpen || store.isSettingsOpen) return;
   store.setSoundTestOpen(false);
   soundEngine.playButtonClick();
 }
@@ -41,11 +42,9 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onOpenAchievements,
   onOpenBestiary,
   onOpenTalents,
-  isMuted,
-  onToggleMute,
   isCampaignConfirmOpen,
 }) => {
-  const { setBestiaryOpen, setTalentsOpen, setSoundTestOpen } = useGameStore.getState();
+  const { setBestiaryOpen, setTalentsOpen, setTitleMenuOpen } = useGameStore.getState();
   const hasStoreWindow = useGameStore(
     (s) =>
       s.isSettingsOpen ||
@@ -61,6 +60,12 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const isWindowOpen = hasStoreWindow || isCampaignConfirmOpen;
   const [screen, setScreen] = useState<'start' | 'menu'>('start');
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // A TitleScene esconde o logo dela enquanto o menu, que tem o próprio, está aberto.
+  useEffect(() => {
+    setTitleMenuOpen(screen === 'menu');
+    return () => setTitleMenuOpen(false);
+  }, [screen, setTitleMenuOpen]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -94,21 +99,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       transition={{ duration: 0.5, ease: "easeOut" }}
       className="relative w-full h-full min-h-screen bg-[#0b0a09] flex items-center justify-center overflow-hidden select-none"
     >
-      {/* 1. Arte animada do título (canvas Phaser) */}
-      <div
-        ref={containerRef}
-        className="absolute inset-0 w-full h-full flex items-center justify-center z-0"
-      />
+      {/* 1. Arte animada do título (canvas Phaser). Quem centraliza é o `autoCenter`
+          do Phaser: centralizar também por flex deslocava a arte para o lado. */}
+      <div ref={containerRef} className="absolute inset-0 w-full h-full z-0" />
 
-      {/* 2. Etiqueta do jogo */}
-      <div className="absolute top-4 left-4 z-20 pointer-events-none">
-        <div className="flex items-center gap-2 bg-black/80 px-3 py-1.5 rounded border border-[#3a2d1d] shadow-sm">
-          <ShieldAlert className="w-4 h-4 text-red-500 animate-pulse" />
-          <span className="text-xs font-pixel text-[#a88d5b]">BLOODMAGE 1995</span>
-        </div>
-      </div>
-
-      {/* 3. Convite ou menu */}
+      {/* 2. Convite ou menu */}
       {screen === 'start' ? (
         <StartScreen
           isWindowOpen={isWindowOpen}
@@ -123,7 +118,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       ) : (
         <TitleMenu
           isWindowOpen={isWindowOpen}
-          isMuted={isMuted}
           onContinueGame={onContinueGame}
           onStartCampaign={onStartCampaign}
           onStartArcade={onStartArcade}
@@ -132,8 +126,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           onOpenAchievements={onOpenAchievements}
           onOpenHighScores={onOpenHighScores}
           onOpenSettings={onOpenSettings}
-          onOpenSoundTest={() => setSoundTestOpen(true)}
-          onToggleMute={onToggleMute}
           onBack={() => setScreen('start')}
           onCloseWindow={closeWindowWithoutGamepad}
         />

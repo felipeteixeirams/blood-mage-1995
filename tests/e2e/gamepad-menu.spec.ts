@@ -97,7 +97,9 @@ test('GM-3 A segurado abre os Talentos e não os fecha', async ({ page }) => {
   await tap(page, 'Y');
   await tap(page, 'DOWN');
   await tap(page, 'DOWN');
-  await expect(titleMenu(page).getByRole('button', { name: 'ÁRVORE DE TALENTOS' })).toBeFocused();
+  await expect(titleMenu(page).getByRole('button', { name: 'GRIMÓRIO' })).toBeFocused();
+  await tap(page, 'A');
+  await expect(titleMenu(page).getByRole('button', { name: 'TALENTOS' })).toBeFocused();
   await setButton(page, 'A', true);
   await expect(page.getByRole('heading', { name: 'Árvore de Talentos' })).toBeVisible();
   await page.waitForTimeout(1_000);
@@ -108,7 +110,7 @@ test('GM-3 A segurado abre os Talentos e não os fecha', async ({ page }) => {
 
 test('GM-3 B fecha os Talentos e o menu continua aberto', async ({ page }) => {
   await openStartWithPad(page);
-  await clickMenu(page, 'ÁRVORE DE TALENTOS');
+  await clickMenu(page, 'TALENTOS');
   await expect(page.getByRole('heading', { name: 'Árvore de Talentos' })).toBeVisible();
   await page.waitForTimeout(300);
 

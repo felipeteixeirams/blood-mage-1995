@@ -1,11 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import titleLogoUrl from '../../assets/ui/title-logo.png';
+import { hasSavedCampaign } from '../../utils/localStorage';
 import { soundEngine } from '../../utils/soundEngine';
 import { hasModifier, useTitleInput } from './useTitleInput';
 
 export interface TitleMenuProps {
   isWindowOpen: boolean;
-  isMuted: boolean;
   onContinueGame: () => void;
   onStartCampaign: () => void;
   onStartArcade: () => void;
@@ -14,46 +15,83 @@ export interface TitleMenuProps {
   onOpenAchievements: () => void;
   onOpenHighScores: () => void;
   onOpenSettings: () => void;
-  onOpenSoundTest: () => void;
-  onToggleMute: () => void;
   onBack: () => void;
   onCloseWindow: () => void;
 }
 
 interface MenuItem {
   label: string;
-  ariaLabel?: string;
   action: () => void;
 }
 
-/** CAMPANHA. */
-const INITIAL_INDEX = 1;
+type List = 'main' | 'grimoire';
 
-/** Coluna esquerda: CONTINUAR, CAMPANHA e ARCADE. */
-const PLAY_COUNT = 3;
+const CONTINUE_INDEX = 0;
+const CAMPAIGN_INDEX = 1;
+/** Posição de GRIMÓRIO na lista principal, para o foco voltar a ele. */
+const GRIMOIRE_INDEX = 3;
 
-const FOCUS_RING = 'outline-2 outline-transparent hover:outline-[#f0d8a8] focus:outline-[#f0d8a8]';
-const BUTTON_BASE = `w-full shrink-0 px-3 py-2 rounded border font-pixel text-xs cursor-pointer touch-manipulation ${FOCUS_RING}`;
-const PLAY_STYLE = `${BUTTON_BASE} min-h-[56px] border-[#D4AF37] bg-[#8C1F22] text-[#FFF1D6]`;
-const ITEM_STYLE = `${BUTTON_BASE} min-h-[48px] border-[#6b5a3a] bg-[#17131A] text-[#E8E2D4]`;
+/** Gota em pixel art 9x14: cada linha é `[x, largura]`. */
+const DROP_ROWS: readonly (readonly [number, number])[] = [
+  [4, 1], [4, 1], [3, 3], [3, 3], [2, 5], [2, 5], [1, 7], [1, 7], [0, 9], [0, 9], [0, 9], [1, 7], [2, 5],
+];
+
+const BloodDrop: React.FC = () => (
+  <svg aria-hidden="true" viewBox="-1 -1 11 15" shapeRendering="crispEdges" className="title-drop">
+    {DROP_ROWS.map(([x, width], y) => (
+      <rect key={`edge-${y}`} x={x - 1} y={y - 1} width={width + 2} height={3} fill="#170203" />
+    ))}
+    {DROP_ROWS.map(([x, width], y) => (
+      <rect key={y} x={x} y={y} width={width} height={1} fill="#c4161c" />
+    ))}
+    <rect x={2} y={8} width={1} height={3} fill="#ff9a86" />
+  </svg>
+);
+
+/** A Press Start 2P desenha "Ó" e "Á" encolhidos: vai a letra sem acento, e o acento é um bloco por CSS. */
+const MenuLabel: React.FC<{ label: string }> = ({ label }) => {
+  const accent = label.search(/[ÁÓ]/);
+  return (
+    <span className="title-label">
+      <span className="title-text">{label.replace('Ó', 'O').replace('Á', 'A')}</span>
+      {accent >= 0 && <span aria-hidden="true" className="title-accent" style={{ left: `${accent + 0.31}em` }} />}
+    </span>
+  );
+};
 
 export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
-  const { isWindowOpen, isMuted, onContinueGame, onStartCampaign, onBack, onCloseWindow } = props;
+  const { isWindowOpen, onContinueGame, onStartCampaign, onBack, onCloseWindow } = props;
+  // Lido uma vez, ao abrir o menu.
+  const [initialIndex] = useState(() => (hasSavedCampaign() ? CONTINUE_INDEX : CAMPAIGN_INDEX));
+  const [list, setList] = useState<List>('main');
+  const [focusedIndex, setFocusedIndex] = useState(initialIndex);
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
-  const focusedIndexRef = useRef(INITIAL_INDEX);
+  const focusedIndexRef = useRef(initialIndex);
 
-  const items: MenuItem[] = [
-    { label: 'CONTINUAR', action: onContinueGame },
-    { label: 'CAMPANHA', action: onStartCampaign },
-    { label: 'ARCADE', action: props.onStartArcade },
-    { label: 'ÁRVORE DE TALENTOS', action: props.onOpenTalents },
-    { label: 'BESTIÁRIO & LORE', action: props.onOpenBestiary },
-    { label: 'CONQUISTAS', action: props.onOpenAchievements },
-    { label: 'RECORDES', action: props.onOpenHighScores },
-    { label: 'AJUSTES', action: props.onOpenSettings },
-    { label: 'TESTE DE ÁUDIO', action: props.onOpenSoundTest },
-    { label: `SOM: ${isMuted ? 'DESLIGADO' : 'LIGADO'}`, ariaLabel: 'Alternar Áudio', action: props.onToggleMute },
-  ];
+  const openList = (next: List, index: number) => {
+    focusedIndexRef.current = index;
+    setFocusedIndex(index);
+    setList(next);
+  };
+  const openGrimoire = () => openList('grimoire', 0);
+  const openMain = () => openList('main', GRIMOIRE_INDEX);
+
+  const items: MenuItem[] =
+    list === 'main'
+      ? [
+          { label: 'CONTINUAR', action: onContinueGame },
+          { label: 'CAMPANHA', action: onStartCampaign },
+          { label: 'ARCADE', action: props.onStartArcade },
+          { label: 'GRIMÓRIO', action: openGrimoire },
+          { label: 'AJUSTES', action: props.onOpenSettings },
+        ]
+      : [
+          { label: 'TALENTOS', action: props.onOpenTalents },
+          { label: 'BESTIÁRIO', action: props.onOpenBestiary },
+          { label: 'CONQUISTAS', action: props.onOpenAchievements },
+          { label: 'RECORDES', action: props.onOpenHighScores },
+          { label: 'VOLTAR', action: openMain },
+        ];
   const closeIndex = items.length;
 
   const run = (action: () => void) => {
@@ -69,12 +107,12 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
   const focusNext = () => moveFocus(1);
   const focusPrevious = () => moveFocus(-1);
   const clickFocused = () => buttonsRef.current[focusedIndexRef.current]?.click();
-  const goBack = () => run(onBack);
+  const goBack = () => run(list === 'grimoire' ? openMain : onBack);
 
-  // Foco ao abrir o menu e ao voltar de uma janela (que o tirou daqui).
+  // Foco ao abrir o menu, ao trocar de lista e ao voltar de uma janela (que o tirou daqui).
   useEffect(() => {
     if (!isWindowOpen) buttonsRef.current[focusedIndexRef.current]?.focus();
-  }, [isWindowOpen]);
+  }, [isWindowOpen, list]);
 
   useTitleInput({
     isWindowOpen,
@@ -111,48 +149,43 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
     },
     onFocus: () => {
       focusedIndexRef.current = index;
+      setFocusedIndex(index);
     },
     onClick: () => run(action),
   });
 
-  const renderItem = (item: MenuItem, index: number) => (
-    <button
-      key={index}
-      {...buttonProps(index, item.action)}
-      aria-label={item.ariaLabel}
-      className={index < PLAY_COUNT ? PLAY_STYLE : ITEM_STYLE}
-    >
-      {item.label}
-    </button>
-  );
-
   return (
     <div
       role="dialog"
-      aria-label="Grimório & Opções"
+      aria-label="Menu principal"
       inert={isWindowOpen}
       onPointerDown={(e) => {
         e.stopPropagation();
         e.nativeEvent.stopImmediatePropagation();
       }}
-      className="fixed inset-0 z-40 flex flex-col gap-2 bg-[#0E0B10] text-[#E8E2D4] select-none pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]"
+      className="title-menu fixed inset-0 z-40 select-none"
     >
-      <h2 className="h-12 shrink-0 px-14 flex items-center justify-center text-center font-cinzel font-bold text-lg text-[#E8C25E]">
-        GRIMÓRIO & OPÇÕES
-      </h2>
-      <div className="mx-auto w-full max-w-3xl flex-1 min-h-0 grid grid-cols-2 grid-rows-[minmax(0,1fr)] gap-3">
-        <div className="flex flex-col gap-2 p-1">{items.slice(0, PLAY_COUNT).map(renderItem)}</div>
-        <div className="min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-2 p-1">
-          {items.slice(PLAY_COUNT).map((item, offset) => renderItem(item, PLAY_COUNT + offset))}
-        </div>
+      <img src={titleLogoUrl} alt="Bloodmage 1995" draggable={false} className="title-logo" />
+      <div className="title-list">
+        {items.map((item, index) => (
+          <button
+            // A lista na chave: trocar de lista recria os botões.
+            key={`${list}-${index}`}
+            {...buttonProps(index, item.action)}
+            aria-label={item.label}
+            data-focused={index === focusedIndex}
+            className="title-item"
+          >
+            <span className="relative">
+              {index === focusedIndex && <BloodDrop />}
+              <MenuLabel label={item.label} />
+            </span>
+          </button>
+        ))}
       </div>
-      {/* Último no DOM para manter a ordem de foco; desenhado no canto do cabeçalho. */}
-      <button
-        {...buttonProps(closeIndex, onBack)}
-        aria-label="Fechar"
-        className={`absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] w-12 h-12 flex items-center justify-center rounded border border-[#6b5a3a] bg-[#17131A] text-[#E8E2D4] cursor-pointer touch-manipulation ${FOCUS_RING}`}
-      >
-        <X className="w-5 h-5" />
+      {/* Último no DOM para manter a ordem de foco; desenhado no canto. */}
+      <button {...buttonProps(closeIndex, onBack)} aria-label="Fechar" className="title-close">
+        <X aria-hidden="true" strokeWidth={5} strokeLinecap="square" className="w-5 h-5" />
       </button>
     </div>
   );

@@ -1,8 +1,8 @@
-/** UI-09: cada ação do menu principal pelo nome (ME-1 a ME-3). */
+/** UI-09 e UI-14: cada ação do menu principal pelo nome (ME-1 a ME-3) e o desenho da lista (MD-1 a MD-5, MD-7, MD-8). */
 import { existsSync } from 'node:fs';
 import { chromium, test, expect, type Page } from '@playwright/test';
 import type { useGameStore } from '../../src/store/gameStore';
-import { clickMenu, openMainMenu, titleMenu } from './helpers/menu';
+import { clickMenu, ensureMenuOpen, openMainMenu, openStartScreen, titleMenu } from './helpers/menu';
 
 type GameWindow = Window & { useGameStore: typeof useGameStore };
 
@@ -48,35 +48,29 @@ for (const [name, title] of [
   });
 }
 
-/** UI-08: menu "Grimório & Opções" em duas colunas (GO-1 a GO-8). */
-const PLAY = ['CONTINUAR', 'CAMPANHA', 'ARCADE'];
+/** UI-14: lista única sobre a arte do título. */
+const MAIN = ['CONTINUAR', 'CAMPANHA', 'ARCADE', 'GRIMÓRIO', 'AJUSTES'];
+const GRIMOIRE = ['TALENTOS', 'BESTIÁRIO', 'CONQUISTAS', 'RECORDES', 'VOLTAR'];
 
-/** Razão de contraste WCAG entre a cor do texto e o primeiro fundo opaco de cada elemento. */
-const contrastRatios = (elements: Element[]) => {
-  const rgba = (color: string) => color.match(/[\d.]+/g)!.map(Number);
-  const luminance = (color: string) => {
-    const [r, g, b] = rgba(color).map((channel) => {
-      const c = channel / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  return elements.map((element) => {
-    const text = getComputedStyle(element).color;
-    let node: Element = element;
-    while ((rgba(getComputedStyle(node).backgroundColor)[3] ?? 1) < 1) node = node.parentElement!;
-    const background = getComputedStyle(node).backgroundColor;
-    // Só rgb()/rgba(): outro formato daria uma razão errada sem falhar.
-    if (!text.startsWith('rgb') || !background.startsWith('rgb')) return 0;
-    const [dark, light] = [luminance(text), luminance(background)].sort((a, b) => a - b);
-    return (light + 0.05) / (dark + 0.05);
-  });
-};
+const itemNames = (page: Page) =>
+  titleMenu(page)
+    .getByRole('button')
+    .evaluateAll((all) => all.map((el) => el.getAttribute('aria-label')));
 
 /** O centro do elemento está dentro dele (nada por cima) e na tela. */
 const isOnTop = (element: Element) => {
   const { left, top, width, height } = element.getBoundingClientRect();
   return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+};
+
+/** Distância, em px, do centro da arte ao centro da tela. */
+const artOffset = async (page: Page) => {
+  const box = (await page.locator('canvas').boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  return {
+    x: Math.abs(box.x + box.width / 2 - width / 2),
+    y: Math.abs(box.y + box.height / 2 - height / 2),
+  };
 };
 
 for (const viewport of [
@@ -87,29 +81,62 @@ for (const viewport of [
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
-    test.beforeEach(async ({ page }) => {
+    test('MD-7 o centro da arte coincide com o da tela, na tela inicial e no menu', async ({ page }) => {
+      await openStartScreen(page);
+      for (const step of ['tela inicial', 'menu']) {
+        if (step === 'menu') await ensureMenuOpen(page);
+        await expect.poll(async () => (await artOffset(page)).x, { message: step }).toBeLessThanOrEqual(2);
+        expect((await artOffset(page)).y, step).toBeLessThanOrEqual(2);
+      }
+    });
+
+    test('MD-8 a tela inicial não tem o selo do canto', async ({ page }) => {
+      await openStartScreen(page);
+      await expect(page.getByText('BLOODMAGE 1995')).toHaveCount(0);
+    });
+
+    test('MD-1 MD-5 cinco itens em lista única e centrada, sem caixas, nas duas listas', async ({ page }) => {
       await openMainMenu(page);
-    });
-
-    test('GO-1 o menu cobre a tela com fundo opaco', async ({ page }) => {
       expect(await titleMenu(page).boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
-      const style = await titleMenu(page).evaluate((el) => {
-        const { backgroundColor, opacity } = getComputedStyle(el);
-        return { backgroundColor, opacity };
-      });
-      expect(style).toEqual({ backgroundColor: 'rgb(14, 11, 16)', opacity: '1' });
+      await expect(titleMenu(page).getByRole('heading')).toHaveCount(0);
+      for (const names of [MAIN, GRIMOIRE]) {
+        if (names === GRIMOIRE) await clickMenu(page, 'GRIMÓRIO');
+        expect(await itemNames(page)).toEqual([...names, 'Fechar']);
+        let previousBottom = 0;
+        for (const name of names) {
+          const button = titleMenu(page).getByRole('button', { name, exact: true });
+          const box = (await button.boundingBox())!;
+          expect(Math.abs(box.x + box.width / 2 - viewport.width / 2), name).toBeLessThanOrEqual(1);
+          expect(box.y, name).toBeGreaterThanOrEqual(previousBottom - 0.5);
+          previousBottom = box.y + box.height;
+          const style = await button.evaluate((el) => {
+            const { borderTopWidth, backgroundColor } = getComputedStyle(el);
+            return { borderTopWidth, backgroundColor };
+          });
+          expect(style, name).toEqual({ borderTopWidth: '0px', backgroundColor: 'rgba(0, 0, 0, 0)' });
+        }
+      }
     });
 
-    test('GO-2 nada do MainMenu fora do menu fica por cima ou clicável', async ({ page }) => {
-      // Grade de pontos na tela inteira, mais a etiqueta que fica atrás do menu.
-      const badge = (await page.getByText('BLOODMAGE 1995', { exact: true }).boundingBox())!;
-      const points = [{ x: badge.x + badge.width / 2, y: badge.y + badge.height / 2 }];
+    test('MD-2 cada botão mede pelo menos 48x48 px', async ({ page }) => {
+      await openMainMenu(page);
+      for (const list of ['principal', 'grimório']) {
+        if (list === 'grimório') await clickMenu(page, 'GRIMÓRIO');
+        const buttons = titleMenu(page).getByRole('button');
+        await expect(buttons).toHaveCount(6);
+        for (const button of await buttons.all()) {
+          const box = (await button.boundingBox())!;
+          expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+        }
+      }
+    });
+
+    test('nada de fora fica por cima ou clicável, e o X aparece sem rolagem', async ({ page }) => {
+      await openMainMenu(page);
+      const points: { x: number; y: number }[] = [];
       for (let column = 0; column <= 10; column++) {
         for (let row = 0; row <= 10; row++) {
-          points.push({
-            x: 1 + (column * (viewport.width - 2)) / 10,
-            y: 1 + (row * (viewport.height - 2)) / 10,
-          });
+          points.push({ x: 1 + (column * (viewport.width - 2)) / 10, y: 1 + (row * (viewport.height - 2)) / 10 });
         }
       }
       const outside = await titleMenu(page).evaluate(
@@ -117,53 +144,45 @@ for (const viewport of [
         points,
       );
       expect(outside).toEqual([]);
+      const close = titleMenu(page).getByRole('button', { name: 'Fechar' });
+      await expect(close).toBeInViewport({ ratio: 1 });
+      expect(await close.evaluate(isOnTop)).toBe(true);
+      expect(await close.boundingBox()).toEqual({ x: viewport.width - 44 - 48, y: 8, width: 48, height: 48 });
     });
 
-    test('GO-3 os botões de jogar ficam na coluna esquerda e os outros na direita', async ({ page }) => {
-      for (const button of await titleMenu(page).getByRole('button').all()) {
-        const name = (await button.getAttribute('aria-label')) ?? (await button.innerText());
-        if (name === 'Fechar') continue;
-        const box = (await button.boundingBox())!;
-        if (PLAY.includes(name)) {
-          expect(box.x + box.width, name).toBeLessThanOrEqual(viewport.width / 2);
-          expect(box.height, name).toBeGreaterThanOrEqual(56);
-        } else {
-          expect(box.x, name).toBeGreaterThanOrEqual(viewport.width / 2);
-        }
-      }
+    test('item focado em dourado com a gota à esquerda; os outros em vermelho', async ({ page }) => {
+      await openMainMenu(page);
+      const gradient = (name: string) =>
+        titleMenu(page)
+          .getByRole('button', { name })
+          .locator('.title-text')
+          .evaluate((el) => getComputedStyle(el).backgroundImage);
+      expect(await gradient('CAMPANHA')).toBe(
+        'linear-gradient(rgb(255, 253, 240) 12%, rgb(255, 226, 160) 48%, rgb(232, 166, 60) 88%)',
+      );
+      expect(await gradient('ARCADE')).toBe(
+        'linear-gradient(rgb(255, 122, 92) 12%, rgb(224, 52, 42) 48%, rgb(163, 20, 15) 88%)',
+      );
+      await expect(titleMenu(page).locator('.title-drop')).toHaveCount(1);
+      const drop = (await titleMenu(page).locator('.title-drop').boundingBox())!;
+      const label = (await titleMenu(page).getByRole('button', { name: 'CAMPANHA' }).locator('.title-label').boundingBox())!;
+      expect(drop.x + drop.width).toBeLessThanOrEqual(label.x);
+      expect(drop.x).toBeGreaterThanOrEqual(0);
     });
 
-    test('GO-4 Recordes aparece uma única vez', async ({ page }) => {
-      await expect(titleMenu(page).getByText(/recordes/i)).toHaveCount(1);
-    });
-
-    test('GO-5 cada botão mede pelo menos 48x48 px', async ({ page }) => {
-      const buttons = titleMenu(page).getByRole('button');
-      await expect(buttons).toHaveCount(11);
-      for (const button of await buttons.all()) {
-        const box = (await button.boundingBox())!;
-        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
-      }
-    });
-
-    test('GO-6 título e botões têm contraste de 4,5:1 ou mais', async ({ page }) => {
-      const ratios = await titleMenu(page).locator('h2, button').evaluateAll(contrastRatios);
-      expect(ratios).toHaveLength(12);
-      for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
-    });
-
-    test('GO-7 os botões de jogar e o X aparecem sem rolagem', async ({ page }) => {
-      for (const name of [...PLAY, 'Fechar']) {
-        const button = titleMenu(page).getByRole('button', { name, exact: true });
-        await expect(button).toBeInViewport({ ratio: 1 });
-        expect(await button.evaluate(isOnTop), name).toBe(true);
-      }
-    });
-
-    test('GO-8 o X volta à tela inicial', async ({ page }) => {
+    test('o X volta à tela inicial', async ({ page }) => {
+      await openMainMenu(page);
       await clickMenu(page, 'Fechar');
-
       await expect(titleMenu(page)).toHaveCount(0);
     });
   });
 }
+
+test('MD-3 MD-4 o foco inicial segue a campanha salva', async ({ page }) => {
+  await openMainMenu(page);
+  await expect(titleMenu(page).getByRole('button', { name: 'CAMPANHA' })).toBeFocused();
+  await clickMenu(page, 'ARCADE');
+  await page.reload();
+  await openMainMenu(page);
+  await expect(titleMenu(page).getByRole('button', { name: 'CONTINUAR' })).toBeFocused();
+});

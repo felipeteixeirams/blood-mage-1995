@@ -9,14 +9,17 @@ export type MenuName =
   | 'CONTINUAR'
   | 'CAMPANHA'
   | 'ARCADE'
-  | 'ÁRVORE DE TALENTOS'
-  | 'BESTIÁRIO & LORE'
+  | 'GRIMÓRIO'
+  | 'AJUSTES'
+  | 'TALENTOS'
+  | 'BESTIÁRIO'
   | 'CONQUISTAS'
   | 'RECORDES'
-  | 'AJUSTES'
-  | 'TESTE DE ÁUDIO'
-  | 'Alternar Áudio'
+  | 'VOLTAR'
   | 'Fechar';
+
+/** Itens da segunda lista, atrás de GRIMÓRIO. */
+const GRIMOIRE: readonly MenuName[] = ['TALENTOS', 'BESTIÁRIO', 'CONQUISTAS', 'RECORDES', 'VOLTAR'];
 
 const readStore = <T>(page: Page, select: (state: StoreState) => T): Promise<T> =>
   page.evaluate(
@@ -33,7 +36,7 @@ const dialog = (page: Page, name: string) => page.getByRole('dialog', { name });
 type Root = Pick<Page, 'getByRole'>;
 
 export const startScreen = (root: Root): Locator => root.getByRole('button', { name: 'PRESSIONE PARA INICIAR' });
-export const titleMenu = (root: Root): Locator => root.getByRole('dialog', { name: 'Grimório & Opções' });
+export const titleMenu = (root: Root): Locator => root.getByRole('dialog', { name: 'Menu principal' });
 
 /** Efeito observável de cada ação. */
 const EFFECTS: Partial<Record<MenuName, (page: Page) => Promise<boolean>>> = {
@@ -43,10 +46,11 @@ const EFFECTS: Partial<Record<MenuName, (page: Page) => Promise<boolean>>> = {
     (await isPlaying(page)) || (await page.getByRole('heading', { name: 'Recomeçar Campanha' }).isVisible()),
   RECORDES: (page) => dialog(page, 'Salão de Recordes do Bloodmage 1995').isVisible(),
   AJUSTES: (page) => dialog(page, 'Configurações do Bloodmage 1995').isVisible(),
-  'ÁRVORE DE TALENTOS': (page) => readStore(page, (s) => s.isTalentsOpen),
-  'BESTIÁRIO & LORE': (page) => readStore(page, (s) => s.isBestiaryOpen),
+  GRIMÓRIO: (page) => titleMenu(page).getByRole('button', { name: 'VOLTAR' }).isVisible(),
+  TALENTOS: (page) => readStore(page, (s) => s.isTalentsOpen),
+  BESTIÁRIO: (page) => readStore(page, (s) => s.isBestiaryOpen),
   CONQUISTAS: (page) => readStore(page, (s) => s.isAchievementsOpen),
-  'TESTE DE ÁUDIO': (page) => readStore(page, (s) => s.isSoundTestOpen),
+  VOLTAR: (page) => titleMenu(page).getByRole('button', { name: 'GRIMÓRIO' }).isVisible(),
   Fechar: (page) => startScreen(page).isVisible(),
 };
 
@@ -71,9 +75,13 @@ export async function openMainMenu(page: Page): Promise<void> {
   await ensureMenuOpen(page);
 }
 
-/** Aciona um botão do menu pelo nome, com um clique só, e espera o efeito aparecer. */
+/** Aciona um botão do menu pelo nome e espera o efeito; itens do Grimório passam por GRIMÓRIO. */
 export async function clickMenu(page: Page, name: MenuName): Promise<void> {
   await ensureMenuOpen(page);
+  if (GRIMOIRE.includes(name)) {
+    const grimoire = titleMenu(page).getByRole('button', { name: 'GRIMÓRIO', exact: true });
+    if (await grimoire.isVisible()) await grimoire.click();
+  }
   await titleMenu(page).getByRole('button', { name, exact: true }).click();
   const effect = EFFECTS[name];
   if (effect) await expect.poll(() => effect(page), { timeout: 30_000 }).toBe(true);

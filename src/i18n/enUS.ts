@@ -63,6 +63,8 @@ export const enUS: TranslationDictionary = {
     languagePtBR: 'Português (BR)',
     languageEnUS: 'English (US)',
     audio: 'Audio',
+    sound: 'Sound',
+    soundTest: 'Sound Test',
     sfxVolume: 'Sound Effects Volume (SFX)',
     bgmVolume: 'Music Volume (BGM)',
     graphics: 'Graphics & FX',
