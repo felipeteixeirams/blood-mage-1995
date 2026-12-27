@@ -72,6 +72,13 @@ describe('precache do PWA', () => {
     );
   });
 
+  it('AG-6 o sw.js lista cada textura .jpg uma única vez', () => {
+    const names = entries
+      .filter(({ url }) => url.endsWith('.jpg'))
+      .map(({ url }) => path.basename(url).replace(/(-[\w-]{8})?\.jpg$/, ''));
+    expect(names.sort()).toEqual(['rock-tile', 'stone-tile']);
+  });
+
   it('OF-4 mudar uma fonte gera revisão nova só para ela', async () => {
     const publicDir = mkdtempSync(path.join(tmpdir(), 'bloodmage-public-'));
     try {

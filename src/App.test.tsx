@@ -152,9 +152,68 @@ describe('App: atualização só com confirmação', () => {
     expect(updateSW).toHaveBeenCalledTimes(1);
     expect(reloadWholePage).not.toHaveBeenCalled();
 
-    registration.waiting!.setState('activating');
+    await act(async () => registration.waiting!.setState('activating'));
     expect(reloadWholePage).not.toHaveBeenCalled();
-    registration.waiting!.setState('activated');
+    await act(async () => registration.waiting!.setState('activated'));
+    expect(reloadWholePage).toHaveBeenCalledTimes(1);
+  });
+
+  const updateButton = () => button('Atualizar agora') ?? button('Atualizando...');
+  const activate = () => act(async () => registration.waiting!.setState('activated'));
+
+  it('AG-1 ao confirmar, o botão mostra "Atualizando..." e fica desabilitado', async () => {
+    await openMenu();
+    await announceUpdate();
+    expect(updateButton()!.disabled).toBe(false);
+    await click('Atualizar agora');
+    expect(updateButton()!.textContent).toBe('Atualizando...');
+    expect(updateButton()!.disabled).toBe(true);
+    await click('Atualizando...');
+    expect(updateSW).toHaveBeenCalledTimes(1);
+  });
+
+  it('AG-2 sem ativação em 30 segundos, o botão volta e pode tentar de novo', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await openMenu();
+    await announceUpdate();
+    await click('Atualizar agora');
+    await act(async () => vi.advanceTimersByTime(29_999));
+    expect(updateButton()!.disabled).toBe(true);
+    await act(async () => vi.advanceTimersByTime(1));
+    expect(updateButton()!.textContent).toBe('Atualizar agora');
+    expect(updateButton()!.disabled).toBe(false);
+    expect(reloadWholePage).not.toHaveBeenCalled();
+
+    await click('Atualizar agora');
+    expect(updateButton()!.disabled).toBe(true);
+    expect(updateSW).toHaveBeenCalledTimes(2);
+    await act(async () => vi.advanceTimersByTime(29_999));
+    expect(updateButton()!.disabled).toBe(true);
+    await activate();
+    expect(reloadWholePage).toHaveBeenCalledTimes(1);
+  });
+
+  it('AG-3 AG-4 ativação durante a partida só recarrega na volta ao menu', async () => {
+    await openMenu();
+    await announceUpdate();
+    await click('Atualizar agora');
+    await setGameState('playing');
+    await activate();
+    for (const state of ['paused', 'playing', 'dead'] as const) await setGameState(state);
+    expect(reloadWholePage).not.toHaveBeenCalled();
+
+    await setGameState('menu');
+    expect(reloadWholePage).toHaveBeenCalledTimes(1);
+  });
+
+  it('AG-4 voltar ao menu antes da ativação não recarrega; quando ela termina, sim', async () => {
+    await openMenu();
+    await announceUpdate();
+    await click('Atualizar agora');
+    await setGameState('playing');
+    await setGameState('menu');
+    expect(reloadWholePage).not.toHaveBeenCalled();
+    await activate();
     expect(reloadWholePage).toHaveBeenCalledTimes(1);
   });
 

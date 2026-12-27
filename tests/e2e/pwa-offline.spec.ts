@@ -99,8 +99,13 @@ async function visitThenGoOffline(context: BrowserContext, page: Page): Promise<
   await goOffline(context, page);
 }
 
-/** Módulos das janelas que uma partida abre. */
-const MATCH_WINDOWS = [
+/** O jogo e as janelas do menu e da partida. */
+const MODULES = [
+  'PhaserGame',
+  'GameplayHUD',
+  'CodexModal',
+  'HighScoresModal',
+  'AchievementsModal',
   'InventoryModal',
   'TalentsModal',
   'PrestigeModal',
@@ -111,11 +116,25 @@ const MATCH_WINDOWS = [
   'GameOverModal',
 ];
 
-const missingWindows = (page: Page): Promise<string[]> =>
+const missingModules = (page: Page): Promise<string[]> =>
   page.evaluate((names) => {
     const loaded = performance.getEntriesByType('resource').map((entry) => entry.name);
     return names.filter((name) => !loaded.some((url) => url.includes(`/assets/${name}-`)));
-  }, MATCH_WINDOWS);
+  }, MODULES);
+
+/** Apaga o cache do service worker, como faz a ativação de outra versão. */
+async function clearPrecache(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    for (const name of await caches.keys()) await caches.delete(name);
+  });
+}
+
+/** Menu com os módulos já carregados, numa página controlada pelo service worker. */
+async function openLoadedMenu(page: Page): Promise<void> {
+  await visit(page);
+  await openMainMenu(page);
+  await expect.poll(() => missingModules(page), { timeout: 30_000 }).toEqual([]);
+}
 
 /** Partida Arcade numa página já controlada pelo service worker. */
 async function startMatch(page: Page): Promise<void> {
@@ -199,20 +218,26 @@ test.describe('PWA sem rede', () => {
 });
 
 test.describe('Partida em andamento com o cache apagado', () => {
-  test('OF-1 começar a partida carrega os módulos das janelas usadas nela', async ({ page }) => {
-    await visit(page);
+  test('OF-1 começar a partida carrega a janela que falhou no menu', async ({ page }) => {
+    // Sem `visit`: na primeira abertura o service worker não responde pela página, e o bloqueio vale.
+    const inventory = '**/assets/InventoryModal-*.js';
+    let failures = 0;
+    await page.route(inventory, (route) => {
+      failures++;
+      return route.abort();
+    });
     await openMainMenu(page);
-    expect(await missingWindows(page)).toEqual(MATCH_WINDOWS);
+    await expect.poll(() => failures).toBeGreaterThan(0);
+    await page.unroute(inventory);
+    const retried = page.waitForResponse(inventory);
     await clickMenu(page, 'ARCADE');
-    await expect.poll(() => missingWindows(page), { timeout: 30_000 }).toEqual([]);
+    expect((await retried).ok()).toBe(true);
   });
 
   test('OF-2 sem cache e sem rede, a pausa e as janelas abrem', async ({ context, page }) => {
     await startMatch(page);
     await page.waitForLoadState('networkidle');
-    await page.evaluate(async () => {
-      for (const name of await caches.keys()) await caches.delete(name);
-    });
+    await clearPrecache(page);
     await goOffline(context, page);
     await openEveryWindow(page);
   });
@@ -242,5 +267,38 @@ test.describe('Partida em andamento com o cache apagado', () => {
 
     expect(await page.evaluate(() => document.documentElement.dataset.version)).toBe('atual');
     await openEveryWindow(page);
+  });
+});
+
+test.describe('Menu com o cache apagado', () => {
+  test('AG-5 sem cache e sem rede, as janelas do menu abrem e a partida começa', async ({ context, page }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await openLoadedMenu(page);
+    await clearPrecache(page);
+    await goOffline(context, page);
+
+    for (const [name, role, title] of [
+      ['TALENTOS', 'heading', 'ÁRVORE DE TALENTOS'],
+      ['BESTIÁRIO', 'heading', 'CÓDEX & BESTIÁRIO'],
+      ['CONQUISTAS', 'heading', 'CONQUISTAS'],
+      ['RECORDES', 'dialog', 'Salão de Recordes do Bloodmage 1995'],
+      ['AJUSTES', 'dialog', 'Configurações do Bloodmage 1995'],
+    ] as const) {
+      await clickMenu(page, name);
+      const window = page.getByRole(role, { name: title });
+      await expect(window, title).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(window, title).toHaveCount(0);
+      const back = titleMenu(page).getByRole('button', { name: 'VOLTAR' });
+      if (await back.isVisible()) await clickMenu(page, 'VOLTAR');
+    }
+
+    await clickMenu(page, 'ARCADE');
+    await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('#phaser-container canvas')).toBeVisible();
+    await openEveryWindow(page);
+    expect(errors).toEqual([]);
   });
 });

@@ -2,11 +2,11 @@
 
 **Mestre:** [operations](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-25
+**Verificado em:** 2026-12-27
 **Método:** executado
 **Fonte:** `index.html`, `src/main.tsx`, `vite.config.ts`, `public/`, `public/manifest.webmanifest`, `src/App.tsx`, `src/components/ui/PWAInstallBanner.tsx`
 
-Estado do PWA hoje. Service worker, atualização e precache conferidos com build e Chromium em 2026-12-25; ícones, banner e hook, por leitura estática.
+Estado do PWA hoje. Service worker, atualização e precache conferidos com build e Chromium em 2026-12-27; ícones, banner e hook, por leitura estática.
 
 ## Plugin e Service Worker
 | Item | Valor (fonte) |
@@ -30,7 +30,9 @@ Um único registro: `registerSW` de `virtual:pwa-register`, num `useEffect` de `
 | Versão nova baixada | o service worker novo fica em espera; o `sw.js` só chama `skipWaiting()` ao receber a mensagem `SKIP_WAITING` |
 | Aviso | só no menu principal (sem splash, partida, pausa, morte ou fim de jogo); a pendência é lembrada até lá |
 | "Depois" | esconde o aviso até a próxima abertura do app |
-| "Atualizar agora" | ativa o service worker em espera e, quando ele fica `activated`, recarrega a página inteira, inclusive a hospedeira (`reloadWholePage`, em `LandscapeHost.tsx`) |
+| "Atualizar agora" | o botão mostra "Atualizando..." e fica desabilitado; ativa o service worker em espera e, quando ele fica `activated`, recarrega a página inteira, inclusive a hospedeira (`reloadWholePage`, em `LandscapeHost.tsx`) |
+| Ativação demorada | sem ativação em 30 s o botão volta ao normal; se ela terminar depois, a recarga ainda acontece |
+| Partida iniciada durante a espera | não recarrega; a recarga acontece na próxima volta ao menu principal |
 | Outra janela aberta | não recarrega sozinha: mostra o aviso no menu e "Atualizar agora" só recarrega |
 | Falha no registro | `logger.warn('PWA', ...)`; o jogo segue. Falha em `update()` (ex.: sem rede) é `info` |
 
@@ -87,7 +89,7 @@ Os ícones vêm de `scripts/generate-icons.cjs`. `index.html` usa `favicon.png` 
 - Nenhum arquivo, fora testes e eles mesmos, importa `usePWA` ou `PWAInstallBanner` (grep): não estão montados e o banner não aparece.
 
 ## Offline
-O precache guarda 77 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HTML, fontes, PNG, JPG, GIF, SVG, `robots.txt` e o manifest. Depois da primeira visita completa, o jogo abre sem rede até o menu e inicia uma partida no modo Arcade.
+O precache guarda 75 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HTML, fontes, PNG, JPG, GIF, SVG, `robots.txt` e o manifest. Depois da primeira visita completa, o jogo abre sem rede até o menu e inicia uma partida no modo Arcade.
 
 | Fica fora do precache | Efeito sem rede |
 |---|---|
@@ -96,16 +98,16 @@ O precache guarda 77 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HT
 
 **Fontes:** os arquivos de `fonts/` têm nome fixo e entram com revisão: trocar o conteúdo de uma fonte, com o mesmo nome, chega a quem já instalou.
 
-Testes: `src/pwaPrecache.test.ts` (build e `sw.js`: sem duplicata, com `.jpg` e `.gif`, revisão das fontes) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado; partida com o cache apagado).
+Testes: `src/pwaPrecache.test.ts` (build e `sw.js`: sem duplicata, com `.jpg` e `.gif`, revisão das fontes) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado; menu, janelas e partida com o cache apagado).
 
-### Outra janela em partida
-Quando uma janela confirma a versão nova, o cache antigo é apagado e a que está em partida segue na versão antiga. Por isso `src/App.tsx` carrega, no começo de cada partida, os módulos de todas as janelas que ela abre (`lazyMatchWindow`): inventário, talentos, prestígio, ajustes, observabilidade, teste de áudio, nível e fim de jogo. Pausa e recordes da partida já vêm com o app e o HUD. Se um deles falhar nesse momento, a janela tenta de novo ao abrir (conferido só no Chromium). **Janela nova usada na partida entra por `lazyMatchWindow`.**
+### Outra janela aberta
+Quando uma janela confirma a versão nova, o cache antigo é apagado e as outras seguem na versão antiga, no menu ou em partida. Por isso `src/App.tsx` carrega, ao abrir o menu principal, todos os módulos sob demanda (`lazyModule`): o jogo, o HUD e as janelas do menu e da partida. O que falhar é tentado de novo no começo de cada partida, na volta ao menu e ao ser usado (conferido só no Chromium). **Módulo sob demanda novo entra por `lazyModule`.**
 
 ### Limites conhecidos
 Janela que ficou na versão antiga depois de outra confirmar a nova, se o servidor já não tiver os arquivos antigos:
 - **Imagens:** as que a partida ainda não carregou não aparecem; os Ajustes e uma partida nova usam a arte procedural (visto em Chromium em 2026-12-25).
-- **No menu:** bestiário e conquistas, se ainda não carregados, caem em "ERRO CRÍTICO", assim como a primeira partida da sessão (por leitura do código). O aviso de atualização está nessa mesma tela, e confirmar resolve.
-- **"Atualizar agora" demorado:** com outra janela em partida, a ativação levou de 1 a 2,5 s nas 25 execuções medidas do teste, mas passou de 30 s em 1 de 34 execuções ao todo, sem retorno na tela nesse tempo. Causa não confirmada; o Chromium só ativa a versão nova quando a antiga fica ociosa.
+- **Módulo que não carregou no menu:** a janela ou a partida que depende dele ainda cai em "ERRO CRÍTICO" (por leitura do código).
+- **"Atualizar agora" demorado:** com outra janela em partida, a ativação levou de 1 a 2,5 s nas 25 execuções medidas do teste, mas passou de 30 s em 1 de 34 execuções ao todo, quando ainda não havia retorno na tela. Causa não confirmada; o Chromium só ativa a versão nova quando a antiga fica ociosa.
 
 ## Onde fica no código
 `vite.config.ts` (`VitePWA`), `public/manifest.webmanifest`, `index.html`, `src/App.tsx`, `src/components/LandscapeHost.tsx`, `src/virtual-pwa-register.d.ts`, `src/hooks/usePWA.ts`, `src/components/ui/PWAInstallBanner.tsx`.

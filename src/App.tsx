@@ -14,39 +14,41 @@ import { bindEscapeKey } from './game/systems/PlayerInputSystem';
 // Lazy-loaded: Phaser + all game systems, the gameplay HUD, and every modal
 // only render after the splash/menu, so none of that code (nor its
 // transitive imports — Phaser itself, GameScene and everything it pulls in)
-// needs to be in the initial bundle. Each becomes its own chunk, fetched on
-// first use. See docs/engineering/performance.md.
+// needs to be in the initial bundle. Each becomes its own chunk, fetched once
+// the main menu opens. See docs/engineering/performance.md.
 
 /**
- * Janelas que uma partida abre, carregadas todas no começo dela: outra janela do jogo pode
- * ativar uma versão nova e apagar estes arquivos do cache no meio da partida.
+ * O jogo e todas as janelas, carregados já no menu: outra janela do jogo pode ativar uma
+ * versão nova e apagar estes arquivos do cache a qualquer momento.
  */
-const matchWindowLoaders: (() => Promise<unknown>)[] = [];
+const moduleLoaders: (() => Promise<unknown>)[] = [];
 
-function lazyMatchWindow<Props>(load: () => Promise<{ default: React.ComponentType<Props> }>) {
-  matchWindowLoaders.push(load);
+function lazyModule<Props>(load: () => Promise<{ default: React.ComponentType<Props> }>) {
+  moduleLoaders.push(load);
   return lazy(load);
 }
 
-const PhaserGame = lazy(() => import('./game/PhaserGame').then((m) => ({ default: m.PhaserGame })));
-const GameplayHUD = lazy(() => import('./components/GameplayHUD').then((m) => ({ default: m.GameplayHUD })));
-const LevelUpModal = lazyMatchWindow(() => import('./components/LevelUpModal').then((m) => ({ default: m.LevelUpModal })));
-const CodexModal = lazy(() => import('./components/CodexModal').then((m) => ({ default: m.CodexModal })));
-const SettingsModal = lazyMatchWindow(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
-const HighScoresModal = lazy(() => import('./components/HighScoresModal').then((m) => ({ default: m.HighScoresModal })));
-const GameOverModal = lazyMatchWindow(() => import('./components/GameOverModal').then((m) => ({ default: m.GameOverModal })));
-const InventoryModal = lazyMatchWindow(() => import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal })));
-const TalentsModal = lazyMatchWindow(() => import('./components/TalentsModal').then((m) => ({ default: m.TalentsModal })));
-const PrestigeModal = lazyMatchWindow(() => import('./components/PrestigeModal').then((m) => ({ default: m.PrestigeModal })));
-const AchievementsModal = lazy(() => import('./components/AchievementsModal').then((m) => ({ default: m.AchievementsModal })));
-const ObservabilityModal = lazyMatchWindow(() => import('./components/ObservabilityModal').then((m) => ({ default: m.ObservabilityModal })));
-const SoundTestModal = lazyMatchWindow(() => import('./components/SoundTestModal').then((m) => ({ default: m.SoundTestModal })));
+const PhaserGame = lazyModule(() => import('./game/PhaserGame').then((m) => ({ default: m.PhaserGame })));
+const GameplayHUD = lazyModule(() => import('./components/GameplayHUD').then((m) => ({ default: m.GameplayHUD })));
+const LevelUpModal = lazyModule(() => import('./components/LevelUpModal').then((m) => ({ default: m.LevelUpModal })));
+const CodexModal = lazyModule(() => import('./components/CodexModal').then((m) => ({ default: m.CodexModal })));
+const SettingsModal = lazyModule(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const HighScoresModal = lazyModule(() => import('./components/HighScoresModal').then((m) => ({ default: m.HighScoresModal })));
+const GameOverModal = lazyModule(() => import('./components/GameOverModal').then((m) => ({ default: m.GameOverModal })));
+const InventoryModal = lazyModule(() => import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal })));
+const TalentsModal = lazyModule(() => import('./components/TalentsModal').then((m) => ({ default: m.TalentsModal })));
+const PrestigeModal = lazyModule(() => import('./components/PrestigeModal').then((m) => ({ default: m.PrestigeModal })));
+const AchievementsModal = lazyModule(() => import('./components/AchievementsModal').then((m) => ({ default: m.AchievementsModal })));
+const ObservabilityModal = lazyModule(() => import('./components/ObservabilityModal').then((m) => ({ default: m.ObservabilityModal })));
+const SoundTestModal = lazyModule(() => import('./components/SoundTestModal').then((m) => ({ default: m.SoundTestModal })));
 import { soundEngine } from './utils/soundEngine';
 import { useGameStore } from './store/gameStore';
 import { telemetry } from './utils/telemetry';
 import { logger } from './utils/logger';
 
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+/** Sem ativação neste prazo, o jogador pode tentar de novo. */
+const UPDATE_ACTIVATION_LIMIT_MS = 30_000;
 
 function checkForUpdate(registration: ServiceWorkerRegistration | null): void {
   registration?.update().catch((error: unknown) => {
@@ -54,10 +56,10 @@ function checkForUpdate(registration: ServiceWorkerRegistration | null): void {
   });
 }
 
-function loadMatchWindows(): void {
-  for (const load of matchWindowLoaders) {
-    // A janela ainda tenta carregar ao abrir.
-    load().catch((error: unknown) => logger.warn('PWA', 'Match window preload failed', { error }));
+function preloadModules(): void {
+  for (const load of moduleLoaders) {
+    // O módulo ainda tenta carregar ao ser usado.
+    load().catch((error: unknown) => logger.warn('PWA', 'Module preload failed', { error }));
   }
 }
 
@@ -75,6 +77,10 @@ export default function App() {
   const [isUpdateReady, setIsUpdateReady] = useState(false);
   /** "Depois" vale até a próxima abertura do app. */
   const [isUpdateDismissed, setIsUpdateDismissed] = useState(false);
+  /** Confirmada e aguardando a ativação, por até UPDATE_ACTIVATION_LIMIT_MS. */
+  const [isUpdating, setIsUpdating] = useState(false);
+  /** Confirmada aqui e já ativada: falta recarregar, só no menu. */
+  const [isReloadPending, setIsReloadPending] = useState(false);
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
   const swRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
 
@@ -193,8 +199,20 @@ export default function App() {
 
   const isInMatch = gameState !== 'menu';
   useEffect(() => {
-    if (isInMatch) loadMatchWindows();
-  }, [isInMatch, matchId]);
+    // No começo da partida, tenta de novo o que falhou no menu.
+    if (isMainMenuOpen || isInMatch) preloadModules();
+  }, [isMainMenuOpen, isInMatch, matchId]);
+
+  useEffect(() => {
+    if (!isUpdating) return;
+    const timer = setTimeout(() => setIsUpdating(false), UPDATE_ACTIVATION_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [isUpdating]);
+
+  // A ativação pode terminar com a partida já começada: a recarga espera a volta ao menu.
+  useEffect(() => {
+    if (isReloadPending && isMainMenuOpen) reloadWholePage();
+  }, [isReloadPending, isMainMenuOpen]);
 
   // Ao voltar da partida para o menu principal, procura versão nova uma vez.
   const hasLeftMenuRef = useRef(false);
@@ -326,16 +344,17 @@ export default function App() {
   };
 
   const handleUpdateApp = async () => {
+    setIsUpdating(true);
     const waiting = swRegistrationRef.current?.waiting;
     if (!waiting) {
       // Outra janela já ativou a versão nova: basta recarregar.
-      reloadWholePage();
+      setIsReloadPending(true);
       return;
     }
     // Não depende de `controllerchange`, que não ocorre numa página ainda sem
     // service worker no controle (primeira visita).
     waiting.addEventListener('statechange', () => {
-      if (waiting.state === 'activated') reloadWholePage();
+      if (waiting.state === 'activated') setIsReloadPending(true);
     });
     await updateSWRef.current?.();
   };
@@ -365,9 +384,10 @@ export default function App() {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleUpdateApp}
-                className="rounded-full bg-amber-500 px-4 py-2 text-xs font-pixel uppercase tracking-[0.18em] text-black shadow-lg hover:bg-amber-400 transition"
+                disabled={isUpdating}
+                className="rounded-full bg-amber-500 px-4 py-2 text-xs font-pixel uppercase tracking-[0.18em] text-black shadow-lg hover:bg-amber-400 transition disabled:opacity-60 disabled:hover:bg-amber-500"
               >
-                Atualizar agora
+                {isUpdating ? 'Atualizando...' : 'Atualizar agora'}
               </button>
               <button
                 onClick={() => setIsUpdateDismissed(true)}

@@ -31,7 +31,7 @@ Há quatro pontos que criam `new Phaser.Game(...)`:
 | `src/components/SettingsModal.tsx` | `SettingsScene` | Instância própria |
 | `src/components/HighScoresModal.tsx` | `RecordsScene` | Instância própria |
 
-`App.tsx` carrega `PhaserGame`, `GameplayHUD` e todos os modais com `React.lazy`, então Phaser e `GameScene` só entram no bundle depois do splash/menu. As janelas usadas na partida carregam todas no começo dela (`lazyMatchWindow`, ver [pwa](../operations/pwa.md)). `vite.config.ts` separa `node_modules/phaser` no chunk `phaser` e o restante de `node_modules` no chunk `vendor`.
+`App.tsx` carrega `PhaserGame`, `GameplayHUD` e todos os modais com `React.lazy`, fora do bundle inicial. Todos carregam ao abrir o menu principal (`lazyModule`, ver [pwa](../operations/pwa.md)). `vite.config.ts` separa `node_modules/phaser` no chunk `phaser` e o restante de `node_modules` no chunk `vendor`.
 
 `BootScene` gera as texturas procedurais (`generateGameTextures`), enfileira o carregamento de assets (`queueAssetLoading`), registra animações (`registerAllAnimations`) e inicia `GameScene`.
 
