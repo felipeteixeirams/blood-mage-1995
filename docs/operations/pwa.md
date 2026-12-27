@@ -14,7 +14,8 @@ Estado do PWA hoje. Service worker, atualização e precache conferidos com buil
 | Plugin | `VitePWA` de `vite-plugin-pwa ^1.3.0` (`vite.config.ts`, `package.json`) |
 | `registerType` / `strategies` | `prompt` / `generateSW` |
 | `includeAssets` | `robots.txt`, `audio_samples/*.mp3` (hoje não há mp3 ali). Só entra o que o `globPatterns` não pega: arquivo nos dois sai duplicado no `sw.js` e, com revisões diferentes, o Workbox aborta o precache inteiro |
-| Workbox `globPatterns` | `**/*.{js,css,html,woff2,ttf,png,svg}` (o ttf é a Press Start 2P, a que o `index.css` usa) |
+| Workbox `globPatterns` | `**/*.{js,css,html,woff2,ttf,png,jpg,gif,svg}` (o ttf é a Press Start 2P, a que o `index.css` usa) |
+| Sem revisão no `sw.js` (`dontCacheBustURLsMatching`) | js, css e woff2 fora de `fonts/`: o hash no nome já muda com o conteúdo |
 | Limite por arquivo | 5 MB (`maximumFileSizeToCacheInBytes`) |
 | `skipWaiting` / `clientsClaim` | não definidos: o SW novo espera a confirmação |
 | Opção `manifest` do plugin | não definida em `vite.config.ts`: o plugin gera um manifest mínimo (`name` `@workspace/bloodmage`, sem ícones nem `orientation`) que **substitui** o de `public/` em `dist/` |
@@ -57,7 +58,7 @@ Script embutido no `index.html`, independente do bundle. Mostra "Não foi possí
 | Loop de recarga | não há: só o toque no botão recarrega, uma vez |
 | Aparelho de toque | a hospedeira e o quadro têm cada um o seu script; no quadro, "Atualizar" recarrega a página inteira |
 
-**CSP:** o script embutido depende do `'unsafe-inline'` de `script-src` no `vercel.json` ([ADR 0007](../decisions/0007-csp-vercel.md)); se um dia ele sair, o script precisa de hash. Não foi para `public/` porque arquivo `.js` entra no precache sem revisão (`dontCacheBustURLsMatching`): com nome fixo, quem já instalou ficaria com a cópia antiga.
+**CSP:** o script embutido depende do `'unsafe-inline'` de `script-src` no `vercel.json` ([ADR 0007](../decisions/0007-csp-vercel.md)); se um dia ele sair, o script precisa de hash. Não foi para `public/` porque arquivo `.js` entra no precache sem revisão (só as fontes de `fonts/` têm): com nome fixo, quem já instalou ficaria com a cópia antiga.
 
 Limites: não cobre erro depois de montar ("ERRO CRÍTICO" segue sem botão) nem um laço infinito na abertura, que trava também esta tela. Versão instalada antes desta mudança não tem o script.
 
@@ -86,22 +87,25 @@ Os ícones vêm de `scripts/generate-icons.cjs`. `index.html` usa `favicon.png` 
 - Nenhum arquivo, fora testes e eles mesmos, importa `usePWA` ou `PWAInstallBanner` (grep): não estão montados e o banner não aparece.
 
 ## Offline
-O precache guarda 72 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HTML, fontes, PNG, SVG, `robots.txt` e o manifest. Depois da primeira visita completa, o jogo abre sem rede até o menu e inicia uma partida no modo Arcade.
+O precache guarda 77 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HTML, fontes, PNG, JPG, GIF, SVG, `robots.txt` e o manifest. Depois da primeira visita completa, o jogo abre sem rede até o menu e inicia uma partida no modo Arcade.
 
 | Fica fora do precache | Efeito sem rede |
 |---|---|
-| `rock-tile` e `stone-tile` (`.jpg`) | menu, recordes e ajustes sem a textura de pedra |
-| retrato animado do HUD e do inventário (`.gif`) | imagem quebrada |
 | `audio_samples/*.wav` | amostras da tela de teste de áudio não tocam |
 | `/api/log` | falha em silêncio; o logger reenfileira (ver [telemetria e logs](telemetry-and-logging.md)) |
 
-**Fontes:** woff2 entra sem revisão (`dontCacheBustURLsMatching`). Trocar o conteúdo de uma fonte exige mudar o nome do arquivo; com o mesmo nome, quem já instalou continua com a antiga.
+**Fontes:** os arquivos de `fonts/` têm nome fixo e entram com revisão: trocar o conteúdo de uma fonte, com o mesmo nome, chega a quem já instalou.
 
-Testes: `src/pwaPrecache.test.ts` (build e `sw.js` sem duplicata) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado).
+Testes: `src/pwaPrecache.test.ts` (build e `sw.js`: sem duplicata, com `.jpg` e `.gif`, revisão das fontes) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado; partida com o cache apagado).
+
+### Outra janela em partida
+Quando uma janela confirma a versão nova, o cache antigo é apagado e a que está em partida segue na versão antiga. Por isso `src/App.tsx` carrega, no começo de cada partida, os módulos de todas as janelas que ela abre (`lazyMatchWindow`): inventário, talentos, prestígio, ajustes, observabilidade, teste de áudio, nível e fim de jogo. Pausa e recordes da partida já vêm com o app e o HUD. Se um deles falhar nesse momento, a janela tenta de novo ao abrir. **Janela nova usada na partida entra por `lazyMatchWindow`.**
 
 ### Limites conhecidos
-Reproduzido em Chromium em 2026-12-25, sem correção:
-- **Outra janela em partida:** quando uma janela confirma a versão nova, o cache antigo é apagado. A janela que ficou na versão antiga cai em "ERRO CRÍTICO" e perde a partida ao abrir uma tela ainda não carregada (ex.: inventário), se o servidor já não tiver o arquivo antigo.
+Janela que ficou na versão antiga depois de outra confirmar a nova, se o servidor já não tiver os arquivos antigos:
+- **Imagens:** as que a partida ainda não carregou não aparecem; os Ajustes e uma partida nova usam a arte procedural (visto em Chromium em 2026-12-25).
+- **No menu:** bestiário e conquistas, se ainda não carregados, caem em "ERRO CRÍTICO", assim como a primeira partida da sessão (por leitura do código). O aviso de atualização está nessa mesma tela, e confirmar resolve.
+- **"Atualizar agora" demorado:** com outra janela em partida, a ativação levou de 1 a 2,5 s nas 25 execuções medidas do teste, mas passou de 30 s em 1 de 34 execuções ao todo, sem retorno na tela nesse tempo. Causa não confirmada; o Chromium só ativa a versão nova quando a antiga fica ociosa.
 
 ## Onde fica no código
 `vite.config.ts` (`VitePWA`), `public/manifest.webmanifest`, `index.html`, `src/App.tsx`, `src/components/LandscapeHost.tsx`, `src/virtual-pwa-register.d.ts`, `src/hooks/usePWA.ts`, `src/components/ui/PWAInstallBanner.tsx`.
