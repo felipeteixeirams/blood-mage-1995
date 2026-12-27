@@ -6,6 +6,5 @@ Specs com escopo definido e **aprovadas pelo responsável**, prontas para serem 
 |---|---|
 | [Bug: dano por contato passivo de inimigos](bug-combate-dano-por-contato-passivo.md) | O overlay jogador×inimigos causa 40% do dano e status por contato, contra a regra de ataque só via FSM telegrafada; proposta de remover. |
 | [Menu principal no estilo Doom 2](feature-ui-menu-estilo-doom.md) | Lista única sobre a arte do título ([prévia](assets/menu-doom-mockup.png)). |
-| [Chave do stick flutuante no painel rápido](bug-ui-hud-chave-do-stick-flutuante.md) | A chave mostra o que o jogo usa. |
 
 Visão geral e ciclo de vida: [specs](../README.md).

@@ -42,6 +42,5 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [defining/bug-ui-pwa-iphone-faixa-preta.md](defining/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
 | [backlog/feature-ui-menu-estilo-doom.md](backlog/feature-ui-menu-estilo-doom.md) | Menu principal no estilo Doom 2 |
-| [backlog/bug-ui-hud-chave-do-stick-flutuante.md](backlog/bug-ui-hud-chave-do-stick-flutuante.md) | Chave do stick flutuante no painel rápido |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
