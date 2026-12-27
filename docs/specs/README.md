@@ -41,6 +41,5 @@ Specs de `backlog/` e `in-progress/` têm critérios de aceite no formato **EARS
 |---|---|
 | [backlog/bug-combate-dano-por-contato-passivo.md](backlog/bug-combate-dano-por-contato-passivo.md) | Bug: dano por contato passivo de inimigos |
 | [defining/bug-ui-pwa-iphone-faixa-preta.md](defining/bug-ui-pwa-iphone-faixa-preta.md) | TEC-32: faixa preta no PWA do iPhone |
-| [backlog/bug-distribuicao-atualizar-agora-e-precache.md](backlog/bug-distribuicao-atualizar-agora-e-precache.md) | Atualizar agora: retorno, recarga só no menu e cache |
 
 Relacionados: [decisions](../decisions/README.md), [architecture](../architecture/README.md), [testing](../testing/README.md).
