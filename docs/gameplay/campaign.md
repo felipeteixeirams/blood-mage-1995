@@ -2,7 +2,7 @@
 
 **Mestre:** [gameplay](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-27
 **Método:** estático
 **Fonte:** `src/utils/localStorage.ts`, `src/components/`, `src/game/scenes/GameScene.ts`, `src/game/systems/DungeonFlowController.ts`
 
@@ -59,6 +59,8 @@ Chave `localStorage` `bloodmage_1995_campaign_state`, via `loadCampaignState`/`s
 | `discoveredZones` | `['safe_house']` |
 | `unlockedSpellIds` | `[]` |
 | `starterChestOpened` | `false` |
+
+`hasSavedCampaign()` (foco inicial do menu em CONTINUAR) só é verdadeiro com save válido e progresso: `currentZone` diferente de `safe_house`, `chapter` > 1, alguma `storyFlags`, alguma quest ou mais de uma zona descoberta. `gameMode`, `unlockedSpellIds` e `starterChestOpened` não contam.
 
 Não persistidos: diálogo aberto (`activeDialogueTree`, `activeDialogueNodeId`) e a fila `pendingCampaignEffects` (reload perde efeitos pendentes). `persistCampaignSnapshot` roda após `setGameMode`, `advanceQuestObjective`, `setCampaignZone`, `unlockCampaignSpell`, `markStarterChestOpened` e `resetCampaignProgress`. O andar (`currentFloorDepth`) não é salvo.
 

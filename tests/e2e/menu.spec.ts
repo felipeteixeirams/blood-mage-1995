@@ -199,10 +199,18 @@ test.describe('toque duplo', () => {
   });
 });
 
-test('MD-3 MD-4 o foco inicial segue a campanha salva', async ({ page }) => {
+test('MD-3 MD-4 CP-1 CP-2 o foco inicial segue o progresso de campanha', async ({ page }) => {
   await openMainMenu(page);
   await expect(titleMenu(page).getByRole('button', { name: 'CAMPANHA' })).toBeFocused();
   await clickMenu(page, 'ARCADE');
+  // A partida Arcade grava o estado de campanha, sem progresso.
+  await page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().setCampaignZone('safe_house'));
+  expect(await page.evaluate(() => localStorage.getItem('bloodmage_1995_campaign_state'))).not.toBeNull();
+  await page.reload();
+  await openMainMenu(page);
+  await expect(titleMenu(page).getByRole('button', { name: 'CAMPANHA' })).toBeFocused();
+
+  await page.evaluate(() => (window as unknown as GameWindow).useGameStore.getState().setCampaignZone('gloomy_woods'));
   await page.reload();
   await openMainMenu(page);
   await expect(titleMenu(page).getByRole('button', { name: 'CONTINUAR' })).toBeFocused();

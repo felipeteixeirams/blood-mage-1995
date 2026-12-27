@@ -795,11 +795,21 @@ const CampaignStateSchema = z.object({
   starterChestOpened: z.boolean().optional().catch(false),
 }).strict();
 
-/** Há campanha salva: a chave existe e é válida. */
+/** Há progresso de campanha no save válido. Uma partida Arcade também grava a chave, mas não conta. */
 export function hasSavedCampaign(): boolean {
   try {
     const raw = localStorage.getItem(CAMPAIGN_STATE_KEY);
-    return raw !== null && CampaignStateSchema.safeParse(JSON.parse(raw)).success;
+    if (raw === null) return false;
+    const parsed = CampaignStateSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) return false;
+    const { currentZone, chapter, storyFlags, quests, discoveredZones } = parsed.data;
+    return (
+      currentZone !== 'safe_house' ||
+      chapter > 1 ||
+      Object.keys(storyFlags).length > 0 ||
+      Object.keys(quests).length > 0 ||
+      discoveredZones.length > 1
+    );
   } catch (e) {
     logger.warn('PERSISTENCE', 'Failed to read campaign state', e);
     return false;
