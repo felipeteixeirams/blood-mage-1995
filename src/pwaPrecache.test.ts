@@ -1,36 +1,89 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import fs, { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from 'vite';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-/** Build de verdade: a duplicata só aparece no `sw.js` gerado, depois da união das listas do plugin. */
-describe('precache do PWA', () => {
-  const root = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..');
+const VERCEL_JSON = path.join(ROOT, 'vercel.json');
+
+interface PrecacheEntry {
+  url: string;
+  revision: string;
+}
+
+/** Build de verdade: a lista só existe no `sw.js` gerado, depois da união das listas do plugin. */
+async function buildPrecache(): Promise<PrecacheEntry[]> {
   const outDir = mkdtempSync(path.join(tmpdir(), 'bloodmage-sw-'));
-  let urls: string[] = [];
-
-  beforeAll(async () => {
-    // O Vitest põe NODE_ENV=test, e o build sairia de desenvolvimento.
-    vi.stubEnv('NODE_ENV', 'production');
+  try {
     await build({
-      root,
-      configFile: path.join(root, 'vite.config.ts'),
+      root: ROOT,
+      configFile: path.join(ROOT, 'vite.config.ts'),
       logLevel: 'error',
       build: { outDir, emptyOutDir: true },
     });
     const sw = readFileSync(path.join(outDir, 'sw.js'), 'utf8');
-    urls = [...sw.matchAll(/\{url:"([^"]+)",revision:/g)].map((match) => match[1]);
+    return [...sw.matchAll(/\{url:"([^"]+)",revision:(null|"[^"]+")/g)].map(([, url, revision]) => ({ url, revision }));
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+}
+
+/** Builds seguintes leem o `vercel.json` alterado, sem tocar no arquivo. */
+function mockVercelJson(change: (config: { headers: { headers: object[] }[]; cleanUrls?: boolean }) => void): void {
+  const config = JSON.parse(readFileSync(VERCEL_JSON, 'utf8'));
+  change(config);
+  const original = fs.readFileSync;
+  vi.spyOn(fs, 'readFileSync').mockImplementation(((file: string, options: BufferEncoding) =>
+    file === VERCEL_JSON ? JSON.stringify(config) : original(file, options)) as typeof fs.readFileSync);
+}
+
+describe('precache do PWA', () => {
+  let entries: PrecacheEntry[] = [];
+  /** Arquivos com nome ou revisão diferentes do build de referência. */
+  const changedFrom = (other: PrecacheEntry[]) =>
+    other.filter(({ url, revision }) => !entries.some((entry) => entry.url === url && entry.revision === revision));
+
+  beforeAll(async () => {
+    // O Vitest põe NODE_ENV=test, e o build sairia de desenvolvimento.
+    vi.stubEnv('NODE_ENV', 'production');
+    entries = await buildPrecache();
   }, 180_000);
 
-  afterAll(() => {
-    vi.unstubAllEnvs();
-    rmSync(outDir, { recursive: true, force: true });
-  });
+  afterEach(() => vi.restoreAllMocks());
+  afterAll(() => vi.unstubAllEnvs());
 
   it('PC-1 o sw.js lista cada arquivo uma única vez', () => {
+    const urls = entries.map((entry) => entry.url);
     expect(urls).toEqual(expect.arrayContaining(['index.html', 'favicon.png', 'icon-192.png', 'robots.txt']));
     expect(urls.filter((url, index) => urls.indexOf(url) !== index)).toEqual([]);
+  });
+
+  it('RC-5 mudar só os cabeçalhos do vercel.json gera revisão nova do index.html', async () => {
+    mockVercelJson((config) => config.headers[0].headers.push({ key: 'X-Teste', value: '1' }));
+    const other = await buildPrecache();
+    expect(other).toHaveLength(entries.length);
+    expect(changedFrom(other).map((entry) => entry.url)).toEqual(['index.html']);
+  }, 180_000);
+
+  it('RC-5 o resto do vercel.json não gera versão nova', async () => {
+    mockVercelJson((config) => {
+      config.cleanUrls = true;
+    });
+    expect(changedFrom(await buildPrecache())).toEqual([]);
+  }, 180_000);
+});
+
+describe('recuperação da abertura', () => {
+  it('RC-1 a CSP do vercel.json aceita o script embutido do index.html', () => {
+    const config = JSON.parse(readFileSync(VERCEL_JSON, 'utf8')) as {
+      headers: { headers: { key: string; value: string }[] }[];
+    };
+    const csp = config.headers[0].headers.find((header) => header.key === 'Content-Security-Policy')?.value ?? '';
+    const scriptSrc = csp.split(';').find((directive) => directive.trim().startsWith('script-src ')) ?? '';
+    expect(scriptSrc).toContain("'unsafe-inline'");
+    // Nonce ou hash na diretiva faz o navegador ignorar 'unsafe-inline'.
+    expect(scriptSrc).not.toMatch(/'(nonce|sha\d+)-/);
   });
 });

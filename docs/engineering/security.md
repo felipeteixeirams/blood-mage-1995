@@ -2,7 +2,7 @@
 
 **Mestre:** [engineering](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-24
+**Verificado em:** 2026-12-25
 **Método:** estático
 **Fonte:** `api/log.ts`, `src/`, `src/main.tsx`, `src/utils/localStorage.ts`
 
@@ -36,7 +36,7 @@ Diretivas do CSP:
 
 Observações:
 - Só a própria origem pode enquadrar o jogo: o `LandscapeHost` usa um iframe girado em aparelho de toque ([ADR 0016](../decisions/0016-paisagem-forcada-por-quadro-girado.md)). Outros sites seguem bloqueados.
-- `'unsafe-inline'` e `'unsafe-eval'` em `script-src` enfraquecem a proteção contra XSS. O código não documenta a causa; não foi testado se o build de produção funciona sem eles.
+- `'unsafe-inline'` e `'unsafe-eval'` em `script-src` enfraquecem a proteção contra XSS. O `'unsafe-inline'` é necessário para o script de recuperação embutido no `index.html` (DIS-03, ver [pwa.md](../operations/pwa.md)): removê-lo exige trocar por hash. A causa do `'unsafe-eval'` não está documentada; não foi testado se o build de produção funciona sem ele.
 - `src/` e `index.html` não referenciam Google Fonts (busca por `googleapis`/`gstatic` sem resultados); as origens de fontes do CSP podem estar sem uso.
 - Qualquer domínio externo novo (CDN, API, analytics) precisa entrar no CSP para funcionar.
 

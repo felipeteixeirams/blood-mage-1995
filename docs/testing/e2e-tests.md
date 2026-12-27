@@ -2,7 +2,7 @@
 
 **Mestre:** [testing](README.md)
 **Status:** verificado
-**Verificado em:** 2026-12-25
+**Verificado em:** 2026-12-27
 **Método:** estático
 **Fonte:** `.husky/pre-commit`, `src/`, `./tests/e2e`, `src/App.tsx`
 
@@ -16,7 +16,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 |---|---|---|
 | `pnpm run e2e` | `playwright test` (não existe `test:e2e`) | parcial: suíte completa não executada; em 2026-12-25 rodaram `menu`, `gamepad-menu`, `gameplay`, `golden`, `smoke`, `main-menu`, `settings` e `records` |
 | `pnpm run e2e:update` | `playwright test --update-snapshots` | não validado |
-| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-25: 147 testes em 21 arquivos |
+| `npx playwright test --list` | lista os testes, projeto `chromium` | validado em 2026-12-27: 159 testes em 22 arquivos |
 
 ## Configuração (`playwright.config.ts`)
 
@@ -46,6 +46,7 @@ Descrição dos testes em `tests/e2e/` e da configuração do Playwright. Confer
 | `golden.spec.ts` | 3 | Screenshots de referência: menu principal, modal de configurações e modal de recordes (`maxDiffPixelRatio: 0.02`); usa `page.clock` para congelar animações |
 | `records.spec.ts` | 2 | UI-10 (RC-4): Recordes em 568x320 e 1280x720 com VOLTAR visível sem rolagem, tabela acima dele, e fechamento |
 | `pwa-offline.spec.ts` | 2 | DIS-02 (PC-2, PC-3): menu e fontes com o servidor desligado; sobe o próprio `preview` na porta 4183 |
+| `pwa-recovery.spec.ts` | 14 | DIS-03 (RC-1 a RC-4): versões quebradas de verdade, tela de recuperação, "Atualizar" com versão nova, sem ela e sem rede, aparelho lento e hospedeira em paisagem; faz quatro builds e sobe o próprio `preview` na porta 4184 com os cabeçalhos do `vercel.json` |
 | `spec10-validation.spec.ts` | 2 | Entra no jogo via `window.useGameStore` e `window.gameScene`, captura imagens dos 8 inimigos e do ambiente em `tests/e2e/screenshots/` |
 | `safe-house-animations.spec.ts` | 11 | Canvas sem tela preta, boot da `GameScene`, bioma Safe House (`/?biome=safe_house`), Maelen, lareira, portal, baú, props, limpeza no shutdown, FPS e ausência de erros de console |
 
@@ -66,7 +67,7 @@ A tela inicial e o menu são React (`src/components/menu/`). Os auxiliares de `t
 | Problema | Evidência |
 |---|---|
 | `safe-house-animations.spec.ts` (11 testes) usa `window.__PHASER_GAME__` em 20 pontos, mas nada em `src/` nem em `index.html` o define; os ganchos existentes são `window.useGameStore` e `window.gameScene` (`gameScene.game` dá a instância Phaser) | `grep` por `__PHASER_GAME__`: 20 ocorrências só no spec. Falha provável, não confirmada por execução. A [ADR 0009](../decisions/0009-testes-pre-commit-e-e2e.md) (aprovada) decide trocar por `window.gameScene.game`; a troca ainda não foi feita no spec |
-| Baselines de `golden.spec.ts-snapshots/`: `main-menu`, `settings-modal` e `high-scores-modal`, cada um em `chromium-linux` e `chromium-win32`; o `linux` de Ajustes foi refeito no UI-02; o `win32` de Ajustes mostra a tela antiga e precisa ser refeito no Windows (`pnpm run e2e:update`); o `win32` de Recordes é anterior ao UI-09 e não foi conferido | Playwright nomeia o baseline por plataforma |
+| Baselines de `golden.spec.ts-snapshots/`: `main-menu`, `settings-modal` e `high-scores-modal`, cada um em `chromium-linux` e `chromium-win32`; os `linux` do menu principal e de Ajustes foram refeitos no UI-14; os `win32` desses dois mostram a tela antiga e precisam ser refeitos no Windows (`pnpm run e2e:update`); o `win32` de Recordes é anterior ao UI-09 e não foi conferido | Playwright nomeia o baseline por plataforma |
 | O e2e depende do dev server na porta 3000; `vite.config.ts` usa `strictPort: true` (porta 3000 ou `PORT`) e o `webServer` chama `npm run dev` | `playwright.config.ts`, `vite.config.ts`, `package.json` (`dev`) |
 | Nenhum hook nem CI executa os e2e: `.husky/pre-commit` roda só `docs:check` e `verify`; não existe `.github/` | `.husky/pre-commit`, `ls` |
 

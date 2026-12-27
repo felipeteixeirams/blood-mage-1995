@@ -4,7 +4,7 @@
 **Status:** verificado
 **Verificado em:** 2026-12-25
 **Método:** executado
-**Fonte:** `public/`, `public/manifest.webmanifest`, `src/App.tsx`, `src/components/ui/PWAInstallBanner.tsx`
+**Fonte:** `index.html`, `src/main.tsx`, `vite.config.ts`, `public/`, `public/manifest.webmanifest`, `src/App.tsx`, `src/components/ui/PWAInstallBanner.tsx`
 
 Estado do PWA hoje. Service worker, atualização e precache conferidos com build e Chromium em 2026-12-25; ícones, banner e hook, por leitura estática.
 
@@ -40,6 +40,28 @@ Regras do navegador, fora do controle do app:
 **Transição do service worker antigo** (`skipWaiting` e `clientsClaim`): quem decide esperar é o `sw.js` novo, então a primeira versão com esta regra já fica em espera; o aviso aparece e confirmar funciona.
 
 Validado em Chromium com builds sucessivos servidos localmente (2026-12-25). Não validado no app instalado em Android e iPhone.
+
+### Mudança só nos cabeçalhos
+O service worker entrega o `index.html` com os cabeçalhos da publicação em que ele foi baixado. Por isso o build grava no HTML `<meta name="headers-revision">`, um hash do campo `headers` do `vercel.json` (`vercelHeadersRevision`, em `vite.config.ts`): mudar só um cabeçalho gera revisão nova do `index.html` no `sw.js` e o jogador recebe o aviso. O resto do `vercel.json` não conta.
+
+## Recuperação da abertura
+Script embutido no `index.html`, independente do bundle. Mostra "Não foi possível abrir o jogo" e o botão "Atualizar" quando a versão falha antes de montar.
+
+| Etapa | Comportamento |
+|---|---|
+| Aparece | erro ou promessa rejeitada sem tratamento, script que não carrega ou erro ao renderizar, antes de montar; ou 15 s sem montar |
+| App montou | `main.tsx` chama `window.bootRecovery.mounted()`; daí em diante nenhum erro traz a tela |
+| Aparelho ou rede lentos | aos 15 s a tela aparece, mas a abertura continua por trás: se o app montar depois, a tela some sozinha |
+| "Atualizar" | procura versão nova (até 10 s), espera baixar (até 120 s), ativa a que está em espera (até 10 s) e recarrega; sem versão nova ou sem rede, só recarrega |
+| App monta durante o "Atualizar" | não recarrega, salvo se a versão nova já estiver ativando |
+| Loop de recarga | não há: só o toque no botão recarrega, uma vez |
+| Aparelho de toque | a hospedeira e o quadro têm cada um o seu script; no quadro, "Atualizar" recarrega a página inteira |
+
+**CSP:** o script embutido depende do `'unsafe-inline'` de `script-src` no `vercel.json` ([ADR 0007](../decisions/0007-csp-vercel.md)); se um dia ele sair, o script precisa de hash. Não foi para `public/` porque arquivo `.js` entra no precache sem revisão (`dontCacheBustURLsMatching`): com nome fixo, quem já instalou ficaria com a cópia antiga.
+
+Limites: não cobre erro depois de montar ("ERRO CRÍTICO" segue sem botão) nem um laço infinito na abertura, que trava também esta tela. Versão instalada antes desta mudança não tem o script.
+
+Testes: `tests/e2e/pwa-recovery.spec.ts` (versões quebradas com os cabeçalhos do `vercel.json`) e `src/pwaPrecache.test.ts` (revisão do `index.html` e CSP). Não validado no app instalado em Android e iPhone.
 
 ## Manifest
 Arquivo estático `public/manifest.webmanifest`, referenciado em `index.html` (`<link rel="manifest">`), junto de `theme-color #0d0709` e metas `apple-mobile-web-app-*`.
@@ -78,9 +100,8 @@ O precache guarda 72 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HT
 Testes: `src/pwaPrecache.test.ts` (build e `sw.js` sem duplicata) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado).
 
 ### Limites conhecidos
-Reproduzidos em Chromium em 2026-12-25, sem correção:
+Reproduzido em Chromium em 2026-12-25, sem correção:
 - **Outra janela em partida:** quando uma janela confirma a versão nova, o cache antigo é apagado. A janela que ficou na versão antiga cai em "ERRO CRÍTICO" e perde a partida ao abrir uma tela ainda não carregada (ex.: inventário), se o servidor já não tiver o arquivo antigo.
-- **Versão que quebra antes de o app montar:** não há aviso, e recarregar mantém a versão quebrada mesmo com a correção publicada. A correção é baixada e fica em espera; só entra depois de fechar todas as janelas e reabrir.
 
 ## Onde fica no código
 `vite.config.ts` (`VitePWA`), `public/manifest.webmanifest`, `index.html`, `src/App.tsx`, `src/components/LandscapeHost.tsx`, `src/virtual-pwa-register.d.ts`, `src/hooks/usePWA.ts`, `src/components/ui/PWAInstallBanner.tsx`.

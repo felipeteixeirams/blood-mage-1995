@@ -7,7 +7,7 @@
 **Specs afetadas:** nenhuma
 
 ## Contexto
-`vercel.json` define para `/(.*)`: `script-src 'self' 'unsafe-inline' 'unsafe-eval'`, `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, `font-src 'self' https://fonts.gstatic.com`, `connect-src 'self' https://*.sentry.io https://*.ingest.us.sentry.io`. `src/` e `index.html` não referenciam Google Fonts (fontes locais em `public/fonts/`), e `index.html` só tem o script de módulo `/src/main.tsx` (sem script inline). Nenhum comentário explica por que `unsafe-eval`/`unsafe-inline` entraram. Segurança é decisão do responsável.
+`vercel.json` define para `/(.*)`: `script-src 'self' 'unsafe-inline' 'unsafe-eval'`, `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, `font-src 'self' https://fonts.gstatic.com`, `connect-src 'self' https://*.sentry.io https://*.ingest.us.sentry.io`. `src/` e `index.html` não referenciam Google Fonts (fontes locais em `public/fonts/`), e `index.html` só tinha o script de módulo `/src/main.tsx` (desde 2026-12-25 há também o script de recuperação embutido, DIS-03). Nenhum comentário explica por que `unsafe-eval`/`unsafe-inline` entraram. Segurança é decisão do responsável.
 
 ## Opções
 | Opção | Prós | Contras |
@@ -22,7 +22,7 @@
 |---|---|---|
 | Valor do CSP | `vercel.json` | 2026-10-10 |
 | Sem referência a `googleapis`/`gstatic` em `src/` e `index.html` | `grep -rn` | 2026-10-10 |
-| `index.html` sem script inline | `index.html:28` (único `<script>`) | 2026-10-10 |
+| `index.html` tem script inline (recuperação, DIS-03): sem `'unsafe-inline'` ele não roda | `index.html` | 2026-12-25 |
 | Fontes locais existem | `ls public/fonts` (cinzel.woff2, pressstart2p.*) | 2026-10-10 |
 
 ## Suposições (não verificadas)

@@ -1,14 +1,33 @@
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/**
+ * O service worker serve o `index.html` com os cabeçalhos da publicação em que ele foi baixado.
+ * O hash dos cabeçalhos no HTML faz uma mudança só neles contar como versão nova.
+ */
+function vercelHeadersRevision(): Plugin {
+  return {
+    name: 'bloodmage-vercel-headers-revision',
+    apply: 'build',
+    transformIndexHtml() {
+      const { headers } = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'vercel.json'), 'utf8'));
+      const content = createHash('sha256').update(JSON.stringify(headers)).digest('hex').slice(0, 16);
+      return [{ tag: 'meta', attrs: { name: 'headers-revision', content }, injectTo: 'head' }];
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      vercelHeadersRevision(),
       VitePWA({
         registerType: 'prompt',
         strategies: 'generateSW',
