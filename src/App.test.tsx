@@ -172,6 +172,19 @@ describe('App: atualização só com confirmação', () => {
     expect(updateSW).toHaveBeenCalledTimes(1);
   });
 
+  it('AG-7 enquanto mostra "Atualizando...", "Depois" fica desabilitado e não esconde o aviso', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await openMenu();
+    await announceUpdate();
+    expect(button('Depois')!.disabled).toBe(false);
+    await click('Atualizar agora');
+    expect(button('Depois')!.disabled).toBe(true);
+    await click('Depois');
+    expect(container.textContent).toContain(NOTICE);
+    await act(async () => vi.advanceTimersByTime(30_000));
+    expect(button('Depois')!.disabled).toBe(false);
+  });
+
   it('AG-2 sem ativação em 30 segundos, o botão volta e pode tentar de novo', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await openMenu();

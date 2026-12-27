@@ -391,7 +391,8 @@ export default function App() {
               </button>
               <button
                 onClick={() => setIsUpdateDismissed(true)}
-                className="rounded-full border border-gray-600 bg-black/90 px-4 py-2 text-xs font-pixel uppercase tracking-[0.18em] text-gray-200 hover:border-amber-500 hover:text-amber-200 transition"
+                disabled={isUpdating}
+                className="rounded-full border border-gray-600 bg-black/90 px-4 py-2 text-xs font-pixel uppercase tracking-[0.18em] text-gray-200 hover:border-amber-500 hover:text-amber-200 transition disabled:opacity-60 disabled:hover:border-gray-600 disabled:hover:text-gray-200"
               >
                 Depois
               </button>

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHash } from 'node:crypto';
 import fs, { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -11,6 +12,8 @@ const VERCEL_JSON = path.join(ROOT, 'vercel.json');
 interface PrecacheEntry {
   url: string;
   revision: string;
+  /** Hash do arquivo no build: acha a mesma imagem publicada com dois nomes. */
+  content: string;
 }
 
 /** Build de verdade: a lista só existe no `sw.js` gerado, depois da união das listas do plugin. */
@@ -25,7 +28,11 @@ async function buildPrecache(publicDir = path.join(ROOT, 'public')): Promise<Pre
       build: { outDir, emptyOutDir: true },
     });
     const sw = readFileSync(path.join(outDir, 'sw.js'), 'utf8');
-    return [...sw.matchAll(/\{url:"([^"]+)",revision:(null|"[^"]+")/g)].map(([, url, revision]) => ({ url, revision }));
+    return [...sw.matchAll(/\{url:"([^"]+)",revision:(null|"[^"]+")/g)].map(([, url, revision]) => ({
+      url,
+      revision,
+      content: createHash('sha256').update(readFileSync(path.join(outDir, url))).digest('hex'),
+    }));
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
@@ -72,11 +79,19 @@ describe('precache do PWA', () => {
     );
   });
 
-  it('AG-6 o sw.js lista cada textura .jpg uma única vez', () => {
-    const names = entries
+  it('AG-6 o sw.js lista cada textura uma única vez', () => {
+    const textures = entries.filter(({ url }) => /\.(png|jpg|gif|svg)$/.test(url));
+    const jpgs = textures
       .filter(({ url }) => url.endsWith('.jpg'))
       .map(({ url }) => path.basename(url).replace(/(-[\w-]{8})?\.jpg$/, ''));
-    expect(names.sort()).toEqual(['rock-tile', 'stone-tile']);
+    expect(jpgs.sort()).toEqual(['rock-tile', 'stone-tile']);
+    const repeated = textures
+      .map(({ url, content }) => ({ url, same: textures.filter((other) => other.content === content) }))
+      .filter(({ same }) => same.length > 1)
+      .map(({ url }) => url);
+    // Única repetição que sobra: o baú mestre e o virado para o sul, duas chaves obrigatórias
+    // do assetManifest.json. Qualquer outra imagem repetida reprova.
+    expect(repeated.sort()).toEqual(['assets/sprites/items/chest.png', 'assets/sprites/items/chest/south.png']);
   });
 
   it('OF-4 mudar uma fonte gera revisão nova só para ela', async () => {

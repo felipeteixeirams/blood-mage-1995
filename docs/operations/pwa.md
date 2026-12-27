@@ -30,8 +30,8 @@ Um único registro: `registerSW` de `virtual:pwa-register`, num `useEffect` de `
 | Versão nova baixada | o service worker novo fica em espera; o `sw.js` só chama `skipWaiting()` ao receber a mensagem `SKIP_WAITING` |
 | Aviso | só no menu principal (sem splash, partida, pausa, morte ou fim de jogo); a pendência é lembrada até lá |
 | "Depois" | esconde o aviso até a próxima abertura do app |
-| "Atualizar agora" | o botão mostra "Atualizando..." e fica desabilitado; ativa o service worker em espera e, quando ele fica `activated`, recarrega a página inteira, inclusive a hospedeira (`reloadWholePage`, em `LandscapeHost.tsx`) |
-| Ativação demorada | sem ativação em 30 s o botão volta ao normal; se ela terminar depois, a recarga ainda acontece |
+| "Atualizar agora" | o botão mostra "Atualizando..." e fica desabilitado, assim como "Depois"; ativa o service worker em espera e, quando ele fica `activated`, recarrega a página inteira, inclusive a hospedeira (`reloadWholePage`, em `LandscapeHost.tsx`) |
+| Ativação demorada | sem ativação em 30 s os dois botões voltam ao normal; se ela terminar depois, a recarga ainda acontece |
 | Partida iniciada durante a espera | não recarrega; a recarga acontece na próxima volta ao menu principal |
 | Outra janela aberta | não recarrega sozinha: mostra o aviso no menu e "Atualizar agora" só recarrega |
 | Falha no registro | `logger.warn('PWA', ...)`; o jogo segue. Falha em `update()` (ex.: sem rede) é `info` |
@@ -89,16 +89,18 @@ Os ícones vêm de `scripts/generate-icons.cjs`. `index.html` usa `favicon.png` 
 - Nenhum arquivo, fora testes e eles mesmos, importa `usePWA` ou `PWAInstallBanner` (grep): não estão montados e o banner não aparece.
 
 ## Offline
-O precache guarda 75 arquivos do build, cerca de 14 MB por aparelho: JS, CSS, HTML, fontes, PNG, JPG, GIF, SVG, `robots.txt` e o manifest. Depois da primeira visita completa, o jogo abre sem rede até o menu e inicia uma partida no modo Arcade.
+O precache guarda 67 arquivos do build, cerca de 10 MB por aparelho: JS, CSS, HTML, fontes, PNG, JPG, GIF, SVG, `robots.txt` e o manifest. Depois da primeira visita completa, o jogo abre sem rede até o menu e inicia uma partida no modo Arcade.
 
 | Fica fora do precache | Efeito sem rede |
 |---|---|
 | `audio_samples/*.wav` | amostras da tela de teste de áudio não tocam |
 | `/api/log` | falha em silêncio; o logger reenfileira (ver [telemetria e logs](telemetry-and-logging.md)) |
 
+**Uma cópia por textura:** as imagens que o código importa ficam só em `src/assets/ui/` e saem no build com hash no nome; cópia em `public/` entraria uma segunda vez no precache. Em `public/assets/ui/` restam `ui-gem.png` e `ui-slider-cap.png`. Repetição conhecida: `sprites/items/chest.png` e `chest/south.png` têm o mesmo conteúdo e entram as duas (chaves `spr_chest` e `spr_chest_south` do `assetManifest.json`).
+
 **Fontes:** os arquivos de `fonts/` têm nome fixo e entram com revisão: trocar o conteúdo de uma fonte, com o mesmo nome, chega a quem já instalou.
 
-Testes: `src/pwaPrecache.test.ts` (build e `sw.js`: sem duplicata, com `.jpg` e `.gif`, revisão das fontes) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado; menu, janelas e partida com o cache apagado).
+Testes: `src/pwaPrecache.test.ts` (build e `sw.js`: sem duplicata, com `.jpg` e `.gif`, conteúdo de imagem repetido, revisão das fontes) e `tests/e2e/pwa-offline.spec.ts` (menu e fontes com o servidor desligado; menu, janelas e partida com o cache apagado).
 
 ### Outra janela aberta
 Quando uma janela confirma a versão nova, o cache antigo é apagado e as outras seguem na versão antiga, no menu ou em partida. Por isso `src/App.tsx` carrega, ao abrir o menu principal, todos os módulos sob demanda (`lazyModule`): o jogo, o HUD e as janelas do menu e da partida. O que falhar é tentado de novo no começo de cada partida, na volta ao menu e ao ser usado (conferido só no Chromium). **Módulo sob demanda novo entra por `lazyModule`.**
