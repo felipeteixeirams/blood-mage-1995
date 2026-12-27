@@ -158,10 +158,16 @@ describe('tela inicial', () => {
     expect(useGameStore.getState().isTitleMenuOpen).toBe(false);
   });
 
-  it('MD-3 com campanha salva o menu foca CONTINUAR', async () => {
-    saveCampaignState(defaultCampaignState);
+  it('CP-2 MD-3 com progresso de campanha o menu foca CONTINUAR', async () => {
+    saveCampaignState({ ...defaultCampaignState, chapter: 2 });
     await openMenu();
     expect(focused()).toBe('CONTINUAR');
+  });
+
+  it('CP-1 com save sem progresso de campanha o menu foca CAMPANHA', async () => {
+    saveCampaignState(defaultCampaignState);
+    await openMenu();
+    expect(focused()).toBe('CAMPANHA');
   });
 
   it.each([['ausente', null], ['ilegível', '{'], ['fora do esquema', '{"x":1}']])(

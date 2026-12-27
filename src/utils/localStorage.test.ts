@@ -30,6 +30,7 @@ import {
   loadCodexState,
   saveCodexState,
   defaultCodexState,
+  hasSavedCampaign,
   loadCampaignState,
   saveCampaignState,
   defaultSettings,
@@ -352,6 +353,28 @@ describe('localStorage persistence', () => {
   });
 
   describe('Campaign State (persistência)', () => {
+    it('CP-1 sem save ou com save sem progresso de campanha, não há campanha a continuar', () => {
+      expect(hasSavedCampaign()).toBe(false);
+      saveCampaignState(defaultCampaignState);
+      expect(hasSavedCampaign()).toBe(false);
+      // Partida Arcade e campos fora da lista da spec não contam.
+      saveCampaignState({ ...defaultCampaignState, unlockedSpellIds: ['blood_bolt'], starterChestOpened: true });
+      expect(hasSavedCampaign()).toBe(false);
+    });
+
+    it.each([
+      ['zona fora da Safe House', { currentZone: 'gloomy_woods' as const }],
+      ['capítulo maior que 1', { chapter: 2 }],
+      ['uma storyFlag', { storyFlags: { maelen_intro_seen: true } }],
+      ['uma quest', {
+        quests: { q: { questId: 'q', status: 'active' as const, currentObjectiveIndex: 0, objectivesProgress: {} } },
+      }],
+      ['mais de uma zona descoberta', { discoveredZones: ['safe_house' as const, 'gloomy_woods' as const] }],
+    ])('CP-2 %s é progresso de campanha', (_name, progress) => {
+      saveCampaignState({ ...defaultCampaignState, ...progress });
+      expect(hasSavedCampaign()).toBe(true);
+    });
+
     it('returns defaults when nothing is stored', () => {
       expect(loadCampaignState()).toEqual(defaultCampaignState);
     });
